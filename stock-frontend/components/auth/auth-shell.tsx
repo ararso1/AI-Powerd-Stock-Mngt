@@ -23,9 +23,9 @@ export function AuthShell({
           aria-hidden
           style={{
             background: `
-              radial-gradient(ellipse 80% 60% at 20% 15%, color-mix(in srgb, var(--csolve-honey) 28%, transparent), transparent 55%),
-              radial-gradient(ellipse 70% 50% at 90% 80%, color-mix(in srgb, var(--csolve-moss) 35%, transparent), transparent 50%),
-              linear-gradient(160deg, var(--csolve-espresso) 0%, #3d2416 45%, var(--csolve-roast) 100%)
+              radial-gradient(ellipse 80% 60% at 15% 20%, color-mix(in srgb, var(--csolve-caramel) 32%, transparent), transparent 55%),
+              radial-gradient(ellipse 70% 55% at 88% 78%, color-mix(in srgb, var(--csolve-moss) 40%, transparent), transparent 52%),
+              linear-gradient(135deg, var(--csolve-espresso) 0%, var(--csolve-roast) 48%, var(--csolve-moss) 100%)
             `,
           }}
         />

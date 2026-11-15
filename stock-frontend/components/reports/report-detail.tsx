@@ -186,8 +186,8 @@ export function ReportDetail({
           outflow: Number(d.outflow),
         })),
         series: [
-          { key: "inflow", name: "Inflow", color: "#2F6F4E" },
-          { key: "outflow", name: "Outflow", color: "#8B4513" },
+          { key: "inflow", name: "Inflow", color: "#4E8023" },
+          { key: "outflow", name: "Outflow", color: "#704214" },
         ],
       };
     }

@@ -55,40 +55,41 @@
 }
 
 :root {
-  /* ——— Csolve brand tokens ——— */
-  /* Primary family — roasted coffee */
-  --csolve-espresso: #2f1b10;
-  --csolve-roast: #6f4e37;
-  --csolve-roast-hover: #5a3f2c;
-  --csolve-bean: #8b5e3c;
-  --csolve-caramel: #c4a484;
+  /* ——— Efnan Business brand tokens (from EB hex logo) ——— */
+  /* Primary family — logo brown (E) */
+  --csolve-espresso: #2a180c;
+  --csolve-roast: #704214;
+  --csolve-roast-hover: #5a3410;
+  --csolve-bean: #8b5a2b;
+  --csolve-caramel: #a67c52;
 
-  /* Secondary family — coffee-leaf moss (fresh contrast) */
-  --csolve-moss: #2f6b56;
-  --csolve-moss-hover: #255645;
-  --csolve-moss-soft: #e4f0ea;
-  --csolve-leaf: #3f8f6b;
+  /* Secondary family — logo green (B) */
+  --csolve-moss: #4e8023;
+  --csolve-moss-hover: #3e681c;
+  --csolve-moss-soft: #e8f0dc;
+  --csolve-leaf: #6b9a28;
+  --csolve-lime: #8db600;
 
-  /* Highlight / warmth */
-  --csolve-honey: #d9a45a;
-  --csolve-honey-soft: #f8efdc;
+  /* Highlight / warmth — bronze from brown gradient */
+  --csolve-honey: #c49a5a;
+  --csolve-honey-soft: #f5ecda;
 
   /* Surfaces */
-  --csolve-cream: #f6f1e8;
+  --csolve-cream: #f4f1e9;
   --csolve-parchment: #fffcf7;
-  --csolve-section: #efe6d8;
-  --csolve-mist: #eef3f0;
-  --csolve-border: #e0d3c2;
-  --csolve-border-strong: #cbb9a4;
+  --csolve-section: #ebe4d6;
+  --csolve-mist: #eef3e8;
+  --csolve-border: #ddd2c0;
+  --csolve-border-strong: #c4b39a;
 
   /* Text */
-  --csolve-text: #2f1b10;
-  --csolve-text-muted: #746355;
+  --csolve-text: #2a180c;
+  --csolve-text-muted: #6e5844;
 
   /* Semantic */
   --csolve-cherry: #b43c30;
   --csolve-warn: #c47a28;
-  --csolve-info: #2f6b56;
+  --csolve-info: #4e8023;
 
   /* Legacy aliases — existing components keep working */
   --frappe-primary: var(--csolve-roast);
@@ -103,8 +104,8 @@
   --frappe-text-muted: var(--csolve-text-muted);
   --frappe-red: var(--csolve-cherry);
   --frappe-sidebar: var(--csolve-espresso);
-  --frappe-sidebar-text: #f0e6da;
-  --frappe-sidebar-active: var(--csolve-honey);
+  --frappe-sidebar-text: #f3ebe1;
+  --frappe-sidebar-active: var(--csolve-lime);
   --frappe-success: var(--csolve-leaf);
   --frappe-info: var(--csolve-moss);
 
@@ -121,8 +122,8 @@
   --secondary-foreground: var(--csolve-moss);
   --muted: var(--csolve-section);
   --muted-foreground: var(--csolve-text-muted);
-  --accent: var(--csolve-honey-soft);
-  --accent-foreground: #6a4a1e;
+  --accent: var(--csolve-moss-soft);
+  --accent-foreground: var(--csolve-moss-hover);
   --destructive: var(--csolve-cherry);
   --success: var(--csolve-moss-soft);
   --success-foreground: var(--csolve-moss);
@@ -135,43 +136,44 @@
   --ring: var(--csolve-moss);
   --chart-1: var(--csolve-roast);
   --chart-2: var(--csolve-moss);
-  --chart-3: var(--csolve-honey);
-  --chart-4: var(--csolve-bean);
+  --chart-3: var(--csolve-lime);
+  --chart-4: var(--csolve-caramel);
   --chart-5: var(--csolve-cherry);
   --radius: 0.7rem;
-  --sidebar: #2f1b10;
-  --sidebar-foreground: #f0e6da;
-  --sidebar-primary: var(--csolve-honey);
-  --sidebar-primary-foreground: var(--csolve-espresso);
-  --sidebar-accent: #3a4f45;
-  --sidebar-accent-foreground: #f7f1e8;
-  --sidebar-border: #4a3224;
-  --sidebar-ring: var(--csolve-honey);
+  --sidebar: #2a180c;
+  --sidebar-foreground: #f3ebe1;
+  --sidebar-primary: var(--csolve-lime);
+  --sidebar-primary-foreground: #1a2208;
+  --sidebar-accent: #354a22;
+  --sidebar-accent-foreground: #f4f1e9;
+  --sidebar-border: #4a3220;
+  --sidebar-ring: var(--csolve-lime);
 }
 
 .dark {
-  --csolve-espresso: #2f1b10;
-  --csolve-roast: #d2b48c;
-  --csolve-roast-hover: #e0c4a0;
-  --csolve-bean: #c4a484;
-  --csolve-caramel: #a8896c;
-  --csolve-moss: #6fbf9a;
-  --csolve-moss-hover: #84d0ac;
-  --csolve-moss-soft: #1d322a;
-  --csolve-leaf: #5cae86;
-  --csolve-honey: #e0b56a;
-  --csolve-honey-soft: #3a2e1a;
-  --csolve-cream: #14100d;
-  --csolve-parchment: #1e1813;
-  --csolve-section: #2a221b;
-  --csolve-mist: #1a2420;
-  --csolve-border: #3f3228;
+  --csolve-espresso: #2a180c;
+  --csolve-roast: #d2a679;
+  --csolve-roast-hover: #e0b88c;
+  --csolve-bean: #c49a6a;
+  --csolve-caramel: #a67c52;
+  --csolve-moss: #8db600;
+  --csolve-moss-hover: #a3c92a;
+  --csolve-moss-soft: #1c2a12;
+  --csolve-leaf: #6b9a28;
+  --csolve-lime: #8db600;
+  --csolve-honey: #c49a5a;
+  --csolve-honey-soft: #3a2a14;
+  --csolve-cream: #12100c;
+  --csolve-parchment: #1c1712;
+  --csolve-section: #282018;
+  --csolve-mist: #172014;
+  --csolve-border: #3f3224;
   --csolve-border-strong: #564536;
   --csolve-text: #f5efe6;
   --csolve-text-muted: #b9a897;
   --csolve-cherry: #e06a5c;
   --csolve-warn: #e0a04a;
-  --csolve-info: #6fbf9a;
+  --csolve-info: #8db600;
 
   --frappe-primary: var(--csolve-roast);
   --frappe-primary-hover: var(--csolve-roast-hover);
@@ -186,24 +188,24 @@
   --frappe-red: var(--csolve-cherry);
   --frappe-sidebar: #0e0b09;
   --frappe-sidebar-text: #e8dccf;
-  --frappe-sidebar-active: var(--csolve-honey);
+  --frappe-sidebar-active: var(--csolve-lime);
   --frappe-success: var(--csolve-leaf);
   --frappe-info: var(--csolve-moss);
 
-  --background: #14100d;
+  --background: #12100c;
   --foreground: #f5efe6;
-  --card: #1e1813;
+  --card: #1c1712;
   --card-foreground: #f5efe6;
-  --popover: #1e1813;
+  --popover: #1c1712;
   --popover-foreground: #f5efe6;
   --primary: var(--csolve-roast);
   --primary-foreground: #1a120c;
   --secondary: var(--csolve-moss-soft);
   --secondary-foreground: var(--csolve-moss);
-  --muted: #2a221b;
+  --muted: #282018;
   --muted-foreground: #b9a897;
-  --accent: var(--csolve-honey-soft);
-  --accent-foreground: var(--csolve-honey);
+  --accent: var(--csolve-moss-soft);
+  --accent-foreground: var(--csolve-lime);
   --destructive: var(--csolve-cherry);
   --success: var(--csolve-moss-soft);
   --success-foreground: var(--csolve-moss);
@@ -211,22 +213,22 @@
   --info-foreground: var(--csolve-moss);
   --warning: var(--csolve-honey-soft);
   --warning-foreground: var(--csolve-honey);
-  --border: #3f3228;
+  --border: #3f3224;
   --input: #564536;
   --ring: var(--csolve-moss);
   --chart-1: var(--csolve-roast);
   --chart-2: var(--csolve-moss);
-  --chart-3: var(--csolve-honey);
-  --chart-4: var(--csolve-bean);
+  --chart-3: var(--csolve-lime);
+  --chart-4: var(--csolve-caramel);
   --chart-5: var(--csolve-cherry);
   --sidebar: #0e0b09;
   --sidebar-foreground: #e8dccf;
-  --sidebar-primary: var(--csolve-honey);
+  --sidebar-primary: var(--csolve-lime);
   --sidebar-primary-foreground: #0e0b09;
-  --sidebar-accent: #24352e;
+  --sidebar-accent: #243518;
   --sidebar-accent-foreground: #f5efe6;
   --sidebar-border: #2c231c;
-  --sidebar-ring: var(--csolve-honey);
+  --sidebar-ring: var(--csolve-lime);
 }
 
 @layer base {

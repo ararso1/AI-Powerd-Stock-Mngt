@@ -44,24 +44,24 @@ export class ReportExportService {
       doc.on('error', reject);
 
       doc
-        .fillColor('#6F4E37')
+        .fillColor('#704214')
         .fontSize(16)
         .text('Efnan Business', { continued: false });
       doc
-        .fillColor('#2F1B10')
+        .fillColor('#2A180C')
         .fontSize(13)
         .text(table.title, { continued: false });
       if (table.subtitle) {
-        doc.fillColor('#746355').fontSize(9).text(table.subtitle);
+        doc.fillColor('#6E5844').fontSize(9).text(table.subtitle);
       }
       doc
-        .fillColor('#746355')
+        .fillColor('#6E5844')
         .fontSize(8)
         .text(`Generated ${new Date().toISOString().slice(0, 19).replace('T', ' ')} UTC`);
       doc.moveDown(0.8);
 
       if (table.summaryLines?.length) {
-        doc.fillColor('#2F1B10').fontSize(9);
+        doc.fillColor('#2A180C').fontSize(9);
         for (const line of table.summaryLines) {
           doc.text(line);
         }
@@ -79,7 +79,7 @@ export class ReportExportService {
       ) => {
         let x = startX;
         const fontSize = opts.header ? 8 : 7;
-        doc.fontSize(fontSize).fillColor(opts.header ? '#6F4E37' : '#2F1B10');
+        doc.fontSize(fontSize).fillColor(opts.header ? '#704214' : '#2A180C');
         if (opts.header) doc.font('Helvetica-Bold');
         else doc.font('Helvetica');
         let maxH = 14;
@@ -110,7 +110,7 @@ export class ReportExportService {
       doc
         .moveTo(startX, y - 1)
         .lineTo(startX + usableWidth, y - 1)
-        .strokeColor('#E0D3C2')
+        .strokeColor('#DDD2C0')
         .stroke();
 
       for (const row of table.rows) {

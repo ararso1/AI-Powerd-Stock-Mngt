@@ -76,7 +76,7 @@ export default function ForgotPasswordPage() {
           <Button
             type="submit"
             disabled={loading}
-            className="mt-1 h-11 w-full bg-[var(--csolve-roast)] text-[var(--csolve-parchment)] hover:bg-[var(--csolve-roast-hover)]"
+            className="mt-1 h-11 w-full bg-[var(--csolve-moss)] text-[var(--csolve-parchment)] hover:bg-[var(--csolve-moss-hover)]"
           >
             {loading ? <Spinner className="size-4" /> : "Send reset link"}
           </Button>

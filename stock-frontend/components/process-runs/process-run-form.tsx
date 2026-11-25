@@ -45,7 +45,7 @@ const WORKFLOW_TEMPLATE_CODE: Record<ProcessRunWorkflow, string> = {
 const OPEN_RUN = new Set(["DRAFT", "IN_PROGRESS", "QC_HOLD", "READY"]);
 
 function resolveWorkflowTemplate(
-  templates: ProcessTemplate[] | undefined,
+  templates: ProcessTemplate[] | null | undefined,
   workflow: ProcessRunWorkflow
 ): ProcessTemplate | undefined {
   const list = templates ?? [];
@@ -294,7 +294,9 @@ export function ProcessRunForm({
           <FrappeSection
             title="Process template missing"
             description={`${WORKFLOW_TEMPLATE_CODE[workflow]} is not configured on this server. New ${workflow === "EXPORT" ? "export" : "local market"} runs cannot start until an admin seeds process templates.`}
-          />
+          >
+            {null}
+          </FrappeSection>
         ) : null}
         <FrappeSection
           title="Process run"

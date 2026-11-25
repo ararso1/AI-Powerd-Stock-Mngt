@@ -95,7 +95,7 @@ export function InventoryMovementsPanel() {
             Location
           </Label>
           <Select value={locationId} onValueChange={setLocationId}>
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[200px]">
               <SelectValue placeholder="All locations" />
             </SelectTrigger>
             <SelectContent>
@@ -118,7 +118,7 @@ export function InventoryMovementsPanel() {
               setDirection(v === ALL ? "" : (v as StockMovementDirection))
             }
           >
-            <SelectTrigger className="w-[140px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[140px]">
               <SelectValue placeholder="All" />
             </SelectTrigger>
             <SelectContent>
@@ -138,7 +138,7 @@ export function InventoryMovementsPanel() {
               setSourceType(v === ALL ? "" : (v as StockMovementSourceType))
             }
           >
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[200px]">
               <SelectValue placeholder="All sources" />
             </SelectTrigger>
             <SelectContent>
@@ -161,7 +161,7 @@ export function InventoryMovementsPanel() {
               setPurchaseType(v === ALL ? "" : (v as PurchaseType))
             }
           >
-            <SelectTrigger className="w-[160px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[160px]">
               <SelectValue placeholder="All types" />
             </SelectTrigger>
             <SelectContent>

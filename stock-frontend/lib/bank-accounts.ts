@@ -115,13 +115,16 @@ export function buildBankAccountBody(
     name: values.name.trim(),
   };
   if (mode === "create") {
-    body.accountType = values.accountType;
+    // Banks module defaults to BANK; cash tills still pass accountType CASH.
+    body.accountType = values.accountType || "BANK";
   }
-  if (values.bankName.trim()) body.bankName = values.bankName.trim();
-  if (values.accountHolderName.trim()) {
+  if (values.accountType !== "CASH" && values.bankName.trim()) {
+    body.bankName = values.bankName.trim();
+  }
+  if (values.accountType !== "CASH" && values.accountHolderName.trim()) {
     body.accountHolderName = values.accountHolderName.trim();
   }
-  if (values.accountNumber.trim()) {
+  if (values.accountType !== "CASH" && values.accountNumber.trim()) {
     body.accountNumber = values.accountNumber.trim();
   }
   if (mode === "create" && values.balance.trim()) {
@@ -130,6 +133,18 @@ export function buildBankAccountBody(
   }
   if (mode === "edit") {
     body.isActive = values.isActive;
+    if (values.bankName.trim()) body.bankName = values.bankName.trim();
+    else body.bankName = null;
+    if (values.accountHolderName.trim()) {
+      body.accountHolderName = values.accountHolderName.trim();
+    } else {
+      body.accountHolderName = null;
+    }
+    if (values.accountNumber.trim()) {
+      body.accountNumber = values.accountNumber.trim();
+    } else {
+      body.accountNumber = null;
+    }
   }
   return body;
 }

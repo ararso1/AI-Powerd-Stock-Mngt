@@ -45,6 +45,30 @@ export const INCOTERM_OPTIONS: Incoterm[] = [
   "DAP",
 ];
 
+/** Preferred settlement currencies for export / international customers. */
+export const CUSTOMER_PREFERRED_CURRENCY_OPTIONS: {
+  code: string;
+  label: string;
+}[] = [
+  { code: "ETB", label: "ETB — Ethiopian Birr" },
+  { code: "USD", label: "USD — US Dollar" },
+  { code: "EUR", label: "EUR — Euro" },
+  { code: "AED", label: "AED — UAE Dirham" },
+  { code: "CNY", label: "CNY — Chinese Yuan" },
+  { code: "GBP", label: "GBP — British Pound" },
+  { code: "SAR", label: "SAR — Saudi Riyal" },
+  { code: "JPY", label: "JPY — Japanese Yen" },
+  { code: "CHF", label: "CHF — Swiss Franc" },
+  { code: "OTHER", label: "Other…" },
+];
+
+export function isKnownPreferredCurrency(code: string): boolean {
+  const normalized = code.trim().toUpperCase();
+  return CUSTOMER_PREFERRED_CURRENCY_OPTIONS.some(
+    (option) => option.code !== "OTHER" && option.code === normalized
+  );
+}
+
 export function customerMarketLabel(market?: CustomerMarket | null): string {
   if (!market) return "Local";
   return (
@@ -154,6 +178,68 @@ export function emptyCustomerForm(
     creditLimit: "",
     isActive: true,
   };
+}
+
+/** Keep market-dependent defaults in sync when switching local ↔ international. */
+export function withCustomerMarket(
+  values: CustomerFormValues,
+  market: CustomerMarket
+): CustomerFormValues {
+  return {
+    ...values,
+    market,
+    country:
+      market === "LOCAL"
+        ? values.country.trim() || "Ethiopia"
+        : values.country === "Ethiopia"
+          ? ""
+          : values.country,
+    preferredCurrency:
+      market === "INTERNATIONAL"
+        ? values.preferredCurrency.trim() || "USD"
+        : values.preferredCurrency.trim() || "ETB",
+    preferredIncoterm:
+      market === "INTERNATIONAL"
+        ? values.preferredIncoterm.trim() || "FOB"
+        : values.preferredIncoterm,
+  };
+}
+
+export type CustomerAgreementDraft = {
+  title: string;
+  file: File | null;
+};
+
+/** Shared create/edit validation for Customer module and Sales quick-create. */
+export function validateCustomerForm(
+  values: CustomerFormValues,
+  agreement?: CustomerAgreementDraft | null
+): string | null {
+  if (!values.name.trim()) return "Customer name is required";
+  if (values.market === "INTERNATIONAL" && !values.country.trim()) {
+    return "Country is required for international customers";
+  }
+  if (
+    values.market === "INTERNATIONAL" &&
+    !values.preferredCurrency.trim()
+  ) {
+    return "Preferred currency is required for export customers";
+  }
+  if (
+    values.market === "INTERNATIONAL" &&
+    !isKnownPreferredCurrency(values.preferredCurrency) &&
+    !/^[A-Z]{3}$/.test(values.preferredCurrency.trim().toUpperCase())
+  ) {
+    return "Enter a valid 3-letter currency code (e.g. CAD)";
+  }
+  if (
+    values.customerType === "AGENT" &&
+    agreement?.title.trim() &&
+    !agreement.file
+  ) {
+    return `Choose a file for “${agreement.title.trim()}”`;
+  }
+  return null;
 }
 
 export function customerFormFromRecord(c: Customer): CustomerFormValues {

@@ -108,6 +108,21 @@ export function emptySupplierForm(): SupplierFormValues {
   };
 }
 
+/** Shared create/edit validation for Suppliers module and Purchase quick-create. */
+export function validateSupplierForm(values: SupplierFormValues): string | null {
+  if (!values.name.trim()) return "Supplier name is required";
+  const partialBanks = values.bankAccounts.filter((row) => {
+    const filled = [row.bankName, row.accountHolderName, row.accountNumber].filter(
+      (part) => part.trim()
+    ).length;
+    return filled > 0 && filled < 3;
+  });
+  if (partialBanks.length > 0) {
+    return "Complete bank name, account holder, and account number — or leave the bank row empty";
+  }
+  return null;
+}
+
 export function supplierFormFromRecord(s: Supplier): SupplierFormValues {
   const accounts =
     s.bankAccounts?.map((a) => ({

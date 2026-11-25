@@ -416,7 +416,7 @@ function FilterSelect({
         value={value || ALL}
         onValueChange={(next) => onChange(next === ALL ? "" : next)}
       >
-        <SelectTrigger className="w-[180px]">
+        <SelectTrigger className="w-full max-w-full sm:w-[180px]">
           <SelectValue placeholder={allLabel} />
         </SelectTrigger>
         <SelectContent>

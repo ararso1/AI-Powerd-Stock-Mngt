@@ -3,13 +3,6 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { BankAccountFormValues } from "@/lib/bank-accounts";
 
 export function BankAccountFormFields({
@@ -21,10 +14,12 @@ export function BankAccountFormFields({
   values: BankAccountFormValues;
   onChange: (patch: Partial<BankAccountFormValues>) => void;
   mode: "create" | "edit";
-  /** Purchase quick-create: no account type, one name for display and bank. */
+  /** Purchase quick-create: one name for display and bank. */
   compact?: boolean;
 }) {
-  const mergedName = compact && values.accountType === "BANK";
+  const isCash = values.accountType === "CASH";
+  const mergedName = compact && !isCash;
+
   return (
     <div className="grid gap-4">
       {mergedName ? (
@@ -46,45 +41,26 @@ export function BankAccountFormFields({
       ) : (
         <div className="grid gap-2">
           <Label htmlFor="bank-display-name">
-            Display name <span className="text-[var(--frappe-red)]">*</span>
+            {isCash ? "Till name" : "Display name"}{" "}
+            <span className="text-[var(--frappe-red)]">*</span>
           </Label>
           <Input
             id="bank-display-name"
             value={values.name}
             onChange={(e) => onChange({ name: e.target.value })}
-            placeholder='e.g. "Main Bank", "Cash"'
+            placeholder={isCash ? 'e.g. "Main cash"' : 'e.g. "CBE operating"'}
             required
             autoFocus
           />
           {compact ? null : (
             <p className="text-xs text-[var(--frappe-text-muted)]">
-              Short label shown in dropdowns across purchases, sales, and expenses.
+              Short label shown in purchases, sales, and expenses.
             </p>
           )}
         </div>
       )}
-      {mode === "create" && !compact ? (
-        <div className="grid gap-2">
-          <Label htmlFor="bank-account-type">
-            Account type <span className="text-[var(--frappe-red)]">*</span>
-          </Label>
-          <Select
-            value={values.accountType}
-            onValueChange={(v) =>
-              onChange({ accountType: v as BankAccountFormValues["accountType"] })
-            }
-          >
-            <SelectTrigger id="bank-account-type" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="CASH">Cash till / petty cash</SelectItem>
-              <SelectItem value="BANK">Bank account</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      ) : null}
-      {values.accountType === "BANK" || mode === "edit" ? (
+
+      {!isCash ? (
         <>
           {mergedName ? null : (
             <div className="grid gap-2">
@@ -117,6 +93,7 @@ export function BankAccountFormFields({
           </div>
         </>
       ) : null}
+
       {mode === "create" ? (
         <div className="grid gap-2">
           <Label htmlFor="bank-opening-balance">Opening balance</Label>
@@ -131,16 +108,7 @@ export function BankAccountFormFields({
           />
         </div>
       ) : (
-        <>
-          <div className="grid gap-2">
-            <Label>Account type</Label>
-            <p className="text-sm text-[var(--frappe-text-muted)]">
-              {values.accountType === "CASH"
-                ? "Cash till / petty cash"
-                : "Bank account"}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <Switch
             id="bank-active"
             checked={values.isActive}
@@ -148,7 +116,6 @@ export function BankAccountFormFields({
           />
           <Label htmlFor="bank-active">Active</Label>
         </div>
-        </>
       )}
     </div>
   );

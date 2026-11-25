@@ -43,9 +43,9 @@ export function DataCardTable<T extends { id: string }>({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="frappe-list-table w-full">
+    <div className="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] shadow-sm">
+      <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
+        <table className="frappe-list-table w-full min-w-max">
           <thead>
             <tr>
               {columns.map((col) => (

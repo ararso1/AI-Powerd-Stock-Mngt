@@ -93,7 +93,7 @@ export default function ProductionOrdersPage() {
               Location
             </Label>
             <Select value={locationId} onValueChange={setLocationId}>
-              <SelectTrigger className="w-[220px]">
+              <SelectTrigger className="w-full max-w-full sm:w-[220px]">
                 <SelectValue placeholder="All locations" />
               </SelectTrigger>
               <SelectContent>
@@ -116,7 +116,7 @@ export default function ProductionOrdersPage() {
                 setStatus(v === ALL ? "" : (v as ProductionOrderStatus))
               }
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full max-w-full sm:w-[180px]">
                 <SelectValue placeholder="All statuses" />
               </SelectTrigger>
               <SelectContent>

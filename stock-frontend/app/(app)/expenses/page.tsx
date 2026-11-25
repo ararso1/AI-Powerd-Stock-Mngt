@@ -13,16 +13,13 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { EntitySelectField } from "@/components/shared/entity-select-field";
 import { QuickExpenseCategoryDialog } from "@/components/expenses/quick-expense-category-dialog";
 import { QuickBankAccountDialog } from "@/components/banks/quick-bank-account-dialog";
-import { FrappeButtonPrimary } from "@/components/frappe";
+import { FrappeButtonPrimary, FrappeButtonSecondary } from "@/components/frappe";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  FormDialogChrome,
+  formDialogContentClassName,
+} from "@/components/shared/form-dialog-shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, apiBlob } from "@/lib/api";
@@ -85,7 +82,14 @@ export default function ExpensesPage() {
         </PermissionGate>
       }
     >
-      <PermissionGate permission="expense.read">
+      <PermissionGate
+        permission="expense.read"
+        fallback={
+          <p className="rounded-md border border-[var(--csolve-border)] bg-[var(--csolve-parchment)] px-4 py-3 text-sm text-[var(--csolve-text-muted)]">
+            You do not have permission to view expenses.
+          </p>
+        }
+      >
         <FrappeFilterBar>
           <ListSearchField
             value={search}
@@ -98,7 +102,7 @@ export default function ExpensesPage() {
             onFromChange={setFrom}
             onToChange={setTo}
           />
-          <div className="grid min-w-[220px] gap-2">
+          <div className="grid w-full min-w-0 max-w-full gap-2 sm:w-auto sm:min-w-[220px]">
             <Label className="text-sm text-[var(--frappe-text-muted)]">
               Coffee
             </Label>
@@ -306,7 +310,7 @@ function CoffeeMarketCell({
         placeholder="Unassigned"
         searchPlaceholder="Search…"
         disabled={saving}
-        className="min-w-[180px]"
+        className="w-full max-w-full sm:min-w-[180px] sm:w-auto"
       />
     </PermissionGate>
   );
@@ -412,126 +416,134 @@ function ExpenseDialog({ onSuccess }: { onSuccess: () => void }) {
           Add expense
         </Button>
       </DialogTrigger>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-md">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader className="border-b border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-            <DialogTitle className="text-base">Record expense</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 p-4">
-            <EntitySelectField
-              label="Category"
-              required
-              value={categoryId}
-              onValueChange={setCategoryId}
-              options={(categories ?? []).map((c) => ({
-                id: c.id,
-                label: c.name,
-              }))}
-              listHref="/expenses"
-              listLabel="Manage categories"
-              emptyMessage="Create an expense category first."
-              quickCreate={
-                <QuickExpenseCategoryDialog onCreated={onCategoryCreated} />
+      <DialogContent className={formDialogContentClassName}>
+        <FormDialogChrome
+          title="Record expense"
+          asForm
+          onSubmit={(event) => void handleSubmit(event)}
+          bodyClassName="space-y-4 p-4"
+          footer={
+            <>
+              <FrappeButtonSecondary
+                type="button"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </FrappeButtonSecondary>
+              <FrappeButtonPrimary type="submit" disabled={saving}>
+                {saving ? "Saving…" : "Save"}
+              </FrappeButtonPrimary>
+            </>
+          }
+        >
+          <EntitySelectField
+            label="Category"
+            required
+            value={categoryId}
+            onValueChange={setCategoryId}
+            options={(categories ?? []).map((c) => ({
+              id: c.id,
+              label: c.name,
+            }))}
+            listHref="/expenses"
+            listLabel="Manage categories"
+            emptyMessage="Create an expense category first."
+            quickCreate={
+              <QuickExpenseCategoryDialog onCreated={onCategoryCreated} />
+            }
+          />
+          <div className="grid gap-2">
+            <Label>Payment</Label>
+            <SearchSelect
+              value={paymentMethod}
+              onValueChange={(value) =>
+                onPaymentMethodChange(
+                  value as PaymentMethod,
+                  setPaymentMethod,
+                  setBankAccountId
+                )
               }
+              options={EXPENSE_PAYMENT_OPTIONS}
+              placeholder="Select payment"
+              searchPlaceholder="Search…"
             />
-            <div className="grid gap-2">
-              <Label>Payment</Label>
-              <SearchSelect
-                value={paymentMethod}
-                onValueChange={(value) =>
-                  onPaymentMethodChange(
-                    value as PaymentMethod,
-                    setPaymentMethod,
-                    setBankAccountId
-                  )
-                }
-                options={EXPENSE_PAYMENT_OPTIONS}
-                placeholder="Select payment"
-                searchPlaceholder="Search…"
-              />
-            </div>
-            {showAccountList ? (
-              <EntitySelectField
-                label={paymentMethod === "CASH" ? "Cash till" : "Bank account"}
-                required
-                value={bankAccountId}
-                onValueChange={setBankAccountId}
-                options={bankAccountSelectOptions(banks ?? [], bankAccountId)}
-                listHref="/banks"
-                listLabel="All accounts"
-                emptyMessage={
-                  paymentMethod === "CASH"
-                    ? "Create a cash till under Bank."
-                    : "Create a bank account to transfer from."
-                }
-                quickCreate={
-                  <QuickBankAccountDialog
-                    defaultAccountType={accountType}
-                    onCreated={onBankCreated}
-                  />
-                }
-                loading={banksLoading}
-              />
-            ) : null}
-            <div className="grid gap-2">
-              <Label>Amount</Label>
-              <Input
-                type="number"
-                step="any"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label>Date</Label>
-              <Input
-                type="date"
-                value={expenseDate}
-                onChange={(e) => setExpenseDate(e.target.value)}
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label>Coffee</Label>
-              <SearchSelect
-                value={coffeeMarket}
-                onValueChange={setCoffeeMarket}
-                options={COFFEE_MARKET_OPTIONS}
-                placeholder="Unassigned"
-                searchPlaceholder="Search…"
-              />
-              <p className="text-xs text-[var(--frappe-text-muted)]">
-                Optional. Leave unassigned when the expense is not for a
-                specific coffee market.
-              </p>
-            </div>
-            <div className="grid gap-2">
-              <Label>Description</Label>
-              <Input
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="expense-receipt">Receipt (optional)</Label>
-              <Input
-                id="expense-receipt"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,application/pdf"
-                onChange={(e) => setReceipt(e.target.files?.[0] ?? null)}
-              />
-              <p className="text-xs text-[var(--frappe-text-muted)]">
-                JPEG, PNG, WebP, or PDF, up to 10MB.
-              </p>
-            </div>
           </div>
-          <DialogFooter className="border-t border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-            <FrappeButtonPrimary type="submit" disabled={saving}>
-              Save
-            </FrappeButtonPrimary>
-          </DialogFooter>
-        </form>
+          {showAccountList ? (
+            <EntitySelectField
+              label={paymentMethod === "CASH" ? "Cash till" : "Bank account"}
+              required
+              value={bankAccountId}
+              onValueChange={setBankAccountId}
+              options={bankAccountSelectOptions(banks ?? [], bankAccountId)}
+              listHref="/banks"
+              listLabel="All accounts"
+              emptyMessage={
+                paymentMethod === "CASH"
+                  ? "Create a cash till under Bank."
+                  : "Create a bank account to transfer from."
+              }
+              quickCreate={
+                <QuickBankAccountDialog
+                  defaultAccountType={accountType}
+                  onCreated={onBankCreated}
+                />
+              }
+              loading={banksLoading}
+            />
+          ) : null}
+          <div className="grid gap-2">
+            <Label>Amount</Label>
+            <Input
+              type="number"
+              step="any"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label>Date</Label>
+            <Input
+              type="date"
+              value={expenseDate}
+              onChange={(e) => setExpenseDate(e.target.value)}
+              required
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label>Coffee</Label>
+            <SearchSelect
+              value={coffeeMarket}
+              onValueChange={setCoffeeMarket}
+              options={COFFEE_MARKET_OPTIONS}
+              placeholder="Unassigned"
+              searchPlaceholder="Search…"
+            />
+            <p className="text-xs text-[var(--frappe-text-muted)]">
+              Optional. Leave unassigned when the expense is not for a
+              specific coffee market.
+            </p>
+          </div>
+          <div className="grid gap-2">
+            <Label>Description</Label>
+            <Input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="expense-receipt">Receipt (optional)</Label>
+            <Input
+              id="expense-receipt"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              onChange={(e) => setReceipt(e.target.files?.[0] ?? null)}
+            />
+            <p className="text-xs text-[var(--frappe-text-muted)]">
+              JPEG, PNG, WebP, or PDF, up to 10MB.
+            </p>
+          </div>
+        </FormDialogChrome>
       </DialogContent>
     </Dialog>
   );

@@ -19,6 +19,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth";
+import { useLocale } from "@/lib/i18n/locale-provider";
+import { NAV_ITEM_MESSAGE_KEY } from "@/lib/i18n/messages";
 import { hasAnyPermission, hasPermission } from "@/lib/permissions";
 import {
   adminNav,
@@ -52,6 +54,7 @@ function NavItems({
   user: ReturnType<typeof useAuth>["user"];
 }) {
   const pathname = usePathname();
+  const { t } = useLocale();
   const visible = filterNav(items, user);
 
   if (visible.length === 0) return null;
@@ -66,12 +69,14 @@ function NavItems({
       {visible.map((item) => {
         const Icon = item.icon;
         const active = item.href === activeHref;
+        const labelKey = NAV_ITEM_MESSAGE_KEY[item.href];
+        const label = labelKey ? t(labelKey) : item.title;
         return (
           <SidebarMenuItem key={item.href}>
-            <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
+            <SidebarMenuButton asChild isActive={active} tooltip={label}>
               <Link href={item.href}>
                 <Icon />
-                <span>{item.title}</span>
+                <span>{label}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -130,6 +135,7 @@ export function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth();
+  const { t } = useLocale();
   const contentRef = useRef<HTMLDivElement>(null);
   useScrollActiveNavIntoView(contentRef);
 
@@ -151,11 +157,31 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent ref={contentRef} className="gap-1 pt-1">
-        <NavSection label="Overview" items={insightsNav} user={user} />
-        <NavSection label="Coffee & stock" items={operationsNav} user={user} />
-        <NavSection label="Money" items={financeNav} user={user} />
-        <NavSection label="Partners" items={masterNav} user={user} />
-        <NavSection label="Admin" items={adminNav} user={user} />
+        <NavSection
+          label={t("nav.sections.overview")}
+          items={insightsNav}
+          user={user}
+        />
+        <NavSection
+          label={t("nav.sections.coffeeStock")}
+          items={operationsNav}
+          user={user}
+        />
+        <NavSection
+          label={t("nav.sections.money")}
+          items={financeNav}
+          user={user}
+        />
+        <NavSection
+          label={t("nav.sections.partners")}
+          items={masterNav}
+          user={user}
+        />
+        <NavSection
+          label={t("nav.sections.admin")}
+          items={adminNav}
+          user={user}
+        />
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border/80">
         {user ? (

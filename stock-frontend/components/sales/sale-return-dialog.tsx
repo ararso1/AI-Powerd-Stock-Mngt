@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { FrappeButtonSecondary, FrappeButtonPrimary } from "@/components/frappe";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
+  FormDialogChrome,
+  formDialogContentClassName,
+} from "@/components/shared/form-dialog-shell";
+import {
   Dialog,
   DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -237,16 +238,31 @@ export function SaleReturnDialog({
         Sales return
       </FrappeButtonSecondary>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Sales return</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-4 py-1">
-            <p className="text-xs text-[var(--frappe-text-muted)]">
-              Choose the items from this sale, then record how much comes back
-              and how the refund is paid. Returned quantity goes back into
-              stock at the sale location.
-            </p>
+        <DialogContent
+          className={`${formDialogContentClassName} sm:max-w-3xl`}
+        >
+          <FormDialogChrome
+            title="Sales return"
+            description="Choose the items from this sale, then record how much comes back and how the refund is paid. Returned quantity goes back into stock at the sale location."
+            bodyClassName="grid gap-4 p-4"
+            footer={
+              <>
+                <FrappeButtonSecondary
+                  type="button"
+                  onClick={() => setOpen(false)}
+                >
+                  Cancel
+                </FrappeButtonSecondary>
+                <FrappeButtonPrimary
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void submit()}
+                >
+                  {busy ? "Posting…" : "Post return"}
+                </FrappeButtonPrimary>
+              </>
+            }
+          >
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
                 <thead>
@@ -439,19 +455,7 @@ export function SaleReturnDialog({
                 </span>
               </div>
             </div>
-          </div>
-          <DialogFooter>
-            <FrappeButtonSecondary type="button" onClick={() => setOpen(false)}>
-              Cancel
-            </FrappeButtonSecondary>
-            <FrappeButtonPrimary
-              type="button"
-              disabled={busy}
-              onClick={() => void submit()}
-            >
-              {busy ? "Posting…" : "Post return"}
-            </FrappeButtonPrimary>
-          </DialogFooter>
+          </FormDialogChrome>
         </DialogContent>
       </Dialog>
     </>

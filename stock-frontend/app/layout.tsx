@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import { BRAND } from "@/lib/brand";
@@ -39,9 +39,21 @@ export const metadata: Metadata = {
   description: BRAND.description,
   applicationName: BRAND.productName,
   icons: {
-    icon: [{ url: BRAND.logoIcon, type: "image/png" }],
-    apple: [{ url: BRAND.logoIcon, type: "image/png" }],
+    icon: [{ url: "/icons/icon-192.png", type: "image/png" }],
+    apple: [{ url: "/icons/icon-192.png", type: "image/png" }],
   },
+  appleWebApp: {
+    capable: true,
+    title: BRAND.shortName,
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#704214",
 };
 
 export default function RootLayout({

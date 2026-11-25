@@ -37,7 +37,25 @@ export type ProcessRunWorkflow = "LOCAL" | "EXPORT";
 
 const SELECT = "__select__";
 
+const WORKFLOW_TEMPLATE_CODE: Record<ProcessRunWorkflow, string> = {
+  LOCAL: "LOCAL-MARKET",
+  EXPORT: "EXPORT-MARKET",
+};
+
 const OPEN_RUN = new Set(["DRAFT", "IN_PROGRESS", "QC_HOLD", "READY"]);
+
+function resolveWorkflowTemplate(
+  templates: ProcessTemplate[] | undefined,
+  workflow: ProcessRunWorkflow
+): ProcessTemplate | undefined {
+  const list = templates ?? [];
+  const byCode = list.find(
+    (t) => t.code === WORKFLOW_TEMPLATE_CODE[workflow] && t.workflow === workflow
+  );
+  if (byCode) return byCode;
+  const matches = list.filter((t) => t.workflow === workflow);
+  return matches[0];
+}
 
 function stockKg(row: StockRecord) {
   const onHand = parseFloat(row.quantity) - parseFloat(row.reservedQuantity ?? "0");
@@ -84,22 +102,20 @@ export function ProcessRunForm({
   const [expectedGrade, setExpectedGrade] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const { data: templates } = useFetch(
+  const { data: templates, loading: templatesLoading } = useFetch(
     () => api<ProcessTemplate[]>("/process-templates"),
     []
   );
   const { data: locations } = useLocations();
-  const workflowTemplates = (templates ?? []).filter(
-    (t) => t.workflow === workflow
-  );
-  const template = workflowTemplates.find((t) => t.id === templateId);
+  const template = resolveWorkflowTemplate(templates, workflow);
 
   useEffect(() => {
-    const matches = (templates ?? []).filter((t) => t.workflow === workflow);
-    if (matches.length !== 1) return;
-    setTemplateId((current) =>
-      current === matches[0].id ? current : matches[0].id
-    );
+    const match = resolveWorkflowTemplate(templates, workflow);
+    if (!match) {
+      setTemplateId("");
+      return;
+    }
+    setTemplateId((current) => (current === match.id ? current : match.id));
   }, [workflow, templates]);
 
   const { data: stockRows, loading: stockLoading } = useFetch(
@@ -176,8 +192,14 @@ export function ProcessRunForm({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!templateId || !locationId) {
+    if (!locationId) {
       toast.error("Select a warehouse");
+      return;
+    }
+    if (!templateId || !template) {
+      toast.error(
+        `${workflow === "EXPORT" ? "Export" : "Local market"} process template is missing. Ask an admin to seed LOCAL-MARKET / EXPORT-MARKET templates.`
+      );
       return;
     }
 
@@ -268,6 +290,12 @@ export function ProcessRunForm({
       </section>
 
       <FrappeDocument>
+        {!templatesLoading && !template ? (
+          <FrappeSection
+            title="Process template missing"
+            description={`${WORKFLOW_TEMPLATE_CODE[workflow]} is not configured on this server. New ${workflow === "EXPORT" ? "export" : "local market"} runs cannot start until an admin seeds process templates.`}
+          />
+        ) : null}
         <FrappeSection
           title="Process run"
           description={
@@ -494,7 +522,11 @@ export function ProcessRunForm({
         >
           Cancel
         </FrappeButtonSecondary>
-        <FrappeButtonPrimary type="submit" disabled={saving} className="ml-auto">
+        <FrappeButtonPrimary
+          type="submit"
+          disabled={saving || templatesLoading || !template}
+          className="ml-auto"
+        >
           {saving ? "Saving…" : "Start Processing"}
         </FrappeButtonPrimary>
       </div>

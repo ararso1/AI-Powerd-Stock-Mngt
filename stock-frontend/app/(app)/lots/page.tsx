@@ -96,7 +96,7 @@ export default function LotsPage() {
               Warehouse
             </Label>
             <Select value={locationId} onValueChange={setLocationId}>
-              <SelectTrigger className="w-[220px]">
+              <SelectTrigger className="w-full max-w-full sm:w-[220px]">
                 <SelectValue placeholder="All locations" />
               </SelectTrigger>
               <SelectContent>
@@ -119,7 +119,7 @@ export default function LotsPage() {
                 setForm(v === ALL ? "" : (v as CoffeeForm))
               }
             >
-              <SelectTrigger className="w-[160px]">
+              <SelectTrigger className="w-full max-w-full sm:w-[160px]">
                 <SelectValue placeholder="All forms" />
               </SelectTrigger>
               <SelectContent>
@@ -142,7 +142,7 @@ export default function LotsPage() {
                 setStatus(v === ALL ? "" : (v as LotStatus))
               }
             >
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="w-full max-w-full sm:w-[140px]">
                 <SelectValue placeholder="All statuses" />
               </SelectTrigger>
               <SelectContent>

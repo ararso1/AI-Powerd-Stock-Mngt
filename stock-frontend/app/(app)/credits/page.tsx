@@ -332,7 +332,7 @@ export default function CreditsPage() {
               setStatus(v === "__all__" ? "" : (v as CreditStatus))
             }
           >
-            <SelectTrigger className="w-[160px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[160px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>

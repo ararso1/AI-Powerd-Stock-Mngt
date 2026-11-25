@@ -172,7 +172,7 @@ export default function SalesPage() {
               setChannel(v === ALL ? "" : (v as SaleChannel))
             }
           >
-            <SelectTrigger className="w-[160px] border-[var(--frappe-border)] bg-[var(--frappe-surface)]">
+            <SelectTrigger className="w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[160px]">
               <SelectValue placeholder="Channel" />
             </SelectTrigger>
             <SelectContent>
@@ -205,7 +205,7 @@ export default function SalesPage() {
                   setSoldByUserId(v === "__all__" ? "" : v)
                 }
               >
-                <SelectTrigger className="w-[200px] border-[var(--frappe-border)] bg-[var(--frappe-surface)]">
+                <SelectTrigger className="w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[200px]">
                   <SelectValue placeholder="All reps" />
                 </SelectTrigger>
                 <SelectContent>

@@ -18,8 +18,8 @@ export function FrappeGridTable({
   className?: string;
 }) {
   return (
-    <div className={cn("overflow-x-auto", className)}>
-      <table className="frappe-grid w-full min-w-[600px] border-collapse text-sm">
+    <div className={cn("w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain", className)}>
+      <table className="frappe-grid w-full min-w-[600px] max-w-none border-collapse text-sm">
         <thead>
           <tr className="border-b border-[var(--frappe-border)] bg-[var(--frappe-section-head)]">
             {columns.map((col) => (

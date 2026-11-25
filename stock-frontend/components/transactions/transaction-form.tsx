@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { FrappeButtonPrimary } from "@/components/frappe";
+import { FrappeButtonPrimary, FrappeButtonSecondary } from "@/components/frappe";
 import { EntitySelectField } from "@/components/shared/entity-select-field";
 import { ItemSearchSelect } from "@/components/shared/item-search-select";
 import { QuickSupplierDialog } from "@/components/suppliers/quick-supplier-dialog";
@@ -12,11 +12,12 @@ import { QuickLocationDialog } from "@/components/locations/quick-location-dialo
 import { QuickBankAccountDialog } from "@/components/banks/quick-bank-account-dialog";
 import { QuickStockItemDialog } from "@/components/inventory/quick-stock-item-dialog";
 import {
+  FormDialogChrome,
+  formDialogContentClassName,
+} from "@/components/shared/form-dialog-shell";
+import {
   Dialog,
   DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -247,14 +248,28 @@ export function TransactionFormDialog({
           Add {isPurchase ? "Purchase" : "Sale"}
         </FrappeButtonPrimary>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader className="border-b border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-            <DialogTitle className="text-base">
-              New {isPurchase ? "Purchase" : "Sales Invoice"}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 p-4">
+      <DialogContent
+        className={`${formDialogContentClassName} sm:max-w-lg`}
+      >
+        <FormDialogChrome
+          title={`New ${isPurchase ? "Purchase" : "Sales Invoice"}`}
+          asForm
+          onSubmit={(event) => void handleSubmit(event)}
+          bodyClassName="space-y-4 p-4"
+          footer={
+            <>
+              <FrappeButtonSecondary
+                type="button"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </FrappeButtonSecondary>
+              <FrappeButtonPrimary type="submit" disabled={saving}>
+                {saving ? "Saving…" : "Save"}
+              </FrappeButtonPrimary>
+            </>
+          }
+        >
             <EntitySelectField
               label={partyLabel}
               required={isPurchase}
@@ -419,13 +434,7 @@ export function TransactionFormDialog({
                 Add line
               </Button>
             </div>
-          </div>
-          <DialogFooter className="border-t border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-            <FrappeButtonPrimary type="submit" disabled={saving}>
-              Save
-            </FrappeButtonPrimary>
-          </DialogFooter>
-        </form>
+        </FormDialogChrome>
       </DialogContent>
     </Dialog>
   );

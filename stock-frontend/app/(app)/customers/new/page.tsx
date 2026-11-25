@@ -8,7 +8,7 @@ export default function NewCustomerPage() {
   return (
     <AppShell
       title="New customer"
-      subtitle="Local or international (export) buyer profile"
+      subtitle="Register a local or international buyer"
       variant="form"
       breadcrumbs={[
         { label: "Stock", href: "/dashboard" },

@@ -70,7 +70,7 @@ export function InventoryAdjustmentsPanel() {
             Location
           </Label>
           <Select value={locationId} onValueChange={setLocationId}>
-            <SelectTrigger className="h-9 w-full min-w-[200px] border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[240px]">
+            <SelectTrigger className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[240px]">
               <SelectValue placeholder="All locations" />
             </SelectTrigger>
             <SelectContent>

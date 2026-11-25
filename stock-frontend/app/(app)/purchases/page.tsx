@@ -124,7 +124,7 @@ export default function PurchasesPage() {
                 setPurchaseType(v === ALL ? "" : (v as PurchaseType))
               }
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full max-w-full sm:w-[180px]">
                 <SelectValue placeholder="All types" />
               </SelectTrigger>
               <SelectContent>

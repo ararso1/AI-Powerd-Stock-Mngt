@@ -38,7 +38,7 @@ export function ReportEntityFilter({
         placeholder={placeholder ?? `All ${label.toLowerCase()}s`}
         searchPlaceholder={searchPlaceholder ?? `Search ${label.toLowerCase()}…`}
         emptyMessage={`No ${label.toLowerCase()} found.`}
-        className="w-full min-w-[200px] sm:w-[240px]"
+        className="w-full max-w-full sm:w-[240px]"
       />
     </div>
   );

@@ -325,7 +325,7 @@ function RoleDialog({
                       {selectedCount} of {totalCount} selected
                     </p>
                   </div>
-                  <div className="relative min-w-[180px] flex-1 sm:max-w-[240px]">
+                  <div className="relative min-w-0 w-full flex-1 sm:max-w-[240px]">
                     <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-[var(--frappe-text-muted)]" />
                     <Input
                       value={permSearch}

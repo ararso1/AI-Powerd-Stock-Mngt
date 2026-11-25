@@ -16,8 +16,10 @@ export class CreateBankAccountDto {
   @MaxLength(120)
   name: string;
 
+  /** Defaults to BANK when omitted — banks module is bank accounts only. */
+  @IsOptional()
   @IsEnum(BankAccountType)
-  accountType: BankAccountType;
+  accountType?: BankAccountType;
 
   @IsOptional()
   @IsString()
@@ -46,10 +48,6 @@ export class UpdateBankAccountDto {
   @IsString()
   @MaxLength(120)
   name?: string;
-
-  @IsOptional()
-  @IsEnum(BankAccountType)
-  accountType?: BankAccountType;
 
   @IsOptional()
   @IsString()

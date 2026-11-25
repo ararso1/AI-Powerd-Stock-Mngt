@@ -10,12 +10,13 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { FrappeFilterBar } from "@/components/frappe";
+import {
+  FormDialogChrome,
+  formDialogContentClassName,
+} from "@/components/shared/form-dialog-shell";
+import { FrappeButtonPrimary, FrappeButtonSecondary, FrappeFilterBar } from "@/components/frappe";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { ListSearchField } from "@/components/shared/list-search-field";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -89,7 +90,14 @@ export default function UsersPage() {
         </PermissionGate>
       }
     >
-      <PermissionGate permission="users.read">
+      <PermissionGate
+        permission="users.read"
+        fallback={
+          <p className="rounded-md border border-[var(--csolve-border)] bg-[var(--csolve-parchment)] px-4 py-3 text-sm text-[var(--csolve-text-muted)]">
+            You do not have permission to view people and HR records.
+          </p>
+        }
+      >
         <FrappeFilterBar>
           <ListSearchField
             value={search}
@@ -341,14 +349,34 @@ function UserDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>
-              {mode === "create" ? "New employee" : `Edit ${user?.fullName}`}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
+      <DialogContent
+        className={`${formDialogContentClassName} sm:max-w-xl`}
+      >
+        <FormDialogChrome
+          title={
+            mode === "create" ? "New employee" : `Edit ${user?.fullName}`
+          }
+          asForm
+          onSubmit={(event) => void handleSubmit(event)}
+          bodyClassName="grid gap-4 p-4"
+          footer={
+            <>
+              <FrappeButtonSecondary
+                type="button"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </FrappeButtonSecondary>
+              <FrappeButtonPrimary type="submit" disabled={saving}>
+                {saving
+                  ? "Saving…"
+                  : mode === "create"
+                    ? "Create"
+                    : "Save"}
+              </FrappeButtonPrimary>
+            </>
+          }
+        >
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Account
             </p>
@@ -557,13 +585,7 @@ function UserDialog({
                 Can log in to the system
               </label>
             ) : null}
-          </div>
-          <DialogFooter>
-            <Button type="submit" disabled={saving}>
-              {mode === "create" ? "Create" : "Save"}
-            </Button>
-          </DialogFooter>
-        </form>
+        </FormDialogChrome>
       </DialogContent>
     </Dialog>
   );

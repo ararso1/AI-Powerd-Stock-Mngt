@@ -3,7 +3,23 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
 
+function assertJwtSecrets() {
+  const access = process.env.JWT_AT_SECRET ?? '';
+  const refresh = process.env.JWT_RT_SECRET ?? '';
+  if (
+    access.length < 32 ||
+    refresh.length < 32 ||
+    access.includes('change-me') ||
+    refresh.includes('change-me')
+  ) {
+    throw new Error(
+      'JWT_AT_SECRET and JWT_RT_SECRET must be unique values of at least 32 characters. Replace the example change-me secrets before starting the API.',
+    );
+  }
+}
+
 async function bootstrap() {
+  assertJwtSecrets();
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('api');

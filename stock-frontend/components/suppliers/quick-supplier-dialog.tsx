@@ -1,28 +1,33 @@
 "use client";
 
-import * as React from "react";
 import { useState } from "react";
-import { FrappeButtonPrimary, FrappeButtonSecondary } from "@/components/frappe";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { api } from "@/lib/api";
-import { errorMessage } from "@/lib/format";
-import { SUPPLIER_TYPE_OPTIONS } from "@/lib/suppliers";
-import type { Supplier, SupplierType } from "@/lib/types";
+  SupplierFormFields,
+  type SupplierDocDrafts,
+} from "@/components/suppliers/supplier-form-fields";
+import { FrappeButtonPrimary, FrappeButtonSecondary } from "@/components/frappe";
 import { QuickCreateTrigger } from "@/components/shared/quick-create-trigger";
 import {
   QuickCreateDialogShell,
   useQuickCreateDialog,
   bindQuickCreateTrigger,
 } from "@/components/shared/quick-create-dialog-shell";
+import { api } from "@/lib/api";
+import { errorMessage } from "@/lib/format";
+import {
+  buildSupplierCreateBody,
+  emptySupplierForm,
+  uploadSupplierDocument,
+  validateSupplierForm,
+  type SupplierFormValues,
+} from "@/lib/suppliers";
+import type { Supplier } from "@/lib/types";
 import { toast } from "sonner";
+
+const emptyDocs = (): SupplierDocDrafts => ({
+  businessLicense: null,
+  agreement: null,
+});
 
 export function QuickSupplierDialog({
   onCreated,
@@ -32,39 +37,64 @@ export function QuickSupplierDialog({
   trigger?: React.ReactNode;
 }) {
   const { open, setOpen, onOpenChange } = useQuickCreateDialog();
-  const [name, setName] = useState("");
-  const [supplierType, setSupplierType] = useState<SupplierType>("SUPPLIER");
-  const [contactPerson, setContactPerson] = useState("");
-  const [phone, setPhone] = useState("");
+  const [values, setValues] = useState<SupplierFormValues>(() =>
+    emptySupplierForm()
+  );
+  const [documents, setDocuments] = useState<SupplierDocDrafts>(emptyDocs);
   const [saving, setSaving] = useState(false);
 
   function openDialog() {
+    setValues(emptySupplierForm());
+    setDocuments(emptyDocs());
     setOpen(true);
   }
 
   function reset() {
-    setName("");
-    setSupplierType("SUPPLIER");
-    setContactPerson("");
-    setPhone("");
+    setValues(emptySupplierForm());
+    setDocuments(emptyDocs());
+  }
+
+  function setField<K extends keyof SupplierFormValues>(
+    key: K,
+    value: SupplierFormValues[K]
+  ) {
+    setValues((v) => ({ ...v, [key]: value }));
   }
 
   async function handleSubmit() {
-    if (!name.trim()) {
-      toast.error("Supplier name is required");
+    const error = validateSupplierForm(values);
+    if (error) {
+      toast.error(error);
       return;
     }
+
     setSaving(true);
     try {
-      const supplier = await api<Supplier>("/suppliers", {
+      let supplier = await api<Supplier>("/suppliers", {
         method: "POST",
-        body: {
-          name: name.trim(),
-          supplierType,
-          contactPerson: contactPerson.trim() || undefined,
-          phone: phone.trim() || undefined,
-        },
+        body: buildSupplierCreateBody(values),
       });
+
+      const uploads: Promise<unknown>[] = [];
+      if (documents.businessLicense) {
+        uploads.push(
+          uploadSupplierDocument(
+            supplier.id,
+            "BUSINESS_LICENSE",
+            documents.businessLicense
+          )
+        );
+      }
+      if (documents.agreement) {
+        uploads.push(
+          uploadSupplierDocument(supplier.id, "AGREEMENT", documents.agreement)
+        );
+      }
+      if (uploads.length) {
+        await Promise.all(uploads);
+        supplier = await api<Supplier>(`/suppliers/${supplier.id}`);
+      }
+
       toast.success("Supplier created");
       setOpen(false);
       reset();
@@ -76,87 +106,42 @@ export function QuickSupplierDialog({
     }
   }
 
-  const triggerNode = bindQuickCreateTrigger(
-    trigger,
-    openDialog,
-    <QuickCreateTrigger label="New supplier" onClick={openDialog} />
-  );
-
   return (
     <>
-      {triggerNode}
+      {bindQuickCreateTrigger(
+        trigger,
+        openDialog,
+        <QuickCreateTrigger label="New supplier" onClick={openDialog} />
+      )}
       <QuickCreateDialogShell
         open={open}
         onOpenChange={onOpenChange}
         title="New supplier"
+        description="Same fields as supplier registration."
+        contentClassName="sm:max-w-2xl"
+        bodyClassName="p-4"
         footer={
           <>
             <FrappeButtonSecondary type="button" onClick={() => setOpen(false)}>
               Cancel
             </FrappeButtonSecondary>
-            <FrappeButtonPrimary type="button" disabled={saving} onClick={handleSubmit}>
-              Create
+            <FrappeButtonPrimary
+              type="button"
+              disabled={saving}
+              onClick={() => void handleSubmit()}
+            >
+              {saving ? "Creating…" : "Create Supplier"}
             </FrappeButtonPrimary>
           </>
         }
       >
-        <div className="grid gap-4 p-4">
-          <div className="grid gap-2">
-            <Label htmlFor="supplier-name">
-              Name <span className="text-[var(--frappe-red)]">*</span>
-            </Label>
-            <Input
-              id="supplier-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Supplier name"
-              autoFocus
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  void handleSubmit();
-                }
-              }}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label>Type</Label>
-            <Select
-              value={supplierType}
-              onValueChange={(v) => setSupplierType(v as SupplierType)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SUPPLIER_TYPE_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="supplier-contact">Contact person</Label>
-            <Input
-              id="supplier-contact"
-              value={contactPerson}
-              onChange={(e) => setContactPerson(e.target.value)}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="supplier-phone">Phone</Label>
-            <Input
-              id="supplier-phone"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
-          </div>
-          <p className="text-xs text-[var(--frappe-text-muted)]">
-            Add full profile details and documents from Suppliers after creating.
-          </p>
-        </div>
+        <SupplierFormFields
+          values={values}
+          onChange={setField}
+          documents={documents}
+          onDocumentsChange={setDocuments}
+          autoFocusName
+        />
       </QuickCreateDialogShell>
     </>
   );

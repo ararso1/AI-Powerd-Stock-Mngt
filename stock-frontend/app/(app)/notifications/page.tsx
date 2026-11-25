@@ -146,7 +146,7 @@ export default function NotificationsPage() {
             setReadFilter(v === "__all__" ? "" : (v as ReadFilter))
           }
         >
-          <SelectTrigger className="w-[160px]">
+          <SelectTrigger className="w-full max-w-full sm:w-[160px]">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -161,7 +161,7 @@ export default function NotificationsPage() {
             setModuleFilter(v === "__all__" ? "" : v)
           }
         >
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-full max-w-full sm:w-[180px]">
             <SelectValue placeholder="Module" />
           </SelectTrigger>
           <SelectContent>

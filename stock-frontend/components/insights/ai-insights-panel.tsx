@@ -491,7 +491,7 @@ function AiBusinessAssistant() {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="e.g. How much coffee is reserved for export?"
-          className="min-w-[16rem] flex-1 bg-[var(--frappe-surface)]"
+          className="min-w-0 w-full flex-1 bg-[var(--frappe-surface)] sm:min-w-[16rem]"
           disabled={busy}
         />
         <FrappeButtonPrimary type="submit" disabled={busy || !question.trim()}>
@@ -720,7 +720,7 @@ export function AiInsightsPanel() {
               setKind(v === ALL ? "" : (v as AiInsightKind))
             }
           >
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[200px]">
               <SelectValue placeholder="Kind" />
             </SelectTrigger>
             <SelectContent>
@@ -738,7 +738,7 @@ export function AiInsightsPanel() {
               setStatus(v === ALL ? "" : (v as AiInsightStatus))
             }
           >
-            <SelectTrigger className="w-[160px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[160px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>

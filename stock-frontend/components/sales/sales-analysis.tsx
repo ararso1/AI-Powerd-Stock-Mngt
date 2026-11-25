@@ -121,7 +121,7 @@ export function SalesAnalysis() {
               setChannel(value === ALL ? "" : (value as SaleChannel))
             }
           >
-            <SelectTrigger className="w-[160px] border-[var(--frappe-border)] bg-[var(--frappe-surface)]">
+            <SelectTrigger className="w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[160px]">
               <SelectValue placeholder="Sales type" />
             </SelectTrigger>
             <SelectContent>
@@ -131,7 +131,7 @@ export function SalesAnalysis() {
             </SelectContent>
           </Select>
         </div>
-        <div className="grid min-w-[220px] gap-2">
+        <div className="grid w-full min-w-0 max-w-full gap-2 sm:w-auto sm:min-w-[220px]">
           <Label className="text-sm text-[var(--frappe-text-muted)]">
             Customer
           </Label>
@@ -153,7 +153,7 @@ export function SalesAnalysis() {
               setPaymentStatus(value === ALL ? "" : (value as PaymentFilter))
             }
           >
-            <SelectTrigger className="w-[180px] border-[var(--frappe-border)] bg-[var(--frappe-surface)]">
+            <SelectTrigger className="w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[180px]">
               <SelectValue placeholder="Payment status" />
             </SelectTrigger>
             <SelectContent>

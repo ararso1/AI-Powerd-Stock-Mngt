@@ -226,7 +226,7 @@ export default function InventoryPage() {
               Location
             </Label>
             <Select value={locationFilter} onValueChange={setLocationFilter}>
-              <SelectTrigger className="h-9 w-full min-w-[200px] border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[240px]">
+              <SelectTrigger className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[240px]">
                 <SelectValue placeholder="All locations" />
               </SelectTrigger>
               <SelectContent>
@@ -249,7 +249,7 @@ export default function InventoryPage() {
                 setViewMode(v as typeof VIEW_ALL | typeof VIEW_LOW_STOCK)
               }
             >
-              <SelectTrigger className="h-9 w-full min-w-[180px] border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[200px]">
+              <SelectTrigger className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[200px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -275,7 +275,7 @@ export default function InventoryPage() {
                 )
               }
             >
-              <SelectTrigger className="h-9 w-full min-w-[180px] border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[210px]">
+              <SelectTrigger className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[210px]">
                 <SelectValue placeholder="All coffee" />
               </SelectTrigger>
               <SelectContent>
@@ -296,7 +296,7 @@ export default function InventoryPage() {
                 setFormFilter(v === ALL ? "" : (v as CoffeeForm))
               }
             >
-              <SelectTrigger className="h-9 w-full min-w-[140px] border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[160px]">
+              <SelectTrigger className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[160px]">
                 <SelectValue placeholder="Form" />
               </SelectTrigger>
               <SelectContent>
@@ -317,7 +317,7 @@ export default function InventoryPage() {
               value={grade || ALL}
               onValueChange={(v) => setGrade(v === ALL ? "" : v)}
             >
-              <SelectTrigger className="h-9 w-full min-w-[120px] border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[140px]">
+              <SelectTrigger className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[140px]">
                 <SelectValue placeholder="Grade" />
               </SelectTrigger>
               <SelectContent>
@@ -335,7 +335,7 @@ export default function InventoryPage() {
               Crop year
             </Label>
             <Input
-              className="h-9 w-full min-w-[110px] border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[120px]"
+              className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[120px]"
               placeholder="2026"
               value={cropYear}
               onChange={(e) => setCropYear(e.target.value)}

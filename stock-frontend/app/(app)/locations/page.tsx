@@ -39,7 +39,7 @@ export default function LocationsPage() {
               Type
             </Label>
             <Select value={type} onValueChange={setType}>
-              <SelectTrigger className="h-9 w-[160px] border-[var(--frappe-border)] bg-[var(--frappe-surface)]">
+              <SelectTrigger className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[160px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

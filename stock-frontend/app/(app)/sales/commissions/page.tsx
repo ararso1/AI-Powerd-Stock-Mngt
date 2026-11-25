@@ -109,7 +109,7 @@ export default function SalesCommissionsPage() {
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="w-[160px]"
+              className="w-full max-w-full sm:w-[160px]"
             />
           </div>
           <div className="grid gap-2">
@@ -119,7 +119,7 @@ export default function SalesCommissionsPage() {
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="w-[160px]"
+              className="w-full max-w-full sm:w-[160px]"
             />
           </div>
           {canFilterRep ? (
@@ -131,7 +131,7 @@ export default function SalesCommissionsPage() {
                   setSoldByUserId(v === "__all__" ? "" : v)
                 }
               >
-                <SelectTrigger className="w-[220px]">
+                <SelectTrigger className="w-full max-w-full sm:w-[220px]">
                   <SelectValue placeholder="All reps" />
                 </SelectTrigger>
                 <SelectContent>

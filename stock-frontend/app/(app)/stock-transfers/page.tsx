@@ -115,7 +115,7 @@ export default function StockTransfersPage() {
               setStatus(v === "__all__" ? "" : (v as TransferStatus))
             }
           >
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[180px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>

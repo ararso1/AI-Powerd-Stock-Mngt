@@ -92,7 +92,7 @@ export default function CollectionsPage() {
               Location
             </Label>
             <Select value={locationId} onValueChange={setLocationId}>
-              <SelectTrigger className="w-[220px]">
+              <SelectTrigger className="w-full max-w-full sm:w-[220px]">
                 <SelectValue placeholder="All locations" />
               </SelectTrigger>
               <SelectContent>

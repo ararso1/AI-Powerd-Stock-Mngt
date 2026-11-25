@@ -7,8 +7,8 @@ import { PermissionGate } from "@/components/permission-gate";
 export default function NewSupplierPage() {
   return (
     <AppShell
-      title="Register supplier"
-      subtitle="Coffee procurement partner"
+      title="New supplier"
+      subtitle="Register a coffee procurement partner"
       variant="form"
       breadcrumbs={[
         { label: "Stock", href: "/dashboard" },

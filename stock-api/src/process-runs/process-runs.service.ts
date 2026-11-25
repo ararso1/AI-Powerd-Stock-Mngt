@@ -107,10 +107,103 @@ export class ProcessRunsService implements OnModuleInit {
 
   async onModuleInit() {
     try {
+      await this.ensureMarketWorkflowTemplates();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.logger.warn(
+        `Market workflow templates were not ensured: ${message}`,
+      );
+    }
+    try {
       await this.releaseQueuedPurchaseRuns();
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       this.logger.warn(`Queued purchase runs were not released: ${message}`);
+    }
+  }
+
+  /**
+   * Live/prod may boot without DB_SEED, so LOCAL/EXPORT intake templates
+   * must exist even when seed never ran. Idempotent upsert by code.
+   */
+  private async ensureMarketWorkflowTemplates() {
+    const defs: Array<{
+      code: string;
+      name: string;
+      workflow: PurchaseType;
+      expectedYieldPercent: string;
+      stages: string[];
+      notes: string;
+    }> = [
+      {
+        code: LOCAL_MARKET_WORKFLOW_CODE,
+        name: 'Local market processing',
+        workflow: PurchaseType.LOCAL,
+        expectedYieldPercent: '80.00',
+        stages: [...LOCAL_MARKET_STAGES],
+        notes:
+          'Local market flow: Processing Started, Cleaning, Roast & Ground, Sales Store. Stock is chosen from the warehouse when the run is created.',
+      },
+      {
+        code: EXPORT_WORKFLOW_CODE,
+        name: 'Export processing',
+        workflow: PurchaseType.EXPORT,
+        expectedYieldPercent: '100.00',
+        stages: [],
+        notes:
+          'Coffee purchased for export. Processing steps are defined on this workflow.',
+      },
+    ];
+
+    for (const def of defs) {
+      const existing = await this.templateRepo.findOne({
+        where: { code: def.code },
+      });
+      if (!existing) {
+        await this.templateRepo.save(
+          this.templateRepo.create({
+            code: def.code,
+            name: def.name,
+            inputForm: CoffeeForm.GREEN,
+            outputForm: CoffeeForm.GREEN,
+            operationType: ProcessOperationType.OTHER,
+            expectedYieldPercent: def.expectedYieldPercent,
+            requiresQc: false,
+            stages: def.stages,
+            workflow: def.workflow,
+            notes: def.notes,
+            isActive: true,
+          }),
+        );
+        this.logger.log(`Created missing process template ${def.code}`);
+        continue;
+      }
+
+      let dirty = false;
+      if (existing.workflow !== def.workflow) {
+        existing.workflow = def.workflow;
+        dirty = true;
+      }
+      if (!existing.isActive) {
+        existing.isActive = true;
+        dirty = true;
+      }
+      if (def.stages.length > 0) {
+        const same =
+          existing.stages?.length === def.stages.length &&
+          existing.stages.every((s, i) => s === def.stages[i]);
+        if (!same) {
+          existing.stages = def.stages;
+          dirty = true;
+        }
+      }
+      if (dirty) {
+        existing.name = def.name;
+        existing.notes = def.notes;
+        existing.expectedYieldPercent = def.expectedYieldPercent;
+        await this.templateRepo.save(existing);
+        this.logger.log(`Repaired process template ${def.code}`);
+      }
     }
   }
 

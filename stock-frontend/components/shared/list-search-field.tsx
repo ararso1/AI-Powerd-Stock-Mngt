@@ -23,11 +23,11 @@ export function ListSearchField({
   disabled?: boolean;
 }) {
   return (
-    <div className={cn("grid gap-2", className)}>
+    <div className={cn("grid w-full min-w-0 max-w-full gap-2 sm:w-auto", className)}>
       <Label htmlFor={id} className="text-sm text-[var(--frappe-text-muted)]">
         {label}
       </Label>
-      <div className="relative">
+      <div className="relative w-full min-w-0">
         <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--frappe-text-muted)]" />
         <Input
           id={id}
@@ -36,7 +36,7 @@ export function ListSearchField({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           disabled={disabled}
-          className="h-9 w-full min-w-[200px] border-[var(--frappe-border)] bg-[var(--frappe-surface)] pl-9 sm:w-[240px]"
+          className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] pl-9 sm:w-[240px]"
         />
       </div>
     </div>

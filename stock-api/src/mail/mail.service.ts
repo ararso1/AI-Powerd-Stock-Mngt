@@ -15,6 +15,9 @@ export class MailService {
         host,
         port: this.config.get<number>('mail.port') ?? 587,
         secure: this.config.get<boolean>('mail.secure') ?? false,
+        connectionTimeout: 4_000,
+        greetingTimeout: 4_000,
+        socketTimeout: 5_000,
         auth: {
           user: this.config.get<string>('mail.user') ?? '',
           pass: this.config.get<string>('mail.pass') ?? '',
@@ -42,7 +45,38 @@ export class MailService {
       return { delivered: false, logged: true };
     }
 
-    await this.transporter.sendMail({ from, to, subject, text, html });
-    return { delivered: true, logged: false };
+    try {
+      await this.sendWithTimeout({ from, to, subject, text, html });
+      return { delivered: true, logged: false };
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'SMTP send failed';
+      this.logger.error(`Password reset email to ${to} failed (${reason}). Link logged for delivery.`);
+      this.logger.log(`[fallback] Password reset for ${to}: ${resetUrl}`);
+      return { delivered: false, logged: true };
+    }
+  }
+
+  private sendWithTimeout(message: {
+    from: string;
+    to: string;
+    subject: string;
+    text: string;
+    html: string;
+  }) {
+    const timeoutMs = 4_000;
+    return new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error('SMTP timed out'));
+      }, timeoutMs);
+      this.transporter!.sendMail(message)
+        .then(() => {
+          clearTimeout(timer);
+          resolve();
+        })
+        .catch((error: unknown) => {
+          clearTimeout(timer);
+          reject(error);
+        });
+    });
   }
 }

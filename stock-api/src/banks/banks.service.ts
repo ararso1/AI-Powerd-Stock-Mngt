@@ -102,7 +102,7 @@ export class BanksService {
     return this.accountRepo.save(
       this.accountRepo.create({
         name: dto.name,
-        accountType: dto.accountType,
+        accountType: dto.accountType ?? BankAccountType.BANK,
         bankName: dto.bankName ?? null,
         accountHolderName: dto.accountHolderName ?? null,
         accountNumber: dto.accountNumber ?? null,
@@ -114,7 +114,7 @@ export class BanksService {
   async updateAccount(id: string, dto: UpdateBankAccountDto) {
     const account = await this.findAccount(id);
     if (dto.name !== undefined) account.name = dto.name;
-    if (dto.accountType !== undefined) account.accountType = dto.accountType;
+    // Account type is fixed after create (banks module is bank-only).
     if (dto.bankName !== undefined) account.bankName = dto.bankName;
     if (dto.accountHolderName !== undefined)
       account.accountHolderName = dto.accountHolderName;
@@ -200,6 +200,16 @@ export class BanksService {
     description?: string,
     userId?: string,
   ) {
+    if (!bankAccountId) {
+      throw new BadRequestException('Bank account is required');
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new BadRequestException('Adjustment amount must be greater than 0');
+    }
+    if (direction !== 'in' && direction !== 'out') {
+      throw new BadRequestException('Direction must be in or out');
+    }
+    await this.findAccount(bankAccountId);
     return this.ledger.recordTransaction({
       bankAccountId,
       type: BankTransactionType.ADJUSTMENT,

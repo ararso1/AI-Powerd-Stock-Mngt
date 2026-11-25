@@ -2,50 +2,45 @@
 
 import * as React from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+  FormDialogShell,
+} from "@/components/shared/form-dialog-shell";
 
 /**
  * Quick-create fields rendered inside a full-page form (e.g. purchase/sale).
  * Uses a div instead of nested <form> so the parent form is not submitted.
+ * Footer stays visible; body scrolls on short viewports.
  */
 export function QuickCreateDialogShell({
   open,
   onOpenChange,
   title,
+  description,
   children,
   footer,
   contentClassName,
+  bodyClassName,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
+  description?: string;
   children: React.ReactNode;
   footer: React.ReactNode;
   contentClassName?: string;
+  bodyClassName?: string;
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          "gap-0 overflow-hidden p-0 sm:max-w-md",
-          contentClassName
-        )}
-      >
-        <DialogHeader className="border-b border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-          <DialogTitle className="text-base">{title}</DialogTitle>
-        </DialogHeader>
-        <div>{children}</div>
-        <DialogFooter className="border-t border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-          {footer}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormDialogShell
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      description={description}
+      footer={footer}
+      contentClassName={contentClassName}
+      bodyClassName={bodyClassName}
+    >
+      {children}
+    </FormDialogShell>
   );
 }
 

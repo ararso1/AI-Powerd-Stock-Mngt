@@ -6,9 +6,13 @@ import { DataCardTable } from "@/components/shared/data-card-table";
 import { PageLoading } from "@/components/shared/page-loading";
 import { PermissionGate } from "@/components/permission-gate";
 import { BankAccountFormFields } from "@/components/banks/bank-account-form-fields";
-import { FrappeFilterBar } from "@/components/frappe";
+import { FrappeButtonPrimary, FrappeButtonSecondary, FrappeFilterBar } from "@/components/frappe";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { ListSearchField } from "@/components/shared/list-search-field";
+import {
+  FormDialogChrome,
+  formDialogContentClassName,
+} from "@/components/shared/form-dialog-shell";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,9 +25,6 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -79,7 +80,7 @@ export default function BanksPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const { data: accounts, loading, reload } = useFetch(
-    () => apiList<BankAccount>("/banks/accounts"),
+    () => apiList<BankAccount>("/banks/accounts?type=BANK&includeInactive=true"),
     []
   );
   const { data: liquidity, reload: reloadLiquidity } = useFetch(
@@ -87,18 +88,14 @@ export default function BanksPage() {
     []
   );
 
-  function refreshAll() {
-    reload();
-    reloadLiquidity();
-  }
-
-  const effectiveId = accountId || accounts?.[0]?.id || "";
+  const bankAccounts = accounts ?? [];
+  const effectiveId = accountId || bankAccounts[0]?.id || "";
   const {
     rows: accountRows,
     meta: accountMeta,
     setPage: setAccountPage,
     setLimit: setAccountLimit,
-  } = useClientPaginatedList(accounts, [accounts]);
+  } = useClientPaginatedList(bankAccounts, [bankAccounts]);
 
   const transactionList = usePaginatedList<BankTransaction>(
     (page, limit) =>
@@ -119,6 +116,12 @@ export default function BanksPage() {
     [effectiveId, from, to, transactionType, direction, debouncedSearch]
   );
 
+  function refreshAll() {
+    reload();
+    reloadLiquidity();
+    transactionList.reload();
+  }
+
   return (
     <AppShell
       title="Bank"
@@ -127,7 +130,7 @@ export default function BanksPage() {
           <div className="flex gap-2">
             <AccountDialog onSuccess={refreshAll} />
             <AdjustmentDialog
-              accounts={accounts ?? []}
+              accounts={bankAccounts}
               onSuccess={refreshAll}
             />
           </div>
@@ -145,15 +148,7 @@ export default function BanksPage() {
             </TabsList>
             <TabsContent value="accounts" className="mt-4 space-y-4">
               {liquidity?.totals ? (
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <Card>
-                    <CardHeader className="pb-2">
-                      <CardDescription>Cash on hand</CardDescription>
-                      <CardTitle className="text-xl tabular-nums">
-                        {formatMoney(liquidity.totals.cashTotal)}
-                      </CardTitle>
-                    </CardHeader>
-                  </Card>
+                <div className="grid gap-4 sm:grid-cols-2">
                   <Card>
                     <CardHeader className="pb-2">
                       <CardDescription>Bank balances</CardDescription>
@@ -182,15 +177,6 @@ export default function BanksPage() {
                 }}
                 columns={[
                   { key: "name", header: "Display name", cell: (r) => r.name },
-                  {
-                    key: "type",
-                    header: "Type",
-                    cell: (r) => (
-                      <Badge variant="outline">
-                        {r.accountType ?? "BANK"}
-                      </Badge>
-                    ),
-                  },
                   {
                     key: "bank",
                     header: "Bank",
@@ -248,11 +234,11 @@ export default function BanksPage() {
                     Account
                   </Label>
                   <Select value={effectiveId} onValueChange={setAccountId}>
-                    <SelectTrigger className="w-[280px]">
+                    <SelectTrigger className="w-full max-w-full sm:w-[280px]">
                       <SelectValue placeholder="Account" />
                     </SelectTrigger>
                     <SelectContent>
-                      {(accounts ?? [])
+                      {bankAccounts
                         .filter((a) => a.isActive !== false)
                         .map((a) => (
                           <SelectItem key={a.id} value={a.id}>
@@ -280,7 +266,7 @@ export default function BanksPage() {
                       )
                     }
                   >
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-full max-w-full sm:w-[180px]">
                       <SelectValue placeholder="All types" />
                     </SelectTrigger>
                     <SelectContent>
@@ -305,7 +291,7 @@ export default function BanksPage() {
                       )
                     }
                   >
-                    <SelectTrigger className="w-[140px]">
+                    <SelectTrigger className="w-full max-w-full sm:w-[140px]">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
                     <SelectContent>
@@ -381,7 +367,7 @@ export default function BanksPage() {
 
 function AccountDialog({ onSuccess }: { onSuccess: () => void }) {
   const [open, setOpen] = useState(false);
-  const [values, setValues] = useState(emptyBankAccountForm());
+  const [values, setValues] = useState(() => emptyBankAccountForm("BANK"));
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -394,11 +380,14 @@ function AccountDialog({ onSuccess }: { onSuccess: () => void }) {
     try {
       await api("/banks/accounts", {
         method: "POST",
-        body: buildBankAccountBody(values, "create"),
+        body: buildBankAccountBody(
+          { ...values, accountType: "BANK" },
+          "create"
+        ),
       });
-      toast.success("Account created");
+      toast.success("Bank account created");
       setOpen(false);
-      setValues(emptyBankAccountForm());
+      setValues(emptyBankAccountForm("BANK"));
       onSuccess();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -412,7 +401,7 @@ function AccountDialog({ onSuccess }: { onSuccess: () => void }) {
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) setValues(emptyBankAccountForm());
+        if (next) setValues(emptyBankAccountForm("BANK"));
       }}
     >
       <DialogTrigger asChild>
@@ -421,24 +410,32 @@ function AccountDialog({ onSuccess }: { onSuccess: () => void }) {
           Account
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>New account</DialogTitle>
-          </DialogHeader>
-          <div className="py-4">
-            <BankAccountFormFields
-              mode="create"
-              values={values}
-              onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
-            />
-          </div>
-          <DialogFooter>
-            <Button type="submit" disabled={saving}>
-              Create
-            </Button>
-          </DialogFooter>
-        </form>
+      <DialogContent className={formDialogContentClassName}>
+        <FormDialogChrome
+          title="New bank account"
+          asForm
+          onSubmit={(event) => void handleSubmit(event)}
+          bodyClassName="p-4"
+          footer={
+            <>
+              <FrappeButtonSecondary
+                type="button"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </FrappeButtonSecondary>
+              <FrappeButtonPrimary type="submit" disabled={saving}>
+                {saving ? "Creating…" : "Create"}
+              </FrappeButtonPrimary>
+            </>
+          }
+        >
+          <BankAccountFormFields
+            mode="create"
+            values={values}
+            onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
+          />
+        </FormDialogChrome>
       </DialogContent>
     </Dialog>
   );
@@ -491,24 +488,32 @@ function EditAccountDialog({
           <span className="sr-only">Edit</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Edit {account.name}</DialogTitle>
-          </DialogHeader>
-          <div className="py-4">
-            <BankAccountFormFields
-              mode="edit"
-              values={values}
-              onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
-            />
-          </div>
-          <DialogFooter>
-            <Button type="submit" disabled={saving}>
-              Save
-            </Button>
-          </DialogFooter>
-        </form>
+      <DialogContent className={formDialogContentClassName}>
+        <FormDialogChrome
+          title={`Edit ${account.name}`}
+          asForm
+          onSubmit={(event) => void handleSubmit(event)}
+          bodyClassName="p-4"
+          footer={
+            <>
+              <FrappeButtonSecondary
+                type="button"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </FrappeButtonSecondary>
+              <FrappeButtonPrimary type="submit" disabled={saving}>
+                {saving ? "Saving…" : "Save"}
+              </FrappeButtonPrimary>
+            </>
+          }
+        >
+          <BankAccountFormFields
+            mode="edit"
+            values={values}
+            onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
+          />
+        </FormDialogChrome>
       </DialogContent>
     </Dialog>
   );
@@ -528,21 +533,38 @@ function AdjustmentDialog({
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
 
+  function resetForm() {
+    setBankAccountId("");
+    setAmount("");
+    setDirection("in");
+    setDescription("");
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!bankAccountId) {
+      toast.error("Select a bank account");
+      return;
+    }
+    const parsed = parseFloat(amount);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      toast.error("Amount must be greater than 0");
+      return;
+    }
     setSaving(true);
     try {
       await api("/banks/transactions/adjustment", {
         method: "POST",
         body: {
           bankAccountId,
-          amount: parseFloat(amount),
+          amount: parsed,
           direction,
-          description,
+          description: description.trim() || undefined,
         },
       });
       toast.success("Adjustment posted");
       setOpen(false);
+      resetForm();
       onSuccess();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -554,24 +576,47 @@ function AdjustmentDialog({
   const activeAccounts = accounts.filter((a) => a.isActive !== false);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) resetForm();
+      }}
+    >
       <DialogTrigger asChild>
         <Button size="sm">
           <PlusIcon />
           Adjustment
         </Button>
       </DialogTrigger>
-      <DialogContent>
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Balance adjustment</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
+      <DialogContent className={formDialogContentClassName}>
+        <FormDialogChrome
+          title="Balance adjustment"
+          asForm
+          onSubmit={(event) => void handleSubmit(event)}
+          bodyClassName="p-4"
+          footer={
+            <>
+              <FrappeButtonSecondary
+                type="button"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </FrappeButtonSecondary>
+              <FrappeButtonPrimary type="submit" disabled={saving}>
+                {saving ? "Posting…" : "Post"}
+              </FrappeButtonPrimary>
+            </>
+          }
+        >
+          <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label>Account</Label>
+              <Label>
+                Account <span className="text-[var(--frappe-red)]">*</span>
+              </Label>
               <Select value={bankAccountId} onValueChange={setBankAccountId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select" />
+                  <SelectValue placeholder="Select bank account" />
                 </SelectTrigger>
                 <SelectContent>
                   {activeAccounts.map((a) => (
@@ -592,35 +637,36 @@ function AdjustmentDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="in">In</SelectItem>
-                  <SelectItem value="out">Out</SelectItem>
+                  <SelectItem value="in">In (increase balance)</SelectItem>
+                  <SelectItem value="out">Out (decrease balance)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label>Amount</Label>
+              <Label htmlFor="adj-amount">
+                Amount <span className="text-[var(--frappe-red)]">*</span>
+              </Label>
               <Input
+                id="adj-amount"
                 type="number"
                 step="any"
+                min="0"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 required
               />
             </div>
             <div className="grid gap-2">
-              <Label>Description</Label>
+              <Label htmlFor="adj-description">Description</Label>
               <Input
+                id="adj-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+                placeholder="Reason for adjustment"
               />
             </div>
           </div>
-          <DialogFooter>
-            <Button type="submit" disabled={saving}>
-              Post
-            </Button>
-          </DialogFooter>
-        </form>
+        </FormDialogChrome>
       </DialogContent>
     </Dialog>
   );

@@ -168,7 +168,7 @@ export default function CustomersPage() {
               value={status}
               onValueChange={(v) => setStatus(v as "active" | "all")}
             >
-              <SelectTrigger className="w-[160px]">
+              <SelectTrigger className="w-full max-w-full sm:w-[160px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -72,13 +72,15 @@ export function QuickBankAccountDialog({
 
   const title =
     defaultAccountType === "CASH" ? "New cash till" : "New bank account";
+  const triggerLabel =
+    defaultAccountType === "CASH" ? "New cash till" : "New bank account";
 
   return (
     <>
       {bindQuickCreateTrigger(
         trigger,
         openDialog,
-        <QuickCreateTrigger label="New account" onClick={openDialog} />
+        <QuickCreateTrigger label={triggerLabel} onClick={openDialog} />
       )}
       <QuickCreateDialogShell
         open={open}
@@ -95,7 +97,7 @@ export function QuickBankAccountDialog({
           </>
         }
       >
-        <div className="max-h-[70vh] overflow-y-auto p-4">
+        <div className="p-4">
           <BankAccountFormFields
             mode="create"
             values={values}

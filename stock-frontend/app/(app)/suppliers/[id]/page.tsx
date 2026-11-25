@@ -8,12 +8,17 @@ import { PageLoading } from "@/components/shared/page-loading";
 import { PermissionGate } from "@/components/permission-gate";
 import { SupplierDocumentsPanel } from "@/components/suppliers/supplier-documents-panel";
 import {
+  PartyDetailField,
+  PartyDetailGrid,
+  PartyProfileCard,
+  PartyProfileHeader,
+  PartyProfileShell,
+  dash,
+} from "@/components/shared/party-profile";
+import {
   FrappeButtonLink,
   FrappeButtonPrimary,
   FrappeButtonSecondary,
-  FrappeDocument,
-  FrappeFormGrid,
-  FrappeSection,
 } from "@/components/frappe";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -33,30 +38,6 @@ import { supplierTypeLabel } from "@/lib/suppliers";
 import type { Supplier } from "@/lib/types";
 import { useFetch } from "@/hooks/use-fetch";
 import { toast } from "sonner";
-
-function DetailField({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
-  return (
-    <div>
-      <p className="text-xs font-medium text-[var(--frappe-text-muted)]">
-        {label}
-      </p>
-      <p className="text-sm text-[var(--frappe-text)] whitespace-pre-wrap">
-        {value ?? "—"}
-      </p>
-    </div>
-  );
-}
-
-function dash(value?: string | null) {
-  const t = value?.trim();
-  return t || "—";
-}
 
 export default function SupplierProfilePage() {
   const params = useParams();
@@ -105,14 +86,11 @@ export default function SupplierProfilePage() {
     }
   }
 
-  const locationLine = [
-    supplier?.kebele,
-    supplier?.woreda,
-    supplier?.zone,
-    supplier?.region,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const contactBits = [
+    supplier?.contactPerson,
+    supplier?.phone,
+    supplier?.email,
+  ].filter(Boolean);
 
   return (
     <AppShell
@@ -123,209 +101,180 @@ export default function SupplierProfilePage() {
         { label: "Suppliers", href: "/suppliers" },
         { label: supplier?.name ?? (id ? id.slice(0, 8) : "…") },
       ]}
+      actions={
+        <FrappeButtonLink href="/suppliers">← Suppliers</FrappeButtonLink>
+      }
     >
       <PermissionGate permission="suppliers.read">
         {loading ? (
           <PageLoading />
         ) : error || !supplier ? (
-          <div className="mx-auto max-w-lg rounded border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-6 text-center">
+          <div className="mx-auto max-w-lg rounded-2xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-6 text-center">
             <p className="font-medium text-[var(--frappe-text)]">
               Supplier not found
-            </p>
-            <p className="mt-1 text-sm text-[var(--frappe-text-muted)]">
-              {error ?? "This record may have been removed."}
             </p>
             <FrappeButtonLink href="/suppliers" className="mt-4">
               Back to suppliers
             </FrappeButtonLink>
           </div>
         ) : (
-          <div className="mx-auto max-w-5xl space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <FrappeButtonLink href="/suppliers">← Back to list</FrappeButtonLink>
-              <Badge
-                variant={supplier.isActive === false ? "secondary" : "outline"}
-                className="ml-auto"
-              >
-                {supplier.isActive === false ? "Inactive" : "Active"}
-              </Badge>
-              <Badge variant="secondary">
-                {supplierTypeLabel(supplier.supplierType)}
-              </Badge>
-              <PermissionGate permission="suppliers.write">
-                <FrappeButtonPrimary asChild>
-                  <Link href={`/suppliers/${supplier.id}/edit`}>Edit</Link>
-                </FrappeButtonPrimary>
-                {supplier.isActive === false ? (
-                  <FrappeButtonSecondary
-                    type="button"
-                    onClick={() => void handleReactivate()}
+          <PartyProfileShell>
+            <PartyProfileHeader
+              title={supplier.name}
+              subtitle={
+                contactBits.length
+                  ? contactBits.join(" · ")
+                  : "No contact details on file"
+              }
+              badges={
+                <>
+                  <Badge
+                    variant={
+                      supplier.isActive === false ? "secondary" : "outline"
+                    }
                   >
-                    Reactivate
-                  </FrappeButtonSecondary>
-                ) : (
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <FrappeButtonSecondary type="button">
-                        Delete
-                      </FrappeButtonSecondary>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Delete supplier?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          “{supplier.name}” will be marked inactive. Documents
-                          and purchase history remain available.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                          disabled={deleting}
-                          onClick={() => void handleDelete()}
-                        >
-                          {deleting ? "Deleting…" : "Delete"}
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                )}
-              </PermissionGate>
-            </div>
+                    {supplier.isActive === false ? "Inactive" : "Active"}
+                  </Badge>
+                  <Badge variant="secondary">
+                    {supplierTypeLabel(supplier.supplierType)}
+                  </Badge>
+                </>
+              }
+              actions={
+                <PermissionGate permission="suppliers.write">
+                  <FrappeButtonPrimary asChild>
+                    <Link href={`/suppliers/${supplier.id}/edit`}>Edit</Link>
+                  </FrappeButtonPrimary>
+                  {supplier.isActive === false ? (
+                    <FrappeButtonSecondary
+                      type="button"
+                      onClick={() => void handleReactivate()}
+                    >
+                      Reactivate
+                    </FrappeButtonSecondary>
+                  ) : (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <FrappeButtonSecondary type="button">
+                          Delete
+                        </FrappeButtonSecondary>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete supplier?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            “{supplier.name}” will be marked inactive. Documents
+                            and purchase history remain available.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            disabled={deleting}
+                            onClick={() => void handleDelete()}
+                          >
+                            {deleting ? "Deleting…" : "Delete"}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
+                </PermissionGate>
+              }
+            />
 
-            <FrappeDocument>
-              <FrappeSection
-                title="Identity"
-                description={
-                  supplier.organizationName
-                    ? supplier.organizationName
-                    : undefined
-                }
-              >
-                <FrappeFormGrid columns={3}>
-                  <DetailField label="Name" value={supplier.name} />
-                  <DetailField
-                    label="Type"
-                    value={supplierTypeLabel(supplier.supplierType)}
-                  />
-                  <DetailField
-                    label="Contact person"
-                    value={dash(supplier.contactPerson)}
-                  />
-                  <DetailField
-                    label="Organization"
-                    value={dash(supplier.organizationName)}
-                  />
-                  <DetailField
-                    label="Registered"
-                    value={
-                      supplier.createdAt
-                        ? formatDate(supplier.createdAt)
-                        : "—"
-                    }
-                  />
-                </FrappeFormGrid>
-              </FrappeSection>
-
-              <FrappeSection title="Contact">
-                <FrappeFormGrid columns={3}>
-                  <DetailField label="Phone" value={dash(supplier.phone)} />
-                  <DetailField
-                    label="Alternate phone"
-                    value={dash(supplier.alternatePhone)}
-                  />
-                  <DetailField label="Email" value={dash(supplier.email)} />
-                </FrappeFormGrid>
-              </FrappeSection>
-
-              <FrappeSection title="Location">
-                <FrappeFormGrid columns={2}>
-                  <DetailField
-                    label="Address"
-                    value={dash(supplier.address)}
-                  />
-                  <DetailField
-                    label="Admin. location"
-                    value={locationLine || "—"}
-                  />
-                  <DetailField label="Region" value={dash(supplier.region)} />
-                  <DetailField label="Zone" value={dash(supplier.zone)} />
-                  <DetailField label="Woreda" value={dash(supplier.woreda)} />
-                  <DetailField label="Kebele" value={dash(supplier.kebele)} />
-                </FrappeFormGrid>
-              </FrappeSection>
-
-              <FrappeSection title="License details">
-                <FrappeFormGrid columns={3}>
-                  <DetailField label="TIN" value={dash(supplier.tinNumber)} />
-                  <DetailField
-                    label="License number"
-                    value={dash(supplier.licenseNumber)}
-                  />
-                  <DetailField
-                    label="License expiry"
-                    value={
-                      supplier.licenseExpiry
-                        ? formatDate(supplier.licenseExpiry)
-                        : "—"
-                    }
-                  />
-                </FrappeFormGrid>
-              </FrappeSection>
-
-              <FrappeSection title="Bank / payment">
-                {(supplier.bankAccounts?.length ?? 0) === 0 ? (
-                  <p className="text-sm text-[var(--frappe-text-muted)]">
-                    No bank accounts on file.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {supplier.bankAccounts!.map((acct, i) => (
-                      <div
-                        key={acct.id}
-                        className="rounded border border-[var(--frappe-border)] p-3"
-                      >
-                        <p className="mb-2 text-xs font-medium text-[var(--frappe-text-muted)]">
-                          Account {i + 1}
-                        </p>
-                        <FrappeFormGrid columns={3}>
-                          <DetailField
-                            label="Bank name"
-                            value={dash(acct.bankName)}
-                          />
-                          <DetailField
-                            label="Account holder name"
-                            value={dash(acct.accountHolderName)}
-                          />
-                          <DetailField
-                            label="Account number"
-                            value={dash(acct.accountNumber)}
-                          />
-                        </FrappeFormGrid>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </FrappeSection>
-
-              {supplier.notes?.trim() ? (
-                <FrappeSection title="Notes">
-                  <DetailField label="Internal notes" value={supplier.notes} />
-                </FrappeSection>
-              ) : null}
-
-              <FrappeSection
-                title="License & Documents"
-                description="View and manage stored files. Upload or replace from Edit."
-              >
-                <SupplierDocumentsPanel
-                  supplierId={supplier.id}
-                  documents={supplier.documents ?? []}
-                  onChanged={() => void reload()}
+            <PartyProfileCard title="Profile">
+              <PartyDetailGrid>
+                <PartyDetailField
+                  label="Type"
+                  value={supplierTypeLabel(supplier.supplierType)}
                 />
-              </FrappeSection>
-            </FrappeDocument>
-          </div>
+                <PartyDetailField
+                  label="Contact person"
+                  value={dash(supplier.contactPerson)}
+                />
+                <PartyDetailField label="Phone" value={dash(supplier.phone)} />
+                <PartyDetailField label="Email" value={dash(supplier.email)} />
+                <PartyDetailField label="TIN" value={dash(supplier.tinNumber)} />
+                <PartyDetailField
+                  label="Registered"
+                  value={
+                    supplier.createdAt ? formatDate(supplier.createdAt) : "—"
+                  }
+                />
+                <PartyDetailField
+                  label="Region"
+                  value={dash(supplier.region)}
+                />
+                <PartyDetailField
+                  label="City / town / district"
+                  value={dash(supplier.woreda)}
+                />
+                <PartyDetailField
+                  label="Address"
+                  value={dash(supplier.address)}
+                  className="sm:col-span-2 lg:col-span-3"
+                />
+              </PartyDetailGrid>
+            </PartyProfileCard>
+
+            <PartyProfileCard
+              title="Bank accounts"
+              description={
+                (supplier.bankAccounts?.length ?? 0) === 0
+                  ? "No settlement accounts on file."
+                  : undefined
+              }
+            >
+              {(supplier.bankAccounts?.length ?? 0) === 0 ? null : (
+                <div className="space-y-3">
+                  {supplier.bankAccounts!.map((acct, i) => (
+                    <div
+                      key={acct.id}
+                      className="rounded-xl border border-[var(--frappe-border)] px-3 py-3"
+                    >
+                      <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-[var(--frappe-text-muted)]">
+                        Account {i + 1}
+                      </p>
+                      <PartyDetailGrid>
+                        <PartyDetailField
+                          label="Bank"
+                          value={dash(acct.bankName)}
+                        />
+                        <PartyDetailField
+                          label="Holder"
+                          value={dash(acct.accountHolderName)}
+                        />
+                        <PartyDetailField
+                          label="Number"
+                          value={dash(acct.accountNumber)}
+                        />
+                      </PartyDetailGrid>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </PartyProfileCard>
+
+            <PartyProfileCard
+              title="Documents"
+              description="License, agreement, and other files."
+            >
+              <SupplierDocumentsPanel
+                supplierId={supplier.id}
+                documents={supplier.documents ?? []}
+                onChanged={() => void reload()}
+              />
+            </PartyProfileCard>
+
+            {supplier.notes?.trim() ? (
+              <PartyProfileCard title="Notes">
+                <p className="whitespace-pre-wrap text-sm text-[var(--frappe-text)]">
+                  {supplier.notes}
+                </p>
+              </PartyProfileCard>
+            ) : null}
+          </PartyProfileShell>
         )}
       </PermissionGate>
     </AppShell>

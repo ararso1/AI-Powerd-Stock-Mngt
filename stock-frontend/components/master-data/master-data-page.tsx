@@ -19,11 +19,12 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  FormDialogChrome,
+  formDialogContentClassName,
+} from "@/components/shared/form-dialog-shell";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -411,36 +412,40 @@ function CreateDialog({
           New
         </FrappeButtonPrimary>
       </DialogTrigger>
-      <DialogContent className="max-w-lg gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-          <DialogTitle className="text-base">New {title}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <div className="p-4">
-            <FrappeDocument>
-              <FrappeSection title="Details">
-                <MasterFieldsForm
-                  fields={fields}
-                  values={values}
-                  setValues={setValues}
-                />
-              </FrappeSection>
-            </FrappeDocument>
-          </div>
-          <DialogFooter className="border-t border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-            <Button
-              type="button"
-              variant="outline"
-              className="h-8 text-xs"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </Button>
-            <FrappeButtonPrimary type="submit" disabled={saving}>
-              Save
-            </FrappeButtonPrimary>
-          </DialogFooter>
-        </form>
+      <DialogContent
+        className={`${formDialogContentClassName} sm:max-w-lg`}
+      >
+        <FormDialogChrome
+          title={`New ${title}`}
+          asForm
+          onSubmit={(event) => void handleSubmit(event)}
+          bodyClassName="p-4"
+          footer={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-8 text-xs"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </Button>
+              <FrappeButtonPrimary type="submit" disabled={saving}>
+                Save
+              </FrappeButtonPrimary>
+            </>
+          }
+        >
+          <FrappeDocument>
+            <FrappeSection title="Details">
+              <MasterFieldsForm
+                fields={fields}
+                values={values}
+                setValues={setValues}
+              />
+            </FrappeSection>
+          </FrappeDocument>
+        </FormDialogChrome>
       </DialogContent>
     </Dialog>
   );
@@ -499,38 +504,42 @@ function EditDialog<T extends { id: string; name: string; isActive?: boolean }>(
           <span className="sr-only">Edit</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-lg gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-          <DialogTitle className="text-base">Edit {row.name}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <div className="p-4">
-            <FrappeDocument>
-              <FrappeSection title="Details">
-                <MasterFieldsForm
-                  fields={fields}
-                  values={values}
-                  setValues={setValues}
-                  supportsActive={supportsActive}
-                  isEdit
-                />
-              </FrappeSection>
-            </FrappeDocument>
-          </div>
-          <DialogFooter className="border-t border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-4 py-3">
-            <Button
-              type="button"
-              variant="outline"
-              className="h-8 text-xs"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </Button>
-            <FrappeButtonPrimary type="submit" disabled={saving}>
-              Save
-            </FrappeButtonPrimary>
-          </DialogFooter>
-        </form>
+      <DialogContent
+        className={`${formDialogContentClassName} sm:max-w-lg`}
+      >
+        <FormDialogChrome
+          title={`Edit ${row.name}`}
+          asForm
+          onSubmit={(event) => void handleSubmit(event)}
+          bodyClassName="p-4"
+          footer={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-8 text-xs"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </Button>
+              <FrappeButtonPrimary type="submit" disabled={saving}>
+                Save
+              </FrappeButtonPrimary>
+            </>
+          }
+        >
+          <FrappeDocument>
+            <FrappeSection title="Details">
+              <MasterFieldsForm
+                fields={fields}
+                values={values}
+                setValues={setValues}
+                supportsActive={supportsActive}
+                isEdit
+              />
+            </FrappeSection>
+          </FrappeDocument>
+        </FormDialogChrome>
       </DialogContent>
     </Dialog>
   );

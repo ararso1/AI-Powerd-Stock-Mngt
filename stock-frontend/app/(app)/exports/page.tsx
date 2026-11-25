@@ -95,7 +95,7 @@ export default function ExportsPage() {
               setStatus(v === ALL ? "" : (v as ExportContractStatus))
             }
           >
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[180px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>

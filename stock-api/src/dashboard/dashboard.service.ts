@@ -2514,9 +2514,17 @@ export class DashboardService {
       pipeline.salesCount = 0;
       pipeline.salesKg = '0.000';
       pipeline.salesValue = '0.00';
+      salesStore.soldKg = '0.000';
+      salesStore.soldValue = '0.00';
       salesStore.soldRoastKg = '0.000';
+      salesStore.soldRoastValue = '0.00';
       salesStore.soldGroundKg = '0.000';
+      salesStore.soldGroundValue = '0.00';
+      salesStore.trend = [];
       out.tradingChart = [];
+      out.executiveInsights = (out.executiveInsights ?? []).filter(
+        (insight: { category?: string }) => insight.category !== 'Sales',
+      );
     }
     if (!canViewFinance(access)) {
       finance.revenue = '0.00';
@@ -2525,16 +2533,26 @@ export class DashboardService {
       finance.netProfit = '0.00';
       finance.customerCredit = '0.00';
       finance.supplierCredit = '0.00';
+      out.executiveInsights = (out.executiveInsights ?? []).filter(
+        (insight: { category?: string }) =>
+          insight.category !== 'Sales' && insight.category !== 'Credit',
+      );
     } else {
       if (!hasPerm(access, 'credit.read')) {
         finance.customerCredit = '0.00';
         finance.supplierCredit = '0.00';
+        out.executiveInsights = (out.executiveInsights ?? []).filter(
+          (insight: { category?: string }) => insight.category !== 'Credit',
+        );
       }
       if (!hasPerm(access, 'profit_loss.read', 'reports.read', 'bank.read')) {
         finance.revenue = '0.00';
         finance.costOfGoodsSold = '0.00';
         finance.grossProfit = '0.00';
         finance.netProfit = '0.00';
+        out.executiveInsights = (out.executiveInsights ?? []).filter(
+          (insight: { category?: string }) => insight.category !== 'Sales',
+        );
       }
     }
 

@@ -23,6 +23,13 @@ Thumbs.db
 !.vscode/extensions.json
 !.vscode/settings.json
 
+# Android wrapper secrets and generated build
+android/*.keystore
+android/keystore.properties
+android/app/
+android/*.apk
+android/*.aab
+
 # Misc
 .temp/
 .tmp/

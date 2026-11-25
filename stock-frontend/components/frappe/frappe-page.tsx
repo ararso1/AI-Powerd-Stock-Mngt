@@ -1,19 +1,17 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { NotificationBell } from "@/components/notifications/notification-bell";
-import { FrappeBreadcrumbs } from "./frappe-breadcrumbs";
+import { SiteHeader } from "@/components/site-header";
+import { PageToolbar } from "@/components/page-toolbar";
 
 export interface FrappeBreadcrumb {
   label: string;
   href?: string;
 }
 
+/** @deprecated Prefer AppShell — kept for any direct imports. */
 export function FrappePageHead({
   title,
-  subtitle,
-  breadcrumbs,
   actions,
   className,
 }: {
@@ -24,39 +22,12 @@ export function FrappePageHead({
   className?: string;
 }) {
   return (
-    <header
-      className={cn(
-        "frappe-page-head shrink-0 border-b border-[var(--frappe-border)] bg-[var(--frappe-surface)]",
-        className
-      )}
-    >
-      <div className="flex items-start gap-3 px-4 py-4 lg:px-6 lg:py-5">
-        <SidebarTrigger className="mt-0.5 size-8 shrink-0 text-[var(--frappe-text-muted)] hover:text-[var(--frappe-text)]" />
-        <div className="min-w-0 flex-1">
-          {breadcrumbs && breadcrumbs.length > 0 ? (
-            <FrappeBreadcrumbs items={breadcrumbs} className="mb-2.5" />
-          ) : null}
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-            <div className="min-w-0">
-              <h1 className="font-heading truncate text-xl font-semibold tracking-tight text-[var(--frappe-text)] lg:text-2xl">
-                {title}
-              </h1>
-              {subtitle ? (
-                <p className="mt-1 text-sm text-[var(--frappe-text-muted)]">
-                  {subtitle}
-                </p>
-              ) : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <NotificationBell />
-              {actions ? (
-                <div className="flex flex-wrap items-center gap-2">{actions}</div>
-              ) : null}
-            </div>
-          </div>
-        </div>
+    <div className={cn(className)}>
+      <SiteHeader title={title} />
+      <div className="bg-[var(--frappe-desk)] px-4 pt-4 lg:px-6">
+        <PageToolbar actions={actions} />
       </div>
-    </header>
+    </div>
   );
 }
 
@@ -72,12 +43,14 @@ export function FrappePageBody({
   return (
     <div
       className={cn(
-        "flex-1 overflow-auto bg-[var(--frappe-desk)]",
+        "min-w-0 max-w-full flex-1 overflow-x-hidden overflow-y-auto bg-[var(--frappe-desk)]",
         !noPadding && "p-4 lg:p-6",
         className
       )}
     >
-      {children}
+      <div className="mx-auto w-full min-w-0 max-w-full [&>*]:min-w-0 [&>*]:max-w-full">
+        {children}
+      </div>
     </div>
   );
 }
@@ -92,7 +65,7 @@ export function FrappeFilterBar({
   return (
     <div
       className={cn(
-        "mb-4 flex flex-wrap items-center gap-4 rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-4 py-3 shadow-sm",
+        "mb-4 flex w-full min-w-0 max-w-full flex-wrap items-end gap-3 rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-3 py-3 shadow-sm sm:gap-4 sm:px-4 [&>*]:min-w-0 [&>*]:max-w-full [&>*]:grow [&>*]:basis-[min(100%,11.5rem)] sm:[&>*]:grow-0 sm:[&>*]:basis-auto",
         className
       )}
     >
@@ -111,7 +84,7 @@ export function FrappeListToolbar({
   return (
     <div
       className={cn(
-        "mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--frappe-border)]/80 bg-[var(--frappe-surface)]/60 px-3 py-2 text-sm backdrop-blur-sm",
+        "mb-3 flex w-full min-w-0 max-w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--frappe-border)]/80 bg-[var(--frappe-surface)]/60 px-3 py-2 text-sm backdrop-blur-sm",
         className
       )}
     >

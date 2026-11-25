@@ -83,7 +83,7 @@ export default function BomsPage() {
                 setIsActive(v as "all" | "true" | "false")
               }
             >
-              <SelectTrigger className="w-[160px]">
+              <SelectTrigger className="w-full max-w-full sm:w-[160px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

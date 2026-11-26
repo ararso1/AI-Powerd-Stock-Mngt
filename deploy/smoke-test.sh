@@ -14,7 +14,8 @@ docker run -d --name "$suffix-api" --network host \
   -e HOST=127.0.0.1 -e PORT=3301 -e DB_HOST=127.0.0.1 -e DB_PORT=6543 \
   -e DB_USERNAME=postgres -e DB_PASSWORD=ci-only-password -e DB_DATABASE=coffee_ci \
   -e DB_SYNCHRONIZE=true -e DB_SEED=false \
-  -e JWT_AT_SECRET=ci-access-secret -e JWT_RT_SECRET=ci-refresh-secret \
+  -e JWT_AT_SECRET=ci-smoke-access-secret-not-for-production-use \
+  -e JWT_RT_SECRET=ci-smoke-refresh-secret-not-for-production-use \
   -e CORS_ORIGIN=https://coffee.efnanbusinessplc.com \
   "coffee-api:$tag" >/dev/null
 ready=false

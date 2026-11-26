@@ -7,13 +7,13 @@ import { PermissionGate } from "@/components/permission-gate";
 export default function NewPurchasePage() {
   return (
     <AppShell
-      title="New Purchase"
-      subtitle="Receive coffee at our warehouse · assign lots · record ECTA quality"
+      title="New purchase"
+      subtitle="Receive coffee lots at the warehouse"
       variant="form"
       breadcrumbs={[
         { label: "Stock", href: "/dashboard" },
-        { label: "Purchase", href: "/purchases" },
-        { label: "New Purchase" },
+        { label: "Purchases", href: "/purchases" },
+        { label: "New" },
       ]}
     >
       <PermissionGate

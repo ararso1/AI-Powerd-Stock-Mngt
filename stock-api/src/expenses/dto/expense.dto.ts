@@ -29,6 +29,24 @@ export class UpdateExpenseDto {
   @IsUUID()
   categoryId?: string;
 
+  @IsOptional()
+  @IsDateString()
+  expenseDate?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0.01)
+  amount?: number;
+
+  @IsOptional()
+  @IsIn(['CASH', 'BANK'])
+  paymentMethod?: 'CASH' | 'BANK';
+
+  @IsOptional()
+  @IsUUID()
+  bankAccountId?: string;
+
   /** Null or an empty value clears the coffee market. */
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === 'NONE' ? null : value))

@@ -15,6 +15,17 @@ import { QuickExpenseCategoryDialog } from "@/components/expenses/quick-expense-
 import { QuickBankAccountDialog } from "@/components/banks/quick-bank-account-dialog";
 import { FrappeButtonPrimary, FrappeButtonSecondary } from "@/components/frappe";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import {
   FormDialogChrome,
@@ -47,7 +58,7 @@ import { ListPageTotals } from "@/components/shared/list-page-totals";
 import { useFetch } from "@/hooks/use-fetch";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
 import { toast } from "sonner";
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
 export default function ExpensesPage() {
   const [search, setSearch] = useState("");
@@ -193,10 +204,16 @@ export default function ExpensesPage() {
               {
                 key: "actions",
                 header: "",
-                className: "w-16 text-right",
+                className: "w-24 text-right",
                 cell: (r) => (
                   <PermissionGate permission="expense.write">
-                    <DeleteExpenseButton id={r.id} onSuccess={reload} />
+                    <div className="inline-flex items-center justify-end gap-0.5">
+                      <ExpenseDialog expense={r} onSuccess={reload} />
+                      <DeleteExpenseButton
+                        expense={r}
+                        onSuccess={reload}
+                      />
+                    </div>
                   </PermissionGate>
                 ),
               },
@@ -209,20 +226,21 @@ export default function ExpensesPage() {
 }
 
 function DeleteExpenseButton({
-  id,
+  expense,
   onSuccess,
 }: {
-  id: string;
+  expense: Expense;
   onSuccess: () => void;
 }) {
+  const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   async function handleDelete() {
-    if (!confirm("Delete this expense? Bank balance may be adjusted.")) return;
     setDeleting(true);
     try {
-      await api(`/expenses/${id}`, { method: "DELETE" });
+      await api(`/expenses/${expense.id}`, { method: "DELETE" });
       toast.success("Expense deleted");
+      setOpen(false);
       onSuccess();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -231,18 +249,47 @@ function DeleteExpenseButton({
     }
   }
 
+  const label =
+    expense.category?.name ||
+    expense.description?.trim() ||
+    formatMoney(expense.amount);
+
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className="size-8 text-destructive"
-      disabled={deleting}
-      onClick={handleDelete}
-    >
-      <Trash2Icon className="size-4" />
-      <span className="sr-only">Delete</span>
-    </Button>
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-8 text-destructive"
+        >
+          <Trash2Icon className="size-4" />
+          <span className="sr-only">Delete</span>
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete expense?</AlertDialogTitle>
+          <AlertDialogDescription>
+            “{label}” will be removed and the linked bank/cash balance will be
+            reversed. This cannot be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={deleting}
+            onClick={(event) => {
+              event.preventDefault();
+              void handleDelete();
+            }}
+          >
+            {deleting ? "Deleting…" : "Delete"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -316,7 +363,14 @@ function CoffeeMarketCell({
   );
 }
 
-function ExpenseDialog({ onSuccess }: { onSuccess: () => void }) {
+function ExpenseDialog({
+  onSuccess,
+  expense,
+}: {
+  onSuccess: () => void;
+  expense?: Expense;
+}) {
+  const isEdit = Boolean(expense);
   const [open, setOpen] = useState(false);
   const [categoryId, setCategoryId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
@@ -356,6 +410,30 @@ function ExpenseDialog({ onSuccess }: { onSuccess: () => void }) {
   const showAccountList =
     paymentMethod === "BANK" || (banks?.length ?? 0) !== 1;
 
+  function resetFromExpense(row?: Expense) {
+    if (row) {
+      setCategoryId(row.categoryId);
+      setPaymentMethod(
+        (row.paymentMethod === "BANK" ? "BANK" : "CASH") as PaymentMethod
+      );
+      setBankAccountId(row.bankAccountId);
+      setAmount(row.amount);
+      setDescription(row.description ?? "");
+      setExpenseDate(row.expenseDate.slice(0, 10));
+      setCoffeeMarket(row.coffeeMarket ?? "");
+      setReceipt(null);
+      return;
+    }
+    setCategoryId("");
+    setPaymentMethod("CASH");
+    setBankAccountId("");
+    setAmount("");
+    setDescription("");
+    setExpenseDate(new Date().toISOString().slice(0, 10));
+    setReceipt(null);
+    setCoffeeMarket("");
+  }
+
   function onCategoryCreated(category: ExpenseCategory) {
     setCategories((prev) => [...(prev ?? []), category]);
     setCategoryId(category.id);
@@ -370,6 +448,10 @@ function ExpenseDialog({ onSuccess }: { onSuccess: () => void }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!categoryId) {
+      toast.error("Category is required");
+      return;
+    }
     const resolvedBankId = resolveBankAccountId(
       paymentMethod,
       banks,
@@ -384,22 +466,42 @@ function ExpenseDialog({ onSuccess }: { onSuccess: () => void }) {
       toast.error(bankError ?? "Select an account");
       return;
     }
+    const parsedAmount = parseFloat(amount);
+    if (!Number.isFinite(parsedAmount) || parsedAmount < 0.01) {
+      toast.error("Amount must be greater than 0");
+      return;
+    }
     setSaving(true);
     try {
-      const form = new FormData();
-      form.append("categoryId", categoryId);
-      form.append("paymentMethod", paymentMethod);
-      form.append("bankAccountId", resolvedBankId);
-      form.append("amount", amount);
-      form.append("expenseDate", expenseDate);
-      if (description.trim()) form.append("description", description.trim());
-      if (coffeeMarket) form.append("coffeeMarket", coffeeMarket);
-      if (receipt) form.append("file", receipt);
-      await api("/expenses", { method: "POST", body: form });
-      toast.success("Expense recorded");
+      if (isEdit && expense) {
+        await api(`/expenses/${expense.id}`, {
+          method: "PATCH",
+          body: {
+            categoryId,
+            paymentMethod,
+            bankAccountId: resolvedBankId,
+            amount: parsedAmount,
+            expenseDate,
+            description: description.trim() || null,
+            coffeeMarket: coffeeMarket || null,
+          },
+        });
+        toast.success("Expense updated");
+      } else {
+        const form = new FormData();
+        form.append("categoryId", categoryId);
+        form.append("paymentMethod", paymentMethod);
+        form.append("bankAccountId", resolvedBankId);
+        form.append("amount", amount);
+        form.append("expenseDate", expenseDate);
+        if (description.trim()) form.append("description", description.trim());
+        if (coffeeMarket) form.append("coffeeMarket", coffeeMarket);
+        if (receipt) form.append("file", receipt);
+        await api("/expenses", { method: "POST", body: form });
+        toast.success("Expense recorded");
+      }
       setOpen(false);
-      setReceipt(null);
-      setCoffeeMarket("");
+      resetFromExpense();
       onSuccess();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -409,16 +511,29 @@ function ExpenseDialog({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) resetFromExpense(expense);
+      }}
+    >
       <DialogTrigger asChild>
-        <Button size="sm">
-          <PlusIcon />
-          Add expense
-        </Button>
+        {isEdit ? (
+          <Button type="button" variant="ghost" size="icon" className="size-8">
+            <PencilIcon className="size-4" />
+            <span className="sr-only">Edit</span>
+          </Button>
+        ) : (
+          <Button size="sm">
+            <PlusIcon />
+            Add expense
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className={formDialogContentClassName}>
         <FormDialogChrome
-          title="Record expense"
+          title={isEdit ? "Edit expense" : "Record expense"}
           asForm
           onSubmit={(event) => void handleSubmit(event)}
           bodyClassName="space-y-4 p-4"
@@ -496,6 +611,7 @@ function ExpenseDialog({ onSuccess }: { onSuccess: () => void }) {
             <Input
               type="number"
               step="any"
+              min="0.01"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
@@ -531,18 +647,26 @@ function ExpenseDialog({ onSuccess }: { onSuccess: () => void }) {
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="expense-receipt">Receipt (optional)</Label>
-            <Input
-              id="expense-receipt"
-              type="file"
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              onChange={(e) => setReceipt(e.target.files?.[0] ?? null)}
-            />
-            <p className="text-xs text-[var(--frappe-text-muted)]">
-              JPEG, PNG, WebP, or PDF, up to 10MB.
-            </p>
-          </div>
+          {isEdit ? (
+            expense?.receiptOriginalName ? (
+              <p className="text-xs text-[var(--frappe-text-muted)]">
+                Receipt on file: {expense.receiptOriginalName}
+              </p>
+            ) : null
+          ) : (
+            <div className="grid gap-2">
+              <Label htmlFor="expense-receipt">Receipt (optional)</Label>
+              <Input
+                id="expense-receipt"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                onChange={(e) => setReceipt(e.target.files?.[0] ?? null)}
+              />
+              <p className="text-xs text-[var(--frappe-text-muted)]">
+                JPEG, PNG, WebP, or PDF, up to 10MB.
+              </p>
+            </div>
+          )}
         </FormDialogChrome>
       </DialogContent>
     </Dialog>

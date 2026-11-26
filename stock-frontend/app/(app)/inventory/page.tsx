@@ -55,7 +55,12 @@ import type {
   StockRecord,
 } from "@/lib/types";
 import { ITEM_TYPE_OPTIONS, itemTypeLabel } from "@/lib/item-types";
-import { COFFEE_FORM_OPTIONS, COFFEE_GRADE_OPTIONS, coffeeFormLabel } from "@/lib/lots";
+import {
+  COFFEE_FORM_OPTIONS,
+  COFFEE_GRADE_OPTIONS,
+  coffeeCropYearOptions,
+  coffeeFormLabel,
+} from "@/lib/lots";
 import { fetchAllPages } from "@/lib/fetch-all-pages";
 import type { ProcessOverview } from "@/lib/process-runs";
 import {
@@ -99,7 +104,6 @@ export default function InventoryPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const debouncedSearch = useDebouncedValue(search);
-  const debouncedCropYear = useDebouncedValue(cropYear);
 
   const { data: locations } = useLocations();
 
@@ -122,7 +126,7 @@ export default function InventoryPage() {
     to: to || undefined,
     search: debouncedSearch || undefined,
     form: formFilter || undefined,
-    cropYear: debouncedCropYear || undefined,
+    cropYear: cropYear || undefined,
     grade: grade || undefined,
     stockGroup: stockGroup || undefined,
   };
@@ -144,7 +148,7 @@ export default function InventoryPage() {
       debouncedSearch,
       isLowStockView,
       formFilter,
-      debouncedCropYear,
+      cropYear,
       grade,
       stockGroup,
     ]
@@ -152,16 +156,19 @@ export default function InventoryPage() {
 
   const { data: coffeeAnalysis, loading: analysisLoading } =
     useFetch<CoffeeStockFigures>(async () => {
-      const params = { ...listFilters, stockGroup: undefined };
+      const includeProcessing =
+        !stockGroup || stockGroup === "process";
       const [stock, overview] = await Promise.all([
         fetchAllPages<StockRecord>((page, limit) =>
-          buildInventoryListPath(params, page, limit)
+          buildInventoryListPath(listFilters, page, limit)
         ),
-        api<ProcessOverview>(
-          listLocationId
-            ? `/process-runs/summary?locationId=${listLocationId}`
-            : "/process-runs/summary"
-        ).catch(() => null),
+        includeProcessing
+          ? api<ProcessOverview>(
+              listLocationId
+                ? `/process-runs/summary?locationId=${listLocationId}`
+                : "/process-runs/summary"
+            ).catch(() => null)
+          : Promise.resolve(null),
       ]);
       return summarizeCoffeeStock(stock, overview);
     }, [
@@ -170,13 +177,23 @@ export default function InventoryPage() {
       to,
       debouncedSearch,
       formFilter,
-      debouncedCropYear,
+      cropYear,
       grade,
+      stockGroup,
     ]);
 
   const analysisLocation = isAllLocations
     ? "All locations"
     : (selectedLocation?.name ?? "This location");
+
+  const coffeeGroupLabel =
+    stockGroup === "process"
+      ? "Available for processing"
+      : stockGroup === "sales"
+        ? "Sales store"
+        : stockGroup === "reject"
+          ? "Reject"
+          : null;
 
   return (
     <AppShell
@@ -334,12 +351,22 @@ export default function InventoryPage() {
             <Label className="text-sm text-[var(--frappe-text-muted)]">
               Crop year
             </Label>
-            <Input
-              className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[120px]"
-              placeholder="2026"
-              value={cropYear}
-              onChange={(e) => setCropYear(e.target.value)}
-            />
+            <Select
+              value={cropYear || ALL}
+              onValueChange={(v) => setCropYear(v === ALL ? "" : v)}
+            >
+              <SelectTrigger className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[140px]">
+                <SelectValue placeholder="Crop year" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>All years</SelectItem>
+                {coffeeCropYearOptions().map((year) => (
+                  <SelectItem key={year} value={year}>
+                    {year}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <DateRangeFilter
             from={from}
@@ -352,6 +379,7 @@ export default function InventoryPage() {
           analysis={coffeeAnalysis}
           loading={analysisLoading}
           locationName={analysisLocation}
+          coffeeGroup={coffeeGroupLabel}
         />
         <FrappeListToolbar>
           <span className="text-[var(--frappe-text-muted)]">

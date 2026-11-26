@@ -26,12 +26,12 @@ export default function EditSalePage() {
 
   return (
     <AppShell
-      title={loading ? "Edit Sale" : `Edit — ${sale?.customer?.name ?? "Sale"}`}
-      subtitle={isVoided ? "Voided" : "Amend document"}
+      title={loading ? "Edit sale" : `Edit — ${sale?.customer?.name ?? "Sale"}`}
+      subtitle={isVoided ? "Voided" : "Update ready-stock lines and payment"}
       variant="form"
       breadcrumbs={[
         { label: "Stock", href: "/dashboard" },
-        { label: "Sales Invoice", href: "/sales" },
+        { label: "Sales", href: "/sales" },
         { label: id ? id.slice(0, 8) : "…", href: `/sales/${id}` },
         { label: "Edit" },
       ]}

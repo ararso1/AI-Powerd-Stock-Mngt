@@ -13,8 +13,9 @@ import {
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { ListSearchField } from "@/components/shared/list-search-field";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { formatMoney, formatDate } from "@/lib/format";
+import { formatMoney, formatDate, formatQty } from "@/lib/format";
 import { documentTotal, paymentMethodLabel } from "@/lib/document-utils";
+import { kgToFarasula } from "@/lib/farasula";
 import { buildPurchasesListPath } from "@/lib/list-query";
 import { purchaseTypeLabel } from "@/lib/purchases";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
@@ -43,14 +44,21 @@ type PurchaseRow = Pick<
   | "total"
   | "subtotal"
   | "totalAmount"
-  | "paidAmount"
-  | "outstandingAmount"
   | "createdAt"
   | "supplier"
   | "location"
   | "bankAccount"
   | "status"
+  | "lines"
 >;
+
+function purchaseFarasula(row: PurchaseRow): number {
+  const kg = (row.lines ?? []).reduce((sum, line) => {
+    const qty = parseFloat(line.quantity);
+    return sum + (Number.isFinite(qty) ? qty : 0);
+  }, 0);
+  return kgToFarasula(kg);
+}
 
 const ALL = "__all__";
 
@@ -231,22 +239,10 @@ export default function PurchasesPage() {
                 cell: (r) => paymentMethodLabel(r.paymentMethod),
               },
               {
-                key: "paid",
-                header: "Paid",
-                className: "text-right",
-                cell: (r) =>
-                  formatMoney(
-                    r.paidAmount ??
-                      (r.paymentMethod === "CREDIT"
-                        ? "0"
-                        : documentTotal(r))
-                  ),
-              },
-              {
-                key: "outstanding",
-                header: "Outstanding",
-                className: "text-right",
-                cell: (r) => formatMoney(r.outstandingAmount ?? "0"),
+                key: "farasula",
+                header: "Farasula",
+                className: "text-right tabular-nums",
+                cell: (r) => formatQty(purchaseFarasula(r)),
               },
               {
                 key: "status",

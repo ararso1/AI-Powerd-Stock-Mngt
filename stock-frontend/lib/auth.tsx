@@ -18,7 +18,10 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
-  updateProfile: (body: { fullName: string; email: string }) => Promise<User>;
+  updateProfile: (body: {
+    fullName: string;
+    email?: string;
+  }) => Promise<User>;
   changePassword: (body: {
     currentPassword: string;
     newPassword: string;
@@ -91,7 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   const updateProfile = useCallback(
-    async (body: { fullName: string; email: string }) => {
+    async (body: { fullName: string; email?: string }) => {
       const me = await api<User>("/auth/me", {
         method: "PATCH",
         body,

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -58,6 +59,12 @@ export class BanksController {
   @RequirePermissions('bank.write')
   updateAccount(@Param('id') id: string, @Body() dto: UpdateBankAccountDto) {
     return this.service.updateAccount(id, dto);
+  }
+
+  @Delete('accounts/:id')
+  @RequirePermissions('bank.write')
+  removeAccount(@Param('id') id: string) {
+    return this.service.removeAccount(id);
   }
 
   @Get('transactions')

@@ -3,31 +3,33 @@
 import { useEffect } from "react";
 import { needsBankAccount } from "@/lib/document-utils";
 import { resolveBankAccountId } from "@/lib/bank-accounts";
+import type { PaymentTender } from "@/lib/payment-fields";
 import type { BankAccount, PaymentMethod } from "@/lib/types";
 
-/** Auto-select cash till when only one CASH account applies. */
+/** Auto-select cash till when cash tender applies. */
 export function useAutoPaymentAccount(
   paymentMethod: PaymentMethod,
   accounts: BankAccount[] | null | undefined,
   bankAccountId: string,
-  setBankAccountId: (id: string) => void
+  setBankAccountId: (id: string) => void,
+  tender?: PaymentTender
 ) {
   useEffect(() => {
     if (!needsBankAccount(paymentMethod) || !accounts?.length) return;
+    const useCash =
+      paymentMethod === "CASH" ||
+      (paymentMethod === "PARTIAL" && tender === "CASH");
+    if (!useCash) return;
     const resolved = resolveBankAccountId(
       paymentMethod,
       accounts,
-      bankAccountId
+      bankAccountId,
+      tender
     );
-    if (
-      paymentMethod === "CASH" &&
-      resolved &&
-      bankAccountId !== resolved &&
-      accounts.length === 1
-    ) {
+    if (resolved && bankAccountId !== resolved) {
       setBankAccountId(resolved);
     }
-  }, [accounts, paymentMethod, bankAccountId, setBankAccountId]);
+  }, [accounts, paymentMethod, bankAccountId, setBankAccountId, tender]);
 }
 
 export function onPaymentMethodChange(
@@ -42,11 +44,14 @@ export function onPaymentMethodChange(
 export function bankAccountValidationError(
   method: PaymentMethod,
   accounts: BankAccount[] | null | undefined,
-  resolvedId: string | undefined
+  resolvedId: string | undefined,
+  tender?: PaymentTender
 ): string | null {
   if (!needsBankAccount(method)) return null;
   if (resolvedId) return null;
-  if (method === "CASH") {
+  const useCash =
+    method === "CASH" || (method === "PARTIAL" && tender === "CASH");
+  if (useCash) {
     if ((accounts?.length ?? 0) === 0) {
       return "No cash till found. Create a CASH account under Bank.";
     }

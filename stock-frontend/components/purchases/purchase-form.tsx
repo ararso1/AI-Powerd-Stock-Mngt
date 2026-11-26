@@ -1,13 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { QuickSupplierDialog } from "@/components/suppliers/quick-supplier-dialog";
-import { QuickLocationDialog } from "@/components/locations/quick-location-dialog";
-import { QuickBankAccountDialog } from "@/components/banks/quick-bank-account-dialog";
 import { QuickLotDialog } from "@/components/lots/create-lot-dialog";
 import { EntitySelectField } from "@/components/shared/entity-select-field";
+import { PaymentFields } from "@/components/shared/payment-fields";
 import { SearchSelect } from "@/components/shared/search-select";
 import { Input } from "@/components/ui/input";
 import {
@@ -32,16 +30,12 @@ import {
 } from "@/lib/document-utils";
 import { formatMoney, formatQty, errorMessage } from "@/lib/format";
 import {
-  bankAccountSelectOptions,
   bankAccountsUrl,
   bankAccountTypeForPayment,
-  paymentAccountFieldLabel,
   resolveBankAccountId,
-  showsPaymentAccountPicker,
 } from "@/lib/bank-accounts";
 import {
   bankAccountValidationError,
-  onPaymentMethodChange,
   useAutoPaymentAccount,
 } from "@/hooks/use-payment-bank-account";
 import {
@@ -54,7 +48,12 @@ import {
   resolveItem,
   type DocumentLineBody,
 } from "@/lib/inventory-items";
-import { PAYMENT_METHOD_OPTIONS } from "@/lib/form-select-options";
+import {
+  composePaymentMethod,
+  splitPaymentMethod,
+  type PaymentMode,
+  type PaymentTender,
+} from "@/lib/payment-fields";
 import { PURCHASE_TYPE_OPTIONS } from "@/lib/purchases";
 import { COFFEE_GRADE_OPTIONS, coffeeFormLabel } from "@/lib/lots";
 import {
@@ -69,9 +68,7 @@ import { requestNotificationsRefresh } from "@/lib/notification-events";
 import type {
   BankAccount,
   Item,
-  Location,
   Lot,
-  PaymentMethod,
   Purchase,
   PurchaseQualityResult,
   PurchaseType,
@@ -349,9 +346,17 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
 
   const [supplierId, setSupplierId] = useState(purchase?.supplierId ?? "");
   const [locationId, setLocationId] = useState(purchase?.locationId ?? "");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
-    purchase?.paymentMethod ?? "CASH"
+  const initialPayment = splitPaymentMethod(
+    purchase?.paymentMethod,
+    purchase?.bankAccount?.accountType
   );
+  const [paymentTender, setPaymentTender] = useState<PaymentTender>(
+    initialPayment.tender
+  );
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(
+    initialPayment.mode
+  );
+  const paymentMethod = composePaymentMethod(paymentTender, paymentMode);
   const [purchaseType, setPurchaseType] = useState<PurchaseType | "">(
     purchase?.purchaseType ?? ""
   );
@@ -382,19 +387,12 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
     reload: reloadSuppliers,
     setData: setSuppliers,
   } = useFetch(() => fetchSuppliers(), []);
-  const {
-    data: locations,
-    loading: locationsLoading,
-    reload: reloadLocations,
-    setData: setLocations,
-  } = useLocations();
-  const paymentAccountType = bankAccountTypeForPayment(paymentMethod);
-  const {
-    data: banks,
-    loading: banksLoading,
-    reload: reloadBanks,
-    setData: setBanks,
-  } = useFetch(
+  const { data: locations, loading: locationsLoading } = useLocations();
+  const paymentAccountType = bankAccountTypeForPayment(
+    paymentMethod,
+    paymentTender
+  );
+  const { data: banks, loading: banksLoading } = useFetch(
     () =>
       paymentAccountType
         ? apiList<BankAccount>(bankAccountsUrl(paymentAccountType))
@@ -406,8 +404,20 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
     paymentMethod,
     banks,
     bankAccountId,
-    setBankAccountId
+    setBankAccountId,
+    paymentTender
   );
+
+  function onPaymentTenderChange(next: PaymentTender) {
+    setPaymentTender(next);
+    setBankAccountId("");
+  }
+
+  function onPaymentModeChange(next: PaymentMode) {
+    setPaymentMode(next);
+    setBankAccountId("");
+    if (next !== "PARTIAL") setAmountPaid("");
+  }
 
   const {
     data: stock,
@@ -513,18 +523,6 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
     reloadSuppliers();
   }
 
-  function onLocationCreated(location: Location) {
-    setLocations((prev) => [...(prev ?? []), location]);
-    setLocationId(location.id);
-    reloadLocations();
-  }
-
-  function onBankCreated(account: BankAccount) {
-    setBanks((prev) => [...(prev ?? []), account]);
-    setBankAccountId(account.id);
-    reloadBanks();
-  }
-
   function onLotCreated(lot: Lot) {
     setLots((prev) => {
       const list = prev ?? [];
@@ -618,11 +616,6 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
     );
   }
 
-  function handlePaymentMethodChange(method: PaymentMethod) {
-    onPaymentMethodChange(method, setPaymentMethod, setBankAccountId);
-    if (method !== "PARTIAL") setAmountPaid("");
-  }
-
   function buildBody(
     documentLines: Array<
       DocumentLineBody & { quality?: Record<string, unknown> }
@@ -640,7 +633,8 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
       body.bankAccountId = resolveBankAccountId(
         paymentMethod,
         banks,
-        bankAccountId
+        bankAccountId,
+        paymentTender
       );
     }
     if (paymentMethod === "PARTIAL") {
@@ -658,12 +652,14 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
     const resolvedBankId = resolveBankAccountId(
       paymentMethod,
       banks,
-      bankAccountId
+      bankAccountId,
+      paymentTender
     );
     const bankError = bankAccountValidationError(
       paymentMethod,
       banks,
-      resolvedBankId
+      resolvedBankId,
+      paymentTender
     );
     if (bankError) {
       toast.error(bankError);
@@ -760,10 +756,19 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
     );
   }
 
-  const cancelHref = isEdit && purchase ? `/purchases/${purchase.id}` : "/purchases";
+  const cancelHref =
+    isEdit && purchase ? `/purchases/${purchase.id}` : "/purchases";
+
+  const lotsDescription = !locationId
+    ? "Choose a warehouse to load lots"
+    : lotsLoading
+      ? "Loading lots…"
+      : purchasableLots.length > 0
+        ? `${purchasableLots.length} lot${purchasableLots.length === 1 ? "" : "s"} · qty in Farasula (${KG_PER_FARASULA} kg each)`
+        : "No lots here yet — create one to continue";
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-5xl">
+    <form onSubmit={handleSubmit} className="mx-auto max-w-6xl space-y-1">
       {notesOnly ? (
         <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           Supplier credit has additional payments — only notes can be changed.
@@ -771,290 +776,279 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
       ) : null}
 
       <FrappeDocument>
-        <FrappeSection
-          title="Supplier & warehouse"
-          description="Who we buy from and which of our warehouses receives the coffee"
-        >
-          <FrappeFormGrid columns={2}>
-            <EntitySelectField
-              label="Supplier"
-              required={!notesOnly}
-              fullWidth
-              value={supplierId}
-              onValueChange={setSupplierId}
-              options={supplierOptions}
-              searchPlaceholder="Search by name, phone, or email…"
-              listHref="/suppliers"
-              listLabel="All suppliers"
-              emptyMessage="Create a supplier to record this purchase."
-              quickCreate={
-                notesOnly ? undefined : (
-                  <QuickSupplierDialog onCreated={onSupplierCreated} />
-                )
-              }
-              disabled={notesOnly}
-            />
-            <EntitySelectField
-              label="Warehouse / business location"
-              required={!notesOnly}
-              hint="Our receiving site (warehouse), not the coffee origin."
-              value={locationId}
-              onValueChange={(id) => {
-                setLocationId(id);
-                setLines((prev) =>
-                  prev.map((row) => ({
-                    ...row,
-                    lotId: null,
-                    lot: null,
-                  }))
-                );
-              }}
-              options={(locations ?? []).map((l) => ({
-                id: l.id,
-                label: `${l.name} (${l.type})`,
-              }))}
-              listHref="/locations"
-              listLabel="All locations"
-              emptyMessage="Add a warehouse or showroom to receive stock."
-              quickCreate={
-                notesOnly ? undefined : (
-                  <QuickLocationDialog onCreated={onLocationCreated} />
-                )
-              }
-              disabled={notesOnly}
-            />
-            <FrappeField label="Purchase type" required={!notesOnly}>
-              <SearchSelect
-                value={purchaseType}
-                onValueChange={(v) => setPurchaseType(v as PurchaseType)}
-                options={[...PURCHASE_TYPE_OPTIONS]}
-                placeholder="Select Local market or Export"
-                searchPlaceholder="Local market or Export…"
-                disabled={notesOnly}
-              />
-            </FrappeField>
-          </FrappeFormGrid>
-        </FrappeSection>
-
-        <FrappeSection
-          title={notesOnly ? "Payment method" : "Coffee lots"}
-          description={
-            notesOnly
-              ? "How this coffee purchase is paid"
-              : locationId
-                ? lotsLoading
-                  ? "Loading lots at this warehouse…"
-                  : `${purchasableLots.length} lot(s) at this warehouse · quantity is in Farasula (1 Farasula = ${KG_PER_FARASULA} kg)`
-                : `Select our warehouse first. Quantity is in Farasula (1 Farasula = ${KG_PER_FARASULA} kg).`
-          }
-        >
-          {!notesOnly ? (
-            <>
-            <div className="mb-3 flex flex-wrap items-center justify-end gap-3">
-              <QuickLotDialog
-                forPurchase
-                defaultLocationId={locationId || undefined}
-                catalogItems={coffeeCatalog}
-                disabled={!locationId}
-                onCreated={(lot) => onLotCreated(lot)}
-              />
-              <Link
-                href={locationId ? `/lots?locationId=${locationId}` : "/lots"}
-                className="text-xs text-[var(--frappe-text-muted)] hover:text-[var(--frappe-primary)] hover:underline"
-              >
-                All lots
-              </Link>
-            </div>
-            <FrappeGridTable
-              columns={[
-                { key: "lot", label: "Lot (SKU)" },
-                { key: "qty", label: "Qty (Farasula)", className: "w-40" },
-                { key: "rate", label: "Price / Farasula", className: "w-36" },
-              ]}
-              onAddRow={() => setLines((prev) => [...prev, emptyLine()])}
-              addLabel="Add Row"
-            >
-              {lines.map((line, i) => {
-                const facts = line.lot ? lotRowFacts(line.lot) : null;
-                const farasula = parseFloat(line.quantity);
-                const kgLabel = farasulaKgLabel(farasula);
-                return (
-                <FrappeGridRow
-                  key={i}
-                  canRemove={lines.length > 1}
-                  onRemove={() =>
-                    setLines((prev) => prev.filter((_, idx) => idx !== i))
-                  }
-                >
-                  <FrappeGridCell>
-                    <SearchSelect
-                      value={line.lotId ?? ""}
-                      onValueChange={(v) => {
-                        const lot = lotList.find((l) => l.id === v) ?? null;
-                        applyLot(i, v ? lot : null);
-                      }}
-                      options={(() => {
-                        const map = new Map(
-                          purchasableLots.map((lot) => [lot.id, lot])
-                        );
-                        if (line.lot && !map.has(line.lot.id)) {
-                          map.set(line.lot.id, line.lot);
-                        }
-                        return [...map.values()].map((lot) => ({
-                          value: lot.id,
-                          label: lotOptionLabel(lot),
-                        }));
-                      })()}
-                      placeholder={
-                        locationId
-                          ? lotsLoading
-                            ? "Loading lots…"
-                            : "Select existing lot"
-                          : "Select warehouse first"
-                      }
-                      searchPlaceholder="Search lots…"
-                      emptyMessage="No purchase lots at this warehouse — create one."
-                      disabled={!locationId || lotsLoading}
-                      className="h-8 min-w-[12rem]"
-                    />
-                    {facts ? (
-                      <div className="mt-1.5 space-y-0.5 text-[11px] leading-snug text-[var(--frappe-text-muted)]">
-                        {line.item?.description ? (
-                          <p className="text-[var(--frappe-text)]">
-                            {line.item.description}
-                          </p>
-                        ) : null}
-                        {facts.primary ? <p>{facts.primary}</p> : null}
-                        {facts.secondary ? <p>{facts.secondary}</p> : null}
-                      </div>
-                    ) : null}
-                  </FrappeGridCell>
-                  <FrappeGridCell>
-                    <Input
-                      type="number"
-                      min="0"
-                      step="0.001"
-                      className="h-8"
-                      value={line.quantity}
-                      onChange={(e) =>
-                        updateLine(i, { quantity: e.target.value })
-                      }
-                      placeholder="Farasula"
-                      required
-                    />
-                    {kgLabel ? (
-                      <p className="mt-1 text-[11px] leading-snug text-[var(--frappe-text-muted)]">
-                        {kgLabel}
-                      </p>
-                    ) : null}
-                  </FrappeGridCell>
-                  <FrappeGridCell>
-                    <Input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      className="h-8"
-                      value={line.unitPrice}
-                      onChange={(e) =>
-                        updateLine(i, { unitPrice: e.target.value })
-                      }
-                      placeholder="Price"
-                      required
-                    />
-                  </FrappeGridCell>
-                </FrappeGridRow>
-                );
-              })}
-            </FrappeGridTable>
-            <div className="mt-4 border-t border-[var(--frappe-border)] pt-4">
-              <p className="text-sm font-semibold text-[var(--frappe-text)]">
-                Payment method
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--frappe-text-muted)]">
-                How this coffee purchase is paid
-              </p>
-            </div>
-            </>
-          ) : null}
-            <FrappeFormGrid columns={notesOnly ? 1 : 2} className="mt-3">
-            <FrappeField label="Payment method" required={!notesOnly}>
-              <SearchSelect
-                value={paymentMethod}
-                onValueChange={(v) =>
-                    handlePaymentMethodChange(v as PaymentMethod)
-                }
-                options={PAYMENT_METHOD_OPTIONS}
-                searchPlaceholder="Search payment method…"
-                disabled={notesOnly}
-              />
-            </FrappeField>
-            {showsPaymentAccountPicker(paymentMethod, banks) ? (
+        <div className="grid gap-0 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.4fr)]">
+          <FrappeSection
+            title="Purchase details"
+            description="Supplier, warehouse, and payment"
+            className="lg:border-r lg:border-b-0"
+          >
+            <FrappeFormGrid columns={1}>
               <EntitySelectField
-                label={paymentAccountFieldLabel(paymentMethod)}
+                label="Supplier"
                 required={!notesOnly}
-                value={bankAccountId}
-                onValueChange={setBankAccountId}
-                options={bankAccountSelectOptions(banks ?? [], bankAccountId)}
-                listHref="/banks"
-                listLabel="All accounts"
-                emptyMessage={
-                  paymentMethod === "CASH"
-                    ? "Create a cash till (CASH account type) under Bank."
-                    : "Create a bank account (BANK account type) under Bank."
-                }
+                value={supplierId}
+                onValueChange={setSupplierId}
+                options={supplierOptions}
+                searchPlaceholder="Search supplier…"
+                listHref="/suppliers"
+                listLabel="All suppliers"
+                emptyMessage="Create a supplier to continue."
                 quickCreate={
                   notesOnly ? undefined : (
-                    <QuickBankAccountDialog
-                        compact
-                      defaultAccountType={
-                        paymentMethod === "CASH" ? "CASH" : "BANK"
-                      }
-                      onCreated={onBankCreated}
-                    />
+                    <QuickSupplierDialog onCreated={onSupplierCreated} />
                   )
                 }
                 disabled={notesOnly}
+                stackedActions
               />
-              ) : createsPurchaseCredit(paymentMethod) ? (
-              <FrappeField label="Credit due date">
-                <Input
-                  type="date"
-                  value={creditDueDate}
-                  onChange={(e) => setCreditDueDate(e.target.value)}
+              <EntitySelectField
+                label="Warehouse"
+                required={!notesOnly}
+                value={locationId}
+                onValueChange={(id) => {
+                  setLocationId(id);
+                  setLines((prev) =>
+                    prev.map((row) => ({
+                      ...row,
+                      lotId: null,
+                      lot: null,
+                    }))
+                  );
+                }}
+                options={(locations ?? []).map((l) => ({
+                  id: l.id,
+                  label: `${l.name} (${l.type})`,
+                }))}
+                listHref="/locations"
+                listLabel="All locations"
+                emptyMessage="No warehouses available. Add one under Locations."
+                disabled={notesOnly}
+                stackedActions
+              />
+              <FrappeField label="Market" required={!notesOnly}>
+                <SearchSelect
+                  value={purchaseType}
+                  onValueChange={(v) => setPurchaseType(v as PurchaseType)}
+                  options={[...PURCHASE_TYPE_OPTIONS]}
+                  placeholder="Local or Export"
+                  searchPlaceholder="Local market or Export…"
                   disabled={notesOnly}
                 />
               </FrappeField>
-              ) : null}
-              {paymentMethod === "PARTIAL" ? (
-                <>
-                  <FrappeField
-                    label="Amount paid now"
-                    required={!notesOnly}
-                    hint="Remaining balance is recorded as supplier credit"
-                  >
-              <Input
-                      type="number"
-                      min="0.01"
-                      step="0.01"
-                      value={amountPaid}
-                      onChange={(e) => setAmountPaid(e.target.value)}
-                      placeholder="0.00"
-                      disabled={notesOnly}
-                      required={!notesOnly}
+              <PaymentFields
+                tender={paymentTender}
+                mode={paymentMode}
+                onTenderChange={onPaymentTenderChange}
+                onModeChange={onPaymentModeChange}
+                bankAccountId={bankAccountId}
+                onBankAccountChange={setBankAccountId}
+                banks={banks}
+                banksLoading={banksLoading}
+                creditDueDate={creditDueDate}
+                onCreditDueDateChange={setCreditDueDate}
+                amountPaid={amountPaid}
+                onAmountPaidChange={setAmountPaid}
+                amountPaidHint="Remaining balance stays as supplier credit"
+                creditDueRequired={!notesOnly && paymentMode === "PARTIAL"}
+                amountPaidRequired={!notesOnly && paymentMode === "PARTIAL"}
+                disabled={notesOnly}
+                party="supplier"
               />
-            </FrappeField>
-                  <FrappeField label="Credit due date">
-                    <Input
-                      type="date"
-                      value={creditDueDate}
-                      onChange={(e) => setCreditDueDate(e.target.value)}
-                      disabled={notesOnly}
-                    />
-                  </FrappeField>
-                </>
-              ) : null}
-          </FrappeFormGrid>
-        </FrappeSection>
+            </FrappeFormGrid>
+          </FrappeSection>
+
+          <div className="min-w-0">
+            {!notesOnly ? (
+              <FrappeSection title="Coffee lots" description={lotsDescription}>
+                <div className="mb-3 flex justify-end">
+                  <QuickLotDialog
+                    forPurchase
+                    defaultLocationId={locationId || undefined}
+                    catalogItems={coffeeCatalog}
+                    disabled={!locationId}
+                    onCreated={(lot) => onLotCreated(lot)}
+                  />
+                </div>
+
+                {!locationId ? (
+                  <p className="rounded-lg border border-dashed border-[var(--frappe-border)] px-4 py-8 text-center text-sm text-[var(--frappe-text-muted)]">
+                    Select a warehouse to see or create lots.
+                  </p>
+                ) : (
+                  <FrappeGridTable
+                    columns={[
+                      { key: "lot", label: "Lot" },
+                      {
+                        key: "qty",
+                        label: "Qty (Farasula)",
+                        className: "w-32",
+                      },
+                      {
+                        key: "rate",
+                        label: "Price / Farasula",
+                        className: "w-32",
+                      },
+                      {
+                        key: "amount",
+                        label: "Amount",
+                        className: "w-28 text-right",
+                      },
+                    ]}
+                    onAddRow={() =>
+                      setLines((prev) => [...prev, emptyLine()])
+                    }
+                    addLabel="Add line"
+                  >
+                    {lines.map((line, i) => {
+                      const facts = line.lot ? lotRowFacts(line.lot) : null;
+                      const farasula = parseFloat(line.quantity);
+                      const price = parseFloat(line.unitPrice);
+                      const amount =
+                        Number.isFinite(farasula) && Number.isFinite(price)
+                          ? farasula * price
+                          : 0;
+                      const kgLabel = farasulaKgLabel(farasula);
+                      return (
+                        <FrappeGridRow
+                          key={i}
+                          canRemove={lines.length > 1}
+                          onRemove={() =>
+                            setLines((prev) =>
+                              prev.filter((_, idx) => idx !== i)
+                            )
+                          }
+                        >
+                          <FrappeGridCell>
+                            <SearchSelect
+                              value={line.lotId ?? ""}
+                              onValueChange={(v) => {
+                                const lot =
+                                  lotList.find((l) => l.id === v) ?? null;
+                                applyLot(i, v ? lot : null);
+                              }}
+                              options={(() => {
+                                const map = new Map(
+                                  purchasableLots.map((lot) => [lot.id, lot])
+                                );
+                                if (line.lot && !map.has(line.lot.id)) {
+                                  map.set(line.lot.id, line.lot);
+                                }
+                                return [...map.values()].map((lot) => ({
+                                  value: lot.id,
+                                  label: lotOptionLabel(lot),
+                                }));
+                              })()}
+                              placeholder={
+                                lotsLoading ? "Loading lots…" : "Select lot…"
+                              }
+                              searchPlaceholder="Search lots…"
+                              emptyMessage="No lots at this warehouse — create one."
+                              disabled={lotsLoading}
+                              className="h-8 min-w-[11rem]"
+                            />
+                            {facts?.primary || line.item?.description ? (
+                              <p className="mt-1 text-[11px] leading-snug text-[var(--frappe-text-muted)]">
+                                {[line.item?.description, facts?.primary]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                            ) : null}
+                          </FrappeGridCell>
+                          <FrappeGridCell>
+                            <Input
+                              type="number"
+                              min="0"
+                              step="0.001"
+                              className="h-8"
+                              value={line.quantity}
+                              onChange={(e) =>
+                                updateLine(i, { quantity: e.target.value })
+                              }
+                              placeholder="0"
+                              required
+                            />
+                            {kgLabel ? (
+                              <p className="mt-1 text-[11px] text-[var(--frappe-text-muted)]">
+                                {kgLabel}
+                              </p>
+                            ) : null}
+                          </FrappeGridCell>
+                          <FrappeGridCell>
+                            <Input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              className="h-8"
+                              value={line.unitPrice}
+                              onChange={(e) =>
+                                updateLine(i, { unitPrice: e.target.value })
+                              }
+                              placeholder="0.00"
+                              required
+                            />
+                          </FrappeGridCell>
+                          <FrappeGridCell className="text-right text-sm font-medium tabular-nums">
+                            {line.lotId ? formatMoney(amount) : "—"}
+                          </FrappeGridCell>
+                        </FrappeGridRow>
+                      );
+                    })}
+                  </FrappeGridTable>
+                )}
+
+                {purchaseTotal > 0 ? (
+                  <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-section-head)]/60 px-3 py-3">
+                    <div className="min-w-0 text-sm text-[var(--frappe-text-muted)]">
+                      <span>Paid {formatMoney(paidPreview.toFixed(2))}</span>
+                      {creditPreview > 0.009 ? (
+                        <>
+                          <span className="mx-1.5 text-[var(--frappe-border)]">
+                            ·
+                          </span>
+                          <span>
+                            Credit {formatMoney(creditPreview.toFixed(2))}
+                          </span>
+                        </>
+                      ) : null}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-[var(--frappe-text-muted)]">
+                        Total
+                      </p>
+                      <p className="text-lg font-semibold tabular-nums text-[var(--frappe-text)]">
+                        {formatMoney(purchaseTotal.toFixed(2))}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+              </FrappeSection>
+            ) : (
+              <FrappeSection
+                title="Payment"
+                description="Settlement for this purchase"
+              >
+                <FrappeFormGrid columns={1}>
+                  <PaymentFields
+                    tender={paymentTender}
+                    mode={paymentMode}
+                    onTenderChange={onPaymentTenderChange}
+                    onModeChange={onPaymentModeChange}
+                    bankAccountId={bankAccountId}
+                    onBankAccountChange={setBankAccountId}
+                    banks={banks}
+                    banksLoading={banksLoading}
+                    creditDueDate={creditDueDate}
+                    onCreditDueDateChange={setCreditDueDate}
+                    amountPaid={amountPaid}
+                    onAmountPaidChange={setAmountPaid}
+                    disabled
+                    party="supplier"
+                  />
+                </FrappeFormGrid>
+              </FrappeSection>
+            )}
+          </div>
+        </div>
 
         {!notesOnly ? (
           <>
@@ -1062,12 +1056,12 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-[var(--frappe-section-head)] px-4 py-2.5 [&::-webkit-details-marker]:hidden">
                 <div>
                   <h3 className="text-sm font-semibold text-[var(--frappe-text)]">
-                    Warehouse test scores
+                    Warehouse scores
                   </h3>
                   <p className="mt-0.5 text-xs text-[var(--frappe-text-muted)]">
-                    Moisture and cupping taken at our warehouse. Saved on the lot.
+                    Optional moisture and cupping (saved on the lot)
                   </p>
-            </div>
+                </div>
                 <ChevronDownIcon className="size-4 shrink-0 text-[var(--frappe-text-muted)] transition-transform group-open:rotate-180" />
               </summary>
               <div className="p-4">
@@ -1078,9 +1072,9 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                     return (
                       <div
                         key={`warehouse-${i}`}
-                        className="mb-4 rounded border border-[var(--frappe-border)] bg-[var(--frappe-section-head)]/40 p-4 last:mb-0"
+                        className="mb-4 rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-section-head)]/40 p-4 last:mb-0"
                       >
-                        <p className="mb-3 text-sm font-semibold text-[var(--frappe-text)]">
+                        <p className="mb-3 text-sm font-medium text-[var(--frappe-text)]">
                           {line.lot?.code ?? "Lot"}
                           {line.item?.description
                             ? ` · ${line.item.description}`
@@ -1101,12 +1095,12 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                             />
                           </FrappeField>
                           <FrappeField label="Cupping score">
-                    <Input
-                      type="number"
-                      min="0"
+                            <Input
+                              type="number"
+                              min="0"
                               step="0.01"
                               value={scores.cuppingScore}
-                      onChange={(e) =>
+                              onChange={(e) =>
                                 updateLineWarehouse(i, {
                                   cuppingScore: e.target.value,
                                 })
@@ -1124,12 +1118,12 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                             />
                           </FrappeField>
                           <FrappeField label="Defect count">
-                    <Input
-                      type="number"
-                      min="0"
+                            <Input
+                              type="number"
+                              min="0"
                               step="1"
                               value={scores.defectCount}
-                      onChange={(e) =>
+                              onChange={(e) =>
                                 updateLineWarehouse(i, {
                                   defectCount: e.target.value,
                                 })
@@ -1152,19 +1146,20 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                   })
                 ) : (
                   <p className="text-sm text-[var(--frappe-text-muted)]">
-                    Select or create a lot first, then open this section to enter warehouse scores.
+                    Select a lot first to enter warehouse scores.
                   </p>
                 )}
               </div>
             </details>
+
             <details className="group border-b border-[var(--frappe-border)]">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-[var(--frappe-section-head)] px-4 py-2.5 [&::-webkit-details-marker]:hidden">
                 <div>
                   <h3 className="text-sm font-semibold text-[var(--frappe-text)]">
-                    ECTA laboratory result
+                    ECTA lab result
                   </h3>
                   <p className="mt-0.5 text-xs text-[var(--frappe-text-muted)]">
-                    Upload the official file, enter the lab result, or both. Linked to this purchase and lot.
+                    Optional grade and laboratory file
                   </p>
                 </div>
                 <ChevronDownIcon className="size-4 shrink-0 text-[var(--frappe-text-muted)] transition-transform group-open:rotate-180" />
@@ -1177,9 +1172,9 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                     return (
                       <div
                         key={`quality-${i}`}
-                        className="mb-4 rounded border border-[var(--frappe-border)] bg-[var(--frappe-section-head)]/40 p-4 last:mb-0"
+                        className="mb-4 rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-section-head)]/40 p-4 last:mb-0"
                       >
-                        <p className="mb-3 text-sm font-semibold text-[var(--frappe-text)]">
+                        <p className="mb-3 text-sm font-medium text-[var(--frappe-text)]">
                           {line.lot?.code ?? "Lot"}
                           {line.item?.description
                             ? ` · ${line.item.description}`
@@ -1190,7 +1185,9 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                             <Input
                               value={q.labName}
                               onChange={(e) =>
-                                updateLineQuality(i, { labName: e.target.value })
+                                updateLineQuality(i, {
+                                  labName: e.target.value,
+                                })
                               }
                               placeholder="ECTA"
                             />
@@ -1200,7 +1197,9 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                               type="date"
                               value={q.testedAt}
                               onChange={(e) =>
-                                updateLineQuality(i, { testedAt: e.target.value })
+                                updateLineQuality(i, {
+                                  testedAt: e.target.value,
+                                })
                               }
                             />
                           </FrappeField>
@@ -1218,10 +1217,7 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                               searchPlaceholder="G1 to G5…"
                             />
                           </FrappeField>
-                          <FrappeField
-                            label="Result"
-                            hint="Upload the laboratory result"
-                          >
+                          <FrappeField label="Lab file">
                             <Input
                               type="file"
                               accept=".pdf,image/*"
@@ -1233,9 +1229,9 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                             />
                             {line.qualityFile ? (
                               <p className="mt-1 text-xs text-[var(--frappe-text-muted)]">
-                                Selected: {line.qualityFile.name}
+                                {line.qualityFile.name}
                               </p>
-        ) : null}
+                            ) : null}
                           </FrappeField>
                         </FrappeFormGrid>
                       </div>
@@ -1243,7 +1239,7 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                   })
                 ) : (
                   <p className="text-sm text-[var(--frappe-text-muted)]">
-                    Select or create a lot first, then open this section to enter or upload the ECTA result.
+                    Select a lot first to attach an ECTA result.
                   </p>
                 )}
               </div>
@@ -1251,48 +1247,8 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
           </>
         ) : null}
 
-        <FrappeSection title="Totals" description="Calculated from lines and payment method">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-3 py-3">
-              <p className="text-xs text-[var(--frappe-text-muted)]">
-                Total purchase
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums">
-                {formatMoney(purchaseTotal.toFixed(2))}
-              </p>
-            </div>
-            <div className="rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-3 py-3">
-              <p className="text-xs text-[var(--frappe-text-muted)]">
-                Amount paid
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums">
-                {formatMoney(paidPreview.toFixed(2))}
-              </p>
-            </div>
-            <div className="rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-3 py-3">
-              <p className="text-xs text-[var(--frappe-text-muted)]">
-                Credit / outstanding
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums">
-                {formatMoney(creditPreview.toFixed(2))}
-              </p>
-            </div>
-            <div className="rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-3 py-3">
-              <p className="text-xs text-[var(--frappe-text-muted)]">
-                Payment account
-              </p>
-              <p className="mt-1 text-sm font-medium">
-                {paymentMethod === "CREDIT"
-                  ? "Supplier credit"
-                  : banks?.find((b) => b.id === bankAccountId)?.name ??
-                    (needsBankAccount(paymentMethod) ? "Select account" : "—")}
-              </p>
-            </div>
-          </div>
-        </FrappeSection>
-
-        <FrappeSection title="Reference">
-          <FrappeField label="Optional reference" fullWidth>
+        <FrappeSection title="Notes" description="Optional reference">
+          <FrappeField label="Notes" fullWidth>
             <Input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -1302,11 +1258,19 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
         </FrappeSection>
       </FrappeDocument>
 
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-4 py-3 shadow-sm">
-        <FrappeButtonLink href={cancelHref}>Cancel</FrappeButtonLink>
-        <FrappeButtonPrimary type="submit" disabled={saving}>
-          {saving ? <Spinner className="size-4" /> : "Save"}
-        </FrappeButtonPrimary>
+      <div className="sticky bottom-0 z-10 -mx-1 mt-6 border-t border-[var(--frappe-border)] bg-[var(--frappe-bg,var(--background))]/95 px-1 py-3 backdrop-blur supports-[backdrop-filter]:bg-[var(--frappe-bg,var(--background))]/80">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <FrappeButtonLink href={cancelHref}>Cancel</FrappeButtonLink>
+          <FrappeButtonPrimary type="submit" disabled={saving}>
+            {saving ? (
+              <Spinner className="size-4" />
+            ) : isEdit ? (
+              "Save changes"
+            ) : (
+              "Record purchase"
+            )}
+          </FrappeButtonPrimary>
+        </div>
       </div>
     </form>
   );

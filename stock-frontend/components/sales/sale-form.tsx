@@ -4,11 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { QuickCustomerDialog } from "@/components/customers/quick-customer-dialog";
-import { QuickLocationDialog } from "@/components/locations/quick-location-dialog";
-import { QuickBankAccountDialog } from "@/components/banks/quick-bank-account-dialog";
-import { QuickStockItemDialog } from "@/components/inventory/quick-stock-item-dialog";
 import { EntitySelectField } from "@/components/shared/entity-select-field";
 import { ItemSearchSelect } from "@/components/shared/item-search-select";
+import { PaymentFields } from "@/components/shared/payment-fields";
 import { SearchSelect } from "@/components/shared/search-select";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -28,22 +26,16 @@ import { api } from "@/lib/api";
 import { apiList } from "@/lib/list-response";
 import { creditHasPayments, needsBankAccount } from "@/lib/document-utils";
 import {
-  bankAccountSelectOptions,
   bankAccountsUrl,
   bankAccountTypeForPayment,
-  paymentAccountFieldLabel,
   resolveBankAccountId,
-  showsPaymentAccountPicker,
 } from "@/lib/bank-accounts";
 import {
   bankAccountValidationError,
-  onPaymentMethodChange,
   useAutoPaymentAccount,
 } from "@/hooks/use-payment-bank-account";
 import { fetchInventoryForLocation } from "@/lib/inventory-fetch";
 import {
-  buildItemOptionMap,
-  itemOptionsFromMap,
   isCoffeeSku,
   isExportSaleStock,
   isSaleStock,
@@ -53,15 +45,18 @@ import {
   stockTransferOptions,
   type DocumentLineBody,
 } from "@/lib/inventory-items";
+import {
+  composePaymentMethod,
+  splitPaymentMethod,
+  type PaymentMode,
+  type PaymentTender,
+} from "@/lib/payment-fields";
 import { saleRepUser } from "@/lib/sale-utils";
 import { errorMessage, formatMoney, formatQty } from "@/lib/format";
 import type { CustomerCreditProfile } from "@/lib/types";
 import { agingRiskBadgeVariant } from "@/lib/customers";
 import { Badge } from "@/components/ui/badge";
-import {
-  COMMISSION_BASIS_OPTIONS,
-  PAYMENT_METHOD_OPTIONS,
-} from "@/lib/form-select-options";
+import { COMMISSION_BASIS_OPTIONS } from "@/lib/form-select-options";
 import { fetchCustomers, partySelectOptions } from "@/lib/party-fetch";
 import { requestNotificationsRefresh } from "@/lib/notification-events";
 import type {
@@ -70,11 +65,8 @@ import type {
   Customer,
   ExportStoreLot,
   Item,
-  Location,
-  PaymentMethod,
   Sale,
   SaleChannel,
-  StockRecord,
   UserAdmin,
 } from "@/lib/types";
 import { useFetch } from "@/hooks/use-fetch";
@@ -180,9 +172,17 @@ export function SaleForm({ sale }: { sale?: Sale }) {
   );
   const [itemQuery, setItemQuery] = useState("");
   const debouncedItemQuery = useDebouncedValue(itemQuery, 300);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
-    sale?.paymentMethod ?? "CASH"
+  const initialPayment = splitPaymentMethod(
+    sale?.paymentMethod,
+    sale?.bankAccount?.accountType
   );
+  const [paymentTender, setPaymentTender] = useState<PaymentTender>(
+    initialPayment.tender
+  );
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(
+    initialPayment.mode
+  );
+  const paymentMethod = composePaymentMethod(paymentTender, paymentMode);
   const [bankAccountId, setBankAccountId] = useState(sale?.bankAccountId ?? "");
   const [creditDueDate, setCreditDueDate] = useState(
     sale?.creditDueDate?.slice(0, 10) ??
@@ -283,19 +283,12 @@ export function SaleForm({ sale }: { sale?: Sale }) {
   const activeSalesReps = (salesReps ?? []).filter(
     (u) => u.isActive !== false
   );
-  const {
-    data: locations,
-    loading: locationsLoading,
-    reload: reloadLocations,
-    setData: setLocations,
-  } = useLocations();
-  const paymentAccountType = bankAccountTypeForPayment(paymentMethod);
-  const {
-    data: banks,
-    loading: banksLoading,
-    reload: reloadBanks,
-    setData: setBanks,
-  } = useFetch(
+  const { data: locations, loading: locationsLoading } = useLocations();
+  const paymentAccountType = bankAccountTypeForPayment(
+    paymentMethod,
+    paymentTender
+  );
+  const { data: banks, loading: banksLoading } = useFetch(
     () =>
       paymentAccountType
         ? apiList<BankAccount>(bankAccountsUrl(paymentAccountType))
@@ -307,17 +300,24 @@ export function SaleForm({ sale }: { sale?: Sale }) {
     paymentMethod,
     banks,
     bankAccountId,
-    setBankAccountId
+    setBankAccountId,
+    paymentTender
   );
+
+  function onPaymentTenderChange(next: PaymentTender) {
+    setPaymentTender(next);
+    setBankAccountId("");
+  }
+
+  function onPaymentModeChange(next: PaymentMode) {
+    setPaymentMode(next);
+    setBankAccountId("");
+    if (next !== "PARTIAL") setAmountPaid("");
+  }
 
   const isExport = channel === "EXPORT";
 
-  const {
-    data: stock,
-    loading: stockLoading,
-    reload: reloadStock,
-    setData: setStock,
-  } = useFetch(
+  const { data: stock, loading: stockLoading } = useFetch(
     () =>
       locationId && !isExport
         ? fetchInventoryForLocation(
@@ -387,11 +387,6 @@ export function SaleForm({ sale }: { sale?: Sale }) {
   const stockItems = (stock ?? []).filter((row) =>
     isExport ? isExportSaleStock(row) : isSaleStock(row)
   );
-  const itemMap = buildItemOptionMap(
-    stockItems,
-    [...lines, ...(sale?.lines ?? [])]
-  );
-  const itemOptions = itemOptionsFromMap(itemMap);
   const localStockOptions = stockTransferOptions(stockItems);
   const exportStockOptions = exportReadyLots.map((lot) => {
     const contract = (lot.contracts ?? []).find((c) =>
@@ -500,12 +495,6 @@ export function SaleForm({ sale }: { sale?: Sale }) {
     reloadCustomers();
   }
 
-  function onLocationCreated(location: Location) {
-    setLocations((prev) => [...(prev ?? []), location]);
-    onLocationChange(location.id);
-    reloadLocations();
-  }
-
   function onLocationChange(id: string) {
     setLocationId(id);
     setItemQuery("");
@@ -566,24 +555,28 @@ export function SaleForm({ sale }: { sale?: Sale }) {
     });
   }
 
-  function onBankCreated(account: BankAccount) {
-    setBanks((prev) => [...(prev ?? []), account]);
-    setBankAccountId(account.id);
-    reloadBanks();
-  }
-
-  function onStockCreated(record: StockRecord) {
-    setStock((prev) => [...(prev ?? []), record]);
-    reloadStock();
-    const emptyIdx = lines.findIndex((l) => !l.itemId);
-    const idx = emptyIdx >= 0 ? emptyIdx : 0;
-    updateLine(idx, {
-      stockId: record.id,
-      itemId: productItemId(record),
-      lotId: record.lotId ?? null,
-      unitPrice: record.purchasePrice,
-      item: resolveItem(productItemId(record), record.item),
-    });
+  function lineSelectOptions(line: LineRow) {
+    const options = stockOptions.map((o) => ({
+      itemId: o.id,
+      label: o.label,
+    }));
+    const current = line.stockId || line.lotId || "";
+    if (
+      current &&
+      line.itemId &&
+      !options.some((o) => o.itemId === current)
+    ) {
+      options.unshift({
+        itemId: current,
+        label: [
+          line.item?.description ?? "Selected stock",
+          line.item?.sku ? `SKU ${line.item.sku}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      });
+    }
+    return options;
   }
 
   function updateLine(i: number, patch: Partial<LineRow>) {
@@ -618,7 +611,8 @@ export function SaleForm({ sale }: { sale?: Sale }) {
       body.bankAccountId = resolveBankAccountId(
         paymentMethod,
         banks,
-        bankAccountId
+        bankAccountId,
+        paymentTender
       );
     }
     if (paymentMethod === "PARTIAL") {
@@ -717,12 +711,14 @@ export function SaleForm({ sale }: { sale?: Sale }) {
     const resolvedBankId = resolveBankAccountId(
       paymentMethod,
       banks,
-      bankAccountId
+      bankAccountId,
+      paymentTender
     );
     const bankError = bankAccountValidationError(
       paymentMethod,
       banks,
-      resolvedBankId
+      resolvedBankId,
+      paymentTender
     );
     if (bankError) {
       toast.error(bankError);
@@ -813,72 +809,371 @@ export function SaleForm({ sale }: { sale?: Sale }) {
 
   const cancelHref = isEdit && sale ? `/sales/${sale.id}` : "/sales";
 
+  const showCreditPanel =
+    (paymentMethod === "CREDIT" || paymentMethod === "PARTIAL") &&
+    Boolean(customerId);
+
+  const readyForSaleDescription = isExport
+    ? itemsLoading
+      ? "Loading export store…"
+      : stockOptions.length > 0
+        ? `${stockOptions.length} lot${stockOptions.length === 1 ? "" : "s"} ready to sell`
+        : locationId
+          ? "No export lots ready here — finish docs or pick another location"
+          : "Pick a location, then choose a ready export lot"
+    : !locationId
+      ? "Choose a warehouse to load stock ready for sale"
+      : stockLoading
+        ? "Loading ready stock…"
+        : stockOptions.length > 0
+          ? `${stockOptions.length} stock line${stockOptions.length === 1 ? "" : "s"} available`
+          : "No processed stock ready for sale at this location";
+
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-5xl">
+    <form onSubmit={handleSubmit} className="mx-auto max-w-6xl space-y-1">
       {notesOnly ? (
-        <div className="mb-4 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           Customer credit has payments — only notes can be changed.
         </div>
       ) : null}
 
       <FrappeDocument>
+        <div className="grid gap-0 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.4fr)]">
+          <FrappeSection
+            title="Payment"
+            description="Mode, method, and settlement"
+            className="lg:border-r lg:border-b-0"
+          >
+            <FrappeFormGrid columns={1}>
+              <EntitySelectField
+                label="Customer"
+                required={
+                  (paymentMethod === "CREDIT" ||
+                    paymentMethod === "PARTIAL") &&
+                  !notesOnly
+                }
+                value={customerId}
+                onValueChange={setCustomerId}
+                options={customerOptions}
+                searchPlaceholder="Search by name, phone, or email…"
+                listHref="/customers"
+                listLabel="All customers"
+                emptyMessage="Create a customer for credit sales."
+                quickCreate={
+                  notesOnly ? undefined : (
+                    <QuickCustomerDialog onCreated={onCustomerCreated} />
+                  )
+                }
+                disabled={notesOnly}
+                stackedActions
+              />
+              <EntitySelectField
+                label="Location"
+                required={!notesOnly}
+                value={locationId}
+                onValueChange={onLocationChange}
+                options={(locations ?? []).map((l) => ({
+                  id: l.id,
+                  label: `${l.name} (${l.type})`,
+                }))}
+                listHref="/locations"
+                listLabel="All locations"
+                emptyMessage="No locations available. Add one under Locations."
+                disabled={notesOnly}
+                stackedActions
+              />
+              <FrappeField label="Channel" required={!notesOnly}>
+                <SearchSelect
+                  value={channel}
+                  onValueChange={(v) => onChannelChange(v as SaleChannel)}
+                  options={[
+                    { value: "LOCAL", label: "Local market" },
+                    { value: "EXPORT", label: "Export" },
+                  ]}
+                  searchPlaceholder="Channel…"
+                  disabled={notesOnly}
+                />
+              </FrappeField>
+              <PaymentFields
+                tender={paymentTender}
+                mode={paymentMode}
+                onTenderChange={onPaymentTenderChange}
+                onModeChange={onPaymentModeChange}
+                bankAccountId={bankAccountId}
+                onBankAccountChange={setBankAccountId}
+                banks={banks}
+                banksLoading={banksLoading}
+                creditDueDate={creditDueDate}
+                onCreditDueDateChange={setCreditDueDate}
+                amountPaid={amountPaid}
+                onAmountPaidChange={setAmountPaid}
+                amountPaidHint="The rest stays on customer credit"
+                creditDueRequired={!notesOnly && paymentMode === "PARTIAL"}
+                amountPaidRequired={!notesOnly && paymentMode === "PARTIAL"}
+                disabled={notesOnly}
+                party="customer"
+              />
+            </FrappeFormGrid>
+          </FrappeSection>
+
+          <div className="min-w-0">
+            {showCreditPanel ? (
+              <CustomerCreditStanding
+                standing={creditStanding}
+                loading={creditStandingLoading}
+                saleTotal={
+                  paymentMethod === "PARTIAL"
+                    ? Math.max(
+                        0,
+                        summary.subtotal - (parseFloat(amountPaid) || 0)
+                      )
+                    : summary.subtotal
+                }
+                chargeLabel={
+                  paymentMethod === "PARTIAL"
+                    ? "Remaining credit"
+                    : "This sale"
+                }
+                heldBalance={
+                  sale?.customerId === customerId
+                    ? parseFloat(sale?.customerCredit?.balance ?? "")
+                    : 0
+                }
+                compact
+              />
+            ) : null}
+
+            {!notesOnly ? (
+              <FrappeSection
+                title={isExport ? "Ready export lots" : "Ready for sale"}
+                description={readyForSaleDescription}
+                className={showCreditPanel ? "border-t-0" : undefined}
+              >
+                {isExport && exportContractId ? (
+                  <p className="mb-3 rounded-md bg-[var(--frappe-bg,var(--background))]/50 px-3 py-2 text-xs text-[var(--frappe-text-muted)]">
+                    Linked contract{" "}
+                    <Link
+                      href={`/exports/${exportContractId}`}
+                      className="font-medium text-[var(--frappe-primary)] hover:underline"
+                    >
+                      {exportContractId.slice(0, 8)}…
+                    </Link>
+                    . Shipping releases reserved kg and marks it shipped.
+                  </p>
+                ) : null}
+
+                {!locationId && !isExport ? (
+                  <p className="rounded-lg border border-dashed border-[var(--frappe-border)] px-4 py-8 text-center text-sm text-[var(--frappe-text-muted)]">
+                    Select a location to see items ready for sale.
+                  </p>
+                ) : !itemsLoading && stockOptions.length === 0 ? (
+                  <p className="rounded-lg border border-dashed border-[var(--frappe-border)] px-4 py-8 text-center text-sm text-[var(--frappe-text-muted)]">
+                    {isExport
+                      ? "Nothing ready in the export store for this filter."
+                      : "No sale-ready stock here. Process coffee first, then return to sell."}
+                  </p>
+                ) : (
+                  <FrappeGridTable
+                    columns={[
+                      {
+                        key: "item",
+                        label: isExport ? "Export lot" : "Stock",
+                      },
+                      {
+                        key: "qty",
+                        label: isExport ? "Kg" : "Qty",
+                        className: "w-24",
+                      },
+                      {
+                        key: "rate",
+                        label: isExport ? `Rate (${currencyCode})` : "Rate",
+                        className: "w-28",
+                      },
+                      {
+                        key: "amount",
+                        label: "Amount",
+                        className: "w-24 text-right",
+                      },
+                    ]}
+                    onAddRow={() =>
+                      setLines((prev) => [
+                        ...prev,
+                        { itemId: "", quantity: "1", unitPrice: "" },
+                      ])
+                    }
+                    addLabel="Add line"
+                  >
+                    {lines.map((line, i) => {
+                      const measure = lineMeasures(line);
+                      const qty = parseFloat(line.quantity);
+                      const rate = parseFloat(line.unitPrice);
+                      const amount =
+                        Number.isFinite(qty) && Number.isFinite(rate)
+                          ? qty * rate
+                          : 0;
+                      return (
+                        <FrappeGridRow
+                          key={i}
+                          canRemove={lines.length > 1}
+                          onRemove={() =>
+                            setLines((prev) =>
+                              prev.filter((_, idx) => idx !== i)
+                            )
+                          }
+                        >
+                          <FrappeGridCell>
+                            <ItemSearchSelect
+                              value={line.stockId || line.lotId || ""}
+                              onValueChange={(v) => {
+                                if (isExport) {
+                                  const option = exportStockOptions.find(
+                                    (o) => o.id === v
+                                  );
+                                  if (option) {
+                                    applyExportLot(
+                                      i,
+                                      option.lot,
+                                      option.contractId
+                                    );
+                                  }
+                                  return;
+                                }
+                                const stockRow = stockItems.find(
+                                  (s) => s.id === v
+                                );
+                                if (!stockRow) return;
+                                updateLine(i, {
+                                  stockId: stockRow.id,
+                                  itemId: stockRow.itemId,
+                                  lotId: stockRow.lotId ?? null,
+                                  unitPrice:
+                                    line.unitPrice || stockRow.purchasePrice,
+                                  purchasePrice: stockRow.purchasePrice,
+                                  item: resolveItem(
+                                    stockRow.itemId,
+                                    stockRow.item
+                                  ),
+                                  packSizeKg: packSizeKgOf(
+                                    stockRow.item,
+                                    stockRow.lot
+                                  ),
+                                });
+                              }}
+                              options={lineSelectOptions(line)}
+                              disabled={isExport ? false : !locationId}
+                              loading={itemsLoading}
+                              filterLocally={false}
+                              onQueryChange={setItemQuery}
+                              placeholder={
+                                isExport
+                                  ? "Search ready export lot…"
+                                  : "Search ready stock…"
+                              }
+                              emptyMessage={
+                                isExport
+                                  ? "No ready export lots match."
+                                  : "No ready stock matches."
+                              }
+                              searchPlaceholder="Search by name, lot, or SKU…"
+                            />
+                            {line.itemId ? (
+                              <p className="mt-1 text-xs text-[var(--frappe-text-muted)]">
+                                {lineCaption(line)}
+                              </p>
+                            ) : null}
+                          </FrappeGridCell>
+                          <FrappeGridCell>
+                            <Input
+                              type="number"
+                              min="0"
+                              step="any"
+                              className="h-8"
+                              value={line.quantity}
+                              onChange={(e) =>
+                                updateLine(i, { quantity: e.target.value })
+                              }
+                              required
+                            />
+                          </FrappeGridCell>
+                          <FrappeGridCell>
+                            <Input
+                              type="number"
+                              min="0"
+                              step="any"
+                              className="h-8"
+                              value={line.unitPrice}
+                              onChange={(e) =>
+                                updateLine(i, { unitPrice: e.target.value })
+                              }
+                              required
+                            />
+                          </FrappeGridCell>
+                          <FrappeGridCell className="text-right tabular-nums text-sm font-medium">
+                            {line.itemId ? formatMoney(amount) : "—"}
+                            {line.itemId && measure.packs == null ? (
+                              <span className="mt-0.5 block text-xs font-normal text-[var(--frappe-text-muted)]">
+                                {formatQty(measure.kg)} kg
+                              </span>
+                            ) : null}
+                          </FrappeGridCell>
+                        </FrappeGridRow>
+                      );
+                    })}
+                  </FrappeGridTable>
+                )}
+
+                {summary.rows.length > 0 ? (
+                  <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-section-head)]/60 px-3 py-3">
+                    <div className="min-w-0 text-sm text-[var(--frappe-text-muted)]">
+                      {summary.packs > 0 ? (
+                        <>
+                          <span className="tabular-nums">
+                            {formatQty(summary.packs)} packs
+                          </span>
+                          <span className="mx-1.5 text-[var(--frappe-border)]">
+                            ·
+                          </span>
+                        </>
+                      ) : null}
+                      <span className="tabular-nums">
+                        {formatQty(summary.kg)} kg
+                      </span>
+                      {commissionEnabled && summary.commission != null ? (
+                        <>
+                          <span className="mx-1.5 text-[var(--frappe-border)]">
+                            ·
+                          </span>
+                          <span>
+                            Commission {formatMoney(summary.commission)}
+                          </span>
+                        </>
+                      ) : null}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-[var(--frappe-text-muted)]">
+                        Total amount
+                      </p>
+                      <p className="text-lg font-semibold tabular-nums text-[var(--frappe-text)]">
+                        {formatMoney(summary.subtotal)}
+                        {isExport && currencyCode !== "ETB" ? (
+                          <span className="ml-1 text-sm font-medium text-[var(--frappe-text-muted)]">
+                            {currencyCode}
+                          </span>
+                        ) : null}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+              </FrappeSection>
+            ) : null}
+          </div>
+        </div>
+
         <FrappeSection
-          title="Customer & payment"
-          description="Selling location and how this sale is paid"
+          title="More details"
+          description="Currency, rep, commission, and notes"
         >
           <FrappeFormGrid columns={2}>
-            <EntitySelectField
-              label="Customer"
-              required={
-                (paymentMethod === "CREDIT" || paymentMethod === "PARTIAL") &&
-                !notesOnly
-              }
-              fullWidth
-              value={customerId}
-              onValueChange={setCustomerId}
-              options={customerOptions}
-              searchPlaceholder="Search by name, phone, or email…"
-              listHref="/customers"
-              listLabel="All customers"
-              emptyMessage="Create a customer for credit sales."
-              quickCreate={
-                notesOnly ? undefined : (
-                  <QuickCustomerDialog onCreated={onCustomerCreated} />
-                )
-              }
-              disabled={notesOnly}
-            />
-            <EntitySelectField
-              label="Location"
-              required={!notesOnly}
-              value={locationId}
-              onValueChange={onLocationChange}
-              options={(locations ?? []).map((l) => ({
-                id: l.id,
-                label: `${l.name} (${l.type})`,
-              }))}
-              listHref="/locations"
-              listLabel="All locations"
-              emptyMessage="Add a location to sell from."
-              quickCreate={
-                notesOnly ? undefined : (
-                  <QuickLocationDialog onCreated={onLocationCreated} />
-                )
-              }
-              disabled={notesOnly}
-            />
-            <FrappeField label="Channel" required={!notesOnly}>
-              <SearchSelect
-                value={channel}
-                onValueChange={(v) => onChannelChange(v as SaleChannel)}
-                options={[
-                  { value: "LOCAL", label: "Local roast / retail" },
-                  { value: "EXPORT", label: "Export (export store)" },
-                ]}
-                searchPlaceholder="Channel…"
-                disabled={notesOnly}
-              />
-            </FrappeField>
             {isExport && !notesOnly ? (
               <>
                 <FrappeField label="Currency" required>
@@ -909,90 +1204,6 @@ export function SaleForm({ sale }: { sale?: Sale }) {
                     onChange={(e) => setFxRate(e.target.value)}
                     placeholder={currencyCode === "ETB" ? "—" : "e.g. 120"}
                     disabled={currencyCode === "ETB"}
-                  />
-                </FrappeField>
-              </>
-            ) : null}
-            <FrappeField label="Payment method" required={!notesOnly}>
-              <SearchSelect
-                value={paymentMethod}
-                onValueChange={(v) => {
-                  const method = v as PaymentMethod;
-                  onPaymentMethodChange(
-                    method,
-                    setPaymentMethod,
-                    setBankAccountId
-                  );
-                  if (method !== "PARTIAL") setAmountPaid("");
-                }}
-                options={PAYMENT_METHOD_OPTIONS}
-                searchPlaceholder="Search payment method…"
-                disabled={notesOnly}
-              />
-            </FrappeField>
-            {showsPaymentAccountPicker(paymentMethod, banks) ? (
-              <EntitySelectField
-                label={paymentAccountFieldLabel(paymentMethod)}
-                required={!notesOnly}
-                value={bankAccountId}
-                onValueChange={setBankAccountId}
-                options={bankAccountSelectOptions(banks ?? [], bankAccountId)}
-                listHref="/banks"
-                listLabel="All accounts"
-                emptyMessage={
-                  paymentMethod === "CASH"
-                    ? "Create a cash till (CASH account type) under Bank."
-                    : "Create a bank account (BANK account type) under Bank."
-                }
-                quickCreate={
-                  notesOnly ? undefined : (
-                    <QuickBankAccountDialog
-                      defaultAccountType={
-                        paymentMethod === "CASH" ? "CASH" : "BANK"
-                      }
-                      onCreated={onBankCreated}
-                    />
-                  )
-                }
-                disabled={notesOnly}
-              />
-            ) : paymentMethod === "CREDIT" ? (
-              <FrappeField label="Credit due date">
-                <Input
-                  type="date"
-                  value={creditDueDate}
-                  onChange={(e) => setCreditDueDate(e.target.value)}
-                  disabled={notesOnly}
-                />
-              </FrappeField>
-            ) : (
-              <div className="hidden md:block" />
-            )}
-            {paymentMethod === "PARTIAL" ? (
-              <>
-                <FrappeField
-                  label="Amount paid"
-                  required={!notesOnly}
-                  hint="The rest stays on customer credit"
-                >
-                  <Input
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    value={amountPaid}
-                    onChange={(e) => setAmountPaid(e.target.value)}
-                    placeholder="0.00"
-                    disabled={notesOnly}
-                    required={!notesOnly}
-                  />
-                </FrappeField>
-                <FrappeField label="Remaining credit due date" required={!notesOnly}>
-                  <Input
-                    type="date"
-                    value={creditDueDate}
-                    onChange={(e) => setCreditDueDate(e.target.value)}
-                    disabled={notesOnly}
-                    required={!notesOnly}
                   />
                 </FrappeField>
               </>
@@ -1070,280 +1281,21 @@ export function SaleForm({ sale }: { sale?: Sale }) {
             </FrappeField>
           </FrappeFormGrid>
         </FrappeSection>
-
-        {(paymentMethod === "CREDIT" || paymentMethod === "PARTIAL") &&
-        customerId ? (
-          <CustomerCreditStanding
-            standing={creditStanding}
-            loading={creditStandingLoading}
-            saleTotal={
-              paymentMethod === "PARTIAL"
-                ? Math.max(0, summary.subtotal - (parseFloat(amountPaid) || 0))
-                : summary.subtotal
-            }
-            chargeLabel={
-              paymentMethod === "PARTIAL" ? "Remaining credit" : "This sale"
-            }
-            heldBalance={
-              sale?.customerId === customerId
-                ? parseFloat(sale?.customerCredit?.balance ?? "")
-                : 0
-            }
-          />
-        ) : null}
-
-        {!notesOnly ? (
-          <FrappeSection
-            title={isExport ? "Export store lots" : "Items"}
-            description={
-              isExport
-                ? itemsLoading
-                  ? "Loading export store…"
-                  : stockOptions.length > 0
-                    ? `${stockOptions.length} shipment-ready or available export lot(s)`
-                    : locationId
-                      ? "No export-store coffee ready at this location — pick another location or finish docs/ECTA/contract on Exports"
-                      : "Shipment-ready export lots (docs + ECTA + contract), or unreserved export-store stock"
-                : locationId
-                  ? stockLoading
-                    ? "Loading stock at location…"
-                    : stockOptions.length > 0
-                      ? `${stockOptions.length} processed or reject stock line(s) available`
-                      : "No processed or reject stock at this location"
-                  : "Select a location first"
-            }
-          >
-            <div className="mb-3 flex flex-wrap items-center justify-end gap-3">
-              {!isExport ? (
-                <QuickStockItemDialog
-                  locationId={locationId}
-                  onCreated={onStockCreated}
-                  disabled={!locationId}
-                />
-              ) : null}
-              <Link
-                href={isExport ? "/exports" : locationId ? `/inventory` : "#"}
-                onClick={(e) => {
-                  if (!isExport && !locationId) e.preventDefault();
-                }}
-                className="text-xs text-[var(--frappe-text-muted)] hover:text-[var(--frappe-primary)] hover:underline"
-              >
-                {isExport ? "Export store" : "Stock ledger"}
-              </Link>
-            </div>
-            {isExport && exportContractId ? (
-              <p className="mb-3 text-xs text-[var(--frappe-text-muted)]">
-                Linked export contract{" "}
-                <Link
-                  href={`/exports/${exportContractId}`}
-                  className="text-[var(--frappe-primary)] hover:underline"
-                >
-                  {exportContractId.slice(0, 8)}…
-                </Link>{" "}
-                — shipping will release reserved kg and mark the contract shipped.
-              </p>
-            ) : null}
-            <FrappeGridTable
-              columns={[
-                {
-                  key: "item",
-                  label: isExport ? "Export lot" : "Stock / lot",
-                },
-                {
-                  key: "qty",
-                  label: isExport ? "Kg" : "Qty",
-                  className: "w-28",
-                },
-                {
-                  key: "rate",
-                  label: isExport ? `Rate (${currencyCode})` : "Rate",
-                  className: "w-32",
-                },
-              ]}
-              onAddRow={() =>
-                setLines((prev) => [
-                  ...prev,
-                  { itemId: "", quantity: "1", unitPrice: "" },
-                ])
-              }
-              addLabel="Add Row"
-            >
-              {lines.map((line, i) => (
-                <FrappeGridRow
-                  key={i}
-                  canRemove={lines.length > 1}
-                  onRemove={() =>
-                    setLines((prev) => prev.filter((_, idx) => idx !== i))
-                  }
-                >
-                  <FrappeGridCell>
-                    <ItemSearchSelect
-                      value={line.stockId || line.lotId || line.itemId}
-                      onValueChange={(v) => {
-                        if (isExport) {
-                          const option = exportStockOptions.find(
-                            (o) => o.id === v
-                          );
-                          if (option) {
-                            applyExportLot(i, option.lot, option.contractId);
-                            return;
-                          }
-                        }
-                        const stockRow = stockItems.find((s) => s.id === v);
-                        if (stockRow) {
-                          updateLine(i, {
-                            stockId: stockRow.id,
-                            itemId: stockRow.itemId,
-                            lotId: stockRow.lotId ?? null,
-                            unitPrice:
-                              line.unitPrice || stockRow.purchasePrice,
-                            purchasePrice: stockRow.purchasePrice,
-                            item: resolveItem(
-                              stockRow.itemId,
-                              stockRow.item
-                            ),
-                            packSizeKg: packSizeKgOf(
-                              stockRow.item,
-                              stockRow.lot
-                            ),
-                          });
-                          return;
-                        }
-                        const item = itemMap.get(v);
-                        updateLine(i, {
-                          stockId: undefined,
-                          itemId: v,
-                          lotId: null,
-                          item,
-                          packSizeKg: packSizeKgOf(item, null),
-                        });
-                      }}
-                      options={
-                        stockOptions.length > 0
-                          ? stockOptions.map((o) => ({
-                              itemId: o.id,
-                              label: o.label,
-                            }))
-                          : itemOptions
-                      }
-                      disabled={isExport ? false : !locationId}
-                      loading={itemsLoading}
-                      filterLocally={false}
-                      onQueryChange={setItemQuery}
-                      placeholder={
-                        isExport ? "Export store lot…" : "Item / lot"
-                      }
-                    />
-                    {line.itemId ? (
-                      <p className="mt-1 text-xs text-[var(--frappe-text-muted)]">
-                        {lineCaption(line)}
-                      </p>
-                    ) : null}
-                  </FrappeGridCell>
-                  <FrappeGridCell>
-                    <Input
-                      type="number"
-                      min="0"
-                      step="any"
-                      className="h-8"
-                      value={line.quantity}
-                      onChange={(e) =>
-                        updateLine(i, { quantity: e.target.value })
-                      }
-                      required
-                    />
-                  </FrappeGridCell>
-                  <FrappeGridCell>
-                    <Input
-                      type="number"
-                      min="0"
-                      step="any"
-                      className="h-8"
-                      value={line.unitPrice}
-                      onChange={(e) =>
-                        updateLine(i, { unitPrice: e.target.value })
-                      }
-                      required
-                    />
-                  </FrappeGridCell>
-                </FrappeGridRow>
-              ))}
-            </FrappeGridTable>
-          </FrappeSection>
-        ) : null}
-
-        {!notesOnly ? (
-          <FrappeSection
-            title="Summary"
-            description="Selected items, packs, kilograms, and amount"
-          >
-            {summary.rows.length === 0 ? (
-              <p className="text-sm text-[var(--frappe-text-muted)]">
-                Select an item to see its name, packs, and kilograms here.
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="frappe-list-table">
-                  <thead>
-                    <tr>
-                      <th>Item</th>
-                      <th className="text-right">Packs</th>
-                      <th className="text-right">Kg</th>
-                      <th className="text-right">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {summary.rows.map((row, index) => (
-                      <tr key={`${row.name}-${index}`}>
-                        <td>{row.name}</td>
-                        <td className="text-right tabular-nums">
-                          {row.packs != null ? formatQty(row.packs) : "—"}
-                        </td>
-                        <td className="text-right tabular-nums">
-                          {formatQty(row.kg)}
-                        </td>
-                        <td className="text-right tabular-nums">
-                          {formatMoney(row.amount)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td className="font-medium">Total</td>
-                      <td className="text-right font-medium tabular-nums">
-                        {summary.packs > 0 ? formatQty(summary.packs) : "—"}
-                      </td>
-                      <td className="text-right font-medium tabular-nums">
-                        {formatQty(summary.kg)}
-                      </td>
-                      <td className="text-right font-medium tabular-nums">
-                        {formatMoney(summary.subtotal)}
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-                {commissionEnabled ? (
-                  <p className="mt-3 text-sm text-[var(--frappe-text-muted)]">
-                    Commission{" "}
-                    {summary.commission != null
-                      ? formatMoney(summary.commission)
-                      : "—"}{" "}
-                    at {commissionPercent || "0"}% of{" "}
-                    {commissionBasis === "SALES" ? "the sale amount" : "profit"}.
-                  </p>
-                ) : null}
-              </div>
-            )}
-          </FrappeSection>
-        ) : null}
       </FrappeDocument>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <FrappeButtonPrimary type="submit" disabled={saving}>
-          {saving ? <Spinner className="size-4" /> : "Save"}
-        </FrappeButtonPrimary>
-        <FrappeButtonLink href={cancelHref}>Cancel</FrappeButtonLink>
+      <div className="sticky bottom-0 z-10 -mx-1 mt-6 border-t border-[var(--frappe-border)] bg-[var(--frappe-bg,var(--background))]/95 px-1 py-3 backdrop-blur supports-[backdrop-filter]:bg-[var(--frappe-bg,var(--background))]/80">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <FrappeButtonLink href={cancelHref}>Cancel</FrappeButtonLink>
+          <FrappeButtonPrimary type="submit" disabled={saving}>
+            {saving ? (
+              <Spinner className="size-4" />
+            ) : isEdit ? (
+              "Save changes"
+            ) : (
+              "Record sale"
+            )}
+          </FrappeButtonPrimary>
+        </div>
       </div>
     </form>
   );
@@ -1367,16 +1319,18 @@ function CustomerCreditStanding({
   saleTotal,
   heldBalance,
   chargeLabel = "This sale",
+  compact = false,
 }: {
   standing: CustomerCreditProfile | null;
   loading: boolean;
   saleTotal: number;
   heldBalance: number;
   chargeLabel?: string;
+  compact?: boolean;
 }) {
   if (loading && !standing) {
     return (
-      <FrappeSection title="Customer credit">
+      <FrappeSection title="Customer credit" className={compact ? "border-b" : undefined}>
         <p className="text-sm text-[var(--frappe-text-muted)]">
           Loading credit standing…
         </p>
@@ -1385,7 +1339,7 @@ function CustomerCreditStanding({
   }
   if (!standing) {
     return (
-      <FrappeSection title="Customer credit">
+      <FrappeSection title="Customer credit" className={compact ? "border-b" : undefined}>
         <p className="text-sm text-[var(--frappe-text-muted)]">
           Credit standing could not be loaded.
         </p>
@@ -1413,9 +1367,16 @@ function CustomerCreditStanding({
   return (
     <FrappeSection
       title="Customer credit"
-      description="Limit, aging, and the increase earned when the balance is fully repaid"
+      description="Limit, aging, and available headroom"
+      className={compact ? "border-b" : undefined}
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        className={
+          compact
+            ? "grid gap-2 sm:grid-cols-2"
+            : "grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        }
+      >
         <CreditStat
           label="Credit limit"
           value={
@@ -1452,15 +1413,21 @@ function CustomerCreditStanding({
         </div>
       </div>
       <div className="mt-3 space-y-1 text-sm">
-        <p>
-          Repayment score{" "}
-          <span className="font-semibold tabular-nums">
-            {standing.creditScore != null ? standing.creditScore : "—"}
-          </span>
-          {standing.creditScore == null ? " · no fully repaid credit yet" : " / 100"}
-        </p>
-        {increaseLabel ? <p>Eligible limit increase: {increaseLabel}.</p> : null}
-        {!open && standing.normalIncrease ? (
+        {!compact ? (
+          <p>
+            Repayment score{" "}
+            <span className="font-semibold tabular-nums">
+              {standing.creditScore != null ? standing.creditScore : "—"}
+            </span>
+            {standing.creditScore == null
+              ? " · no fully repaid credit yet"
+              : " / 100"}
+          </p>
+        ) : null}
+        {increaseLabel && !compact ? (
+          <p>Eligible limit increase: {increaseLabel}.</p>
+        ) : null}
+        {!compact && !open && standing.normalIncrease ? (
           <p>
             Next full repayment: within 15 days (Normal) adds{" "}
             {formatMoney(standing.normalIncrease)} (10% of the initial limit);
@@ -1468,7 +1435,8 @@ function CustomerCreditStanding({
             {formatMoney(standing.attentionIncrease ?? 0)} (5%).
           </p>
         ) : null}
-        {standing.lastLimitIncreasePercent != null &&
+        {!compact &&
+        standing.lastLimitIncreasePercent != null &&
         parseFloat(standing.lastLimitIncrease ?? "0") > 0 ? (
           <p>
             Last increase: {standing.lastLimitIncreasePercent}% (

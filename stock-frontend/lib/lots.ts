@@ -18,6 +18,79 @@ export const COFFEE_FORM_OPTIONS: { value: CoffeeForm; label: string }[] = [
   { value: "REJECT", label: "Reject" },
 ];
 
+/** Common Ethiopian coffee process methods for lot create/edit. */
+export const COFFEE_PROCESS_OPTIONS = [
+  "Washed",
+  "Natural",
+  "Honey",
+  "Semi-washed",
+] as const;
+
+/**
+ * Ethiopian coffee crop years run across two calendar years (e.g. 2025/26).
+ * Season typically starts around October — Oct–Dec count as the new crop year.
+ */
+export function currentCoffeeCropYear(now = new Date()): string {
+  const year = now.getFullYear();
+  const startYear = now.getMonth() >= 9 ? year : year - 1;
+  return `${startYear}/${String(startYear + 1).slice(-2)}`;
+}
+
+/** Selectable crop years: recent past through next season. */
+export function coffeeCropYearOptions(
+  spanPast = 4,
+  spanFuture = 1,
+  now = new Date()
+): string[] {
+  const current = currentCoffeeCropYear(now);
+  const startYear = parseInt(current.slice(0, 4), 10);
+  const options: string[] = [];
+  for (let i = spanPast; i >= -spanFuture; i -= 1) {
+    const y = startYear - i;
+    options.push(`${y}/${String(y + 1).slice(-2)}`);
+  }
+  return options;
+}
+
+export type LotFormValues = {
+  code: string;
+  form: CoffeeForm | string;
+  grade: string;
+  cropYear: string;
+  quantity: string;
+  locationId: string;
+  region: string;
+  zone: string;
+  woreda: string;
+  processMethod: string;
+  moisture: string;
+  notes: string;
+  catalogItemId: string;
+  productName: string;
+};
+
+export function emptyLotForm(
+  options: { forPurchase?: boolean; defaultLocationId?: string; defaultItemId?: string } = {}
+): LotFormValues {
+  const { forPurchase = false, defaultLocationId, defaultItemId } = options;
+  return {
+    code: "",
+    form: "GREEN",
+    grade: "G1",
+    cropYear: currentCoffeeCropYear(),
+    quantity: forPurchase ? "0" : "100",
+    locationId: defaultLocationId || "",
+    region: "",
+    zone: "",
+    woreda: "",
+    processMethod: "Washed",
+    moisture: "11.5",
+    notes: "",
+    catalogItemId: defaultItemId ?? "",
+    productName: "",
+  };
+}
+
 export const LOT_STATUS_OPTIONS: { value: LotStatus; label: string }[] = [
   { value: "ACTIVE", label: "Active" },
   { value: "HOLD", label: "Hold" },

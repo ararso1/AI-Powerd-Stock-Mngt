@@ -53,11 +53,11 @@ export function paymentMethodLabel(method?: PaymentMethod | string | null): stri
   if (!method) return "—";
   switch (method) {
     case "CASH":
-      return "Cash";
+      return "Fully paid · Cash";
     case "BANK":
-      return "Bank transfer";
+      return "Fully paid · Bank transfer";
     case "CREDIT":
-      return "Credit";
+      return "Fully credit";
     case "PARTIAL":
       return "Partially paid";
     default:

@@ -50,10 +50,13 @@ export function CoffeeStockAnalysis({
   analysis,
   loading,
   locationName,
+  coffeeGroup,
 }: {
   analysis: CoffeeStockFigures | null;
   loading: boolean;
   locationName: string;
+  /** Active Coffee filter label (process / sales / reject). */
+  coffeeGroup?: string | null;
 }) {
   const value = (kg: number) =>
     loading || !analysis ? "…" : `${formatKg(kg)} kg`;
@@ -65,38 +68,49 @@ export function CoffeeStockAnalysis({
           Coffee stock analysis
         </h2>
         <p className="text-sm text-[var(--frappe-text-muted)]">
-          {locationName}. Total coffee is available for processing, currently
-          in processing, in the sales store, and reject.
+          {locationName}
+          {coffeeGroup ? ` · ${coffeeGroup}` : ""}.{" "}
+          {coffeeGroup
+            ? "Stats follow the Coffee filter above."
+            : "Total coffee is available for processing, currently in processing, in the sales store, and reject."}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <AnalysisCard
           label="Total coffee"
           value={value(analysis?.totalKg ?? 0)}
-          hint="Warehouse position"
+          hint={coffeeGroup ? "Filtered total" : "Warehouse position"}
         />
         <AnalysisCard
           label="Available for processing"
           value={value(analysis?.availableKg ?? 0)}
           hint="Raw coffee on hand"
           tone="ok"
+          active={
+            !coffeeGroup || coffeeGroup === "Available for processing"
+          }
         />
         <AnalysisCard
           label="In processing"
           value={value(analysis?.processingKg ?? 0)}
           hint="Open process runs"
+          active={
+            !coffeeGroup || coffeeGroup === "Available for processing"
+          }
         />
         <AnalysisCard
           label="Sales store"
           value={value(analysis?.salesKg ?? 0)}
           hint="Roast, ground, and packs"
           tone="ok"
+          active={!coffeeGroup || coffeeGroup === "Sales store"}
         />
         <AnalysisCard
           label="Reject"
           value={value(analysis?.rejectKg ?? 0)}
           hint="Held out of processing"
           tone="watch"
+          active={!coffeeGroup || coffeeGroup === "Reject"}
         />
       </div>
     </section>
@@ -112,16 +126,20 @@ function AnalysisCard({
   value,
   hint,
   tone = "default",
+  active = true,
 }: {
   label: string;
   value: string;
   hint: string;
   tone?: "default" | "watch" | "ok";
+  /** Dim cards outside the active Coffee filter. */
+  active?: boolean;
 }) {
   return (
     <div
       className={cn(
-        "rounded-xl border px-4 py-3 shadow-sm",
+        "rounded-xl border px-4 py-3 shadow-sm transition-opacity",
+        !active && "opacity-40",
         tone === "watch"
           ? "border-[var(--csolve-honey)] bg-warning"
           : tone === "ok"

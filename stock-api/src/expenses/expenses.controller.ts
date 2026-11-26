@@ -95,8 +95,12 @@ export class ExpensesController {
 
   @Patch(':id')
   @RequirePermissions('expense.write')
-  update(@Param('id') id: string, @Body() dto: UpdateExpenseDto) {
-    return this.service.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateExpenseDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.update(id, dto, user.sub);
   }
 
   @Delete(':id')

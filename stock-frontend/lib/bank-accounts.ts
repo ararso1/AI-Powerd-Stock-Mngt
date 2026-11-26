@@ -46,10 +46,13 @@ export function formatBankAccountLabel(account: BankAccount): string {
 }
 
 export function bankAccountTypeForPayment(
-  method: PaymentMethod
+  method: PaymentMethod,
+  tender?: "CASH" | "BANK"
 ): BankAccountType | null {
+  if (method === "CREDIT") return null;
   if (method === "CASH") return "CASH";
-  if (method === "BANK" || method === "PARTIAL") return "BANK";
+  if (method === "BANK") return "BANK";
+  if (method === "PARTIAL") return tender === "CASH" ? "CASH" : "BANK";
   return null;
 }
 
@@ -84,15 +87,19 @@ export function bankAccountSelectOptions(
 export function resolveBankAccountId(
   method: PaymentMethod,
   accounts: BankAccount[] | null | undefined,
-  selectedId: string
+  selectedId: string,
+  tender?: "CASH" | "BANK"
 ): string | undefined {
   if (method === "CREDIT") return undefined;
   const list = bankAccountsForSelect(accounts ?? [], selectedId);
   if (selectedId && list.some((a) => a.id === selectedId)) return selectedId;
-  if (method === "CASH" && list.length > 0) return list[0].id;
+  const autoCash =
+    method === "CASH" || (method === "PARTIAL" && tender === "CASH");
+  if (autoCash && list.length > 0) return list[0].id;
   return selectedId || undefined;
 }
 
+/** @deprecated Prefer showsBankAccountField(tender, mode) from payment-fields. */
 export function showsPaymentAccountPicker(
   method: PaymentMethod,
   accounts: BankAccount[] | null | undefined

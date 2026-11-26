@@ -122,7 +122,7 @@ export default function SalesPage() {
   return (
     <AppShell
       title="Sales"
-      subtitle="Invoices and sales analysis"
+      subtitle="Sell ready stock and review invoices"
       breadcrumbs={[
         { label: "Stock", href: "/dashboard" },
         { label: "Sales" },
@@ -136,7 +136,7 @@ export default function SalesPage() {
             <FrappeButtonPrimary asChild>
               <Link href="/sales/new">
                 <PlusIcon className="size-3.5" />
-                Add Sale
+                New sale
               </Link>
             </FrappeButtonPrimary>
           </PermissionGate>

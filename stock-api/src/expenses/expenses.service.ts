@@ -207,13 +207,74 @@ export class ExpensesService {
     };
   }
 
-  async update(id: string, dto: UpdateExpenseDto) {
-    const expense = await this.expenseRepo.findOne({ where: { id } });
-    if (!expense) throw new NotFoundException('Expense not found');
-    if (dto.description !== undefined) expense.description = dto.description;
-    if (dto.categoryId !== undefined) expense.categoryId = dto.categoryId;
-    if (dto.coffeeMarket !== undefined) expense.coffeeMarket = dto.coffeeMarket;
-    return this.expenseRepo.save(expense);
+  async update(id: string, dto: UpdateExpenseDto, userId?: string) {
+    await this.dataSource.transaction(async (manager) => {
+      const expenseRepo = manager.getRepository(Expense);
+      const expense = await expenseRepo.findOne({ where: { id } });
+      if (!expense) throw new NotFoundException('Expense not found');
+
+      const nextAmount =
+        dto.amount !== undefined ? dto.amount : parseFloat(expense.amount);
+      const nextBankAccountId = dto.bankAccountId ?? expense.bankAccountId;
+      const nextPaymentMethod = dto.paymentMethod ?? expense.paymentMethod;
+      const moneyChanged =
+        dto.amount !== undefined ||
+        dto.bankAccountId !== undefined ||
+        dto.paymentMethod !== undefined;
+
+      if (moneyChanged) {
+        if (!Number.isFinite(nextAmount) || nextAmount < 0.01) {
+          throw new BadRequestException('Amount must be at least 0.01');
+        }
+        const method =
+          nextPaymentMethod === 'CASH'
+            ? PaymentMethod.CASH
+            : PaymentMethod.BANK;
+        await this.banksService.assertPaymentAccount(
+          method,
+          nextBankAccountId,
+          manager,
+        );
+        await this.bankLedger.reverseByReference(
+          'expense',
+          id,
+          `Reversal before updating expense ${id}`,
+          userId,
+          manager,
+        );
+        await this.bankLedger.recordTransaction(
+          {
+            bankAccountId: nextBankAccountId,
+            type: BankTransactionType.EXPENSE,
+            amount: nextAmount,
+            direction: 'out',
+            description:
+              (dto.description !== undefined
+                ? dto.description
+                : expense.description) ?? `Expense ${id}`,
+            refType: 'expense',
+            refId: id,
+            createdById: userId,
+          },
+          manager,
+        );
+        expense.amount = nextAmount.toFixed(2);
+        expense.bankAccountId = nextBankAccountId;
+        expense.paymentMethod = nextPaymentMethod;
+      }
+
+      if (dto.description !== undefined) expense.description = dto.description;
+      if (dto.categoryId !== undefined) expense.categoryId = dto.categoryId;
+      if (dto.expenseDate !== undefined) expense.expenseDate = dto.expenseDate;
+      if (dto.coffeeMarket !== undefined) expense.coffeeMarket = dto.coffeeMarket;
+
+      await expenseRepo.save(expense);
+    });
+
+    return this.expenseRepo.findOne({
+      where: { id },
+      relations: { category: true, bankAccount: true },
+    });
   }
 
   async remove(id: string, userId?: string) {

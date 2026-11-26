@@ -9,7 +9,6 @@ import { ItemSearchSelect } from "@/components/shared/item-search-select";
 import { QuickSupplierDialog } from "@/components/suppliers/quick-supplier-dialog";
 import { QuickCustomerDialog } from "@/components/customers/quick-customer-dialog";
 import { QuickLocationDialog } from "@/components/locations/quick-location-dialog";
-import { QuickBankAccountDialog } from "@/components/banks/quick-bank-account-dialog";
 import { QuickStockItemDialog } from "@/components/inventory/quick-stock-item-dialog";
 import {
   FormDialogChrome,
@@ -22,28 +21,17 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
 import { apiList } from "@/lib/list-response";
 import { fetchInventoryForLocation } from "@/lib/inventory-fetch";
 import {
-  bankAccountSelectOptions,
   bankAccountsUrl,
   bankAccountTypeForPayment,
-  paymentAccountFieldLabel,
   resolveBankAccountId,
-  showsPaymentAccountPicker,
 } from "@/lib/bank-accounts";
 import {
   bankAccountValidationError,
-  onPaymentMethodChange,
   useAutoPaymentAccount,
 } from "@/hooks/use-payment-bank-account";
 import {
@@ -51,13 +39,18 @@ import {
   parseDocumentLines,
   productItemId,
 } from "@/lib/inventory-items";
+import { PaymentFields } from "@/components/shared/payment-fields";
+import {
+  composePaymentMethod,
+  type PaymentMode,
+  type PaymentTender,
+} from "@/lib/payment-fields";
 import { errorMessage } from "@/lib/format";
 import { requestNotificationsRefresh } from "@/lib/notification-events";
 import type {
   BankAccount,
   Customer,
   Location,
-  PaymentMethod,
   StockRecord,
   Supplier,
 } from "@/lib/types";
@@ -85,7 +78,9 @@ export function TransactionFormDialog({
   const [open, setOpen] = useState(false);
   const [partyId, setPartyId] = useState("");
   const [locationId, setLocationId] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
+  const [paymentTender, setPaymentTender] = useState<PaymentTender>("CASH");
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("FULL");
+  const paymentMethod = composePaymentMethod(paymentTender, paymentMode);
   const [bankAccountId, setBankAccountId] = useState("");
   const [allowNegativeStock, setAllowNegativeStock] = useState(false);
   const [lines, setLines] = useState<LineRow[]>([
@@ -111,12 +106,11 @@ export function TransactionFormDialog({
     reload: reloadLocations,
     setData: setLocations,
   } = useLocations();
-  const paymentAccountType = bankAccountTypeForPayment(paymentMethod);
-  const {
-    data: banks,
-    reload: reloadBanks,
-    setData: setBanks,
-  } = useFetch(
+  const paymentAccountType = bankAccountTypeForPayment(
+    paymentMethod,
+    paymentTender
+  );
+  const { data: banks, loading: banksLoading } = useFetch(
     () =>
       paymentAccountType
         ? apiList<BankAccount>(bankAccountsUrl(paymentAccountType))
@@ -128,7 +122,8 @@ export function TransactionFormDialog({
     paymentMethod,
     banks,
     bankAccountId,
-    setBankAccountId
+    setBankAccountId,
+    paymentTender
   );
 
   const {
@@ -168,12 +163,6 @@ export function TransactionFormDialog({
     reloadLocations();
   }
 
-  function onBankCreated(account: BankAccount) {
-    setBanks((prev) => [...(prev ?? []), account]);
-    setBankAccountId(account.id);
-    reloadBanks();
-  }
-
   function onStockCreated(record: StockRecord) {
     setStock((prev) => [...(prev ?? []), record]);
     reloadStock();
@@ -190,12 +179,14 @@ export function TransactionFormDialog({
     const resolvedBankId = resolveBankAccountId(
       paymentMethod,
       banks,
-      bankAccountId
+      bankAccountId,
+      paymentTender
     );
     const bankError = bankAccountValidationError(
       paymentMethod,
       banks,
-      resolvedBankId
+      resolvedBankId,
+      paymentTender
     );
     if (bankError) {
       toast.error(bankError);
@@ -305,52 +296,27 @@ export function TransactionFormDialog({
                 <QuickLocationDialog onCreated={onLocationCreated} />
               }
             />
-            <div className="grid gap-2">
-              <Label>Payment</Label>
-              <Select
-                value={paymentMethod}
-                onValueChange={(v) =>
-                  onPaymentMethodChange(
-                    v as PaymentMethod,
-                    setPaymentMethod,
-                    setBankAccountId
-                  )
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="CASH">Cash</SelectItem>
-                  <SelectItem value="BANK">Bank</SelectItem>
-                  <SelectItem value="CREDIT">Credit</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            {showsPaymentAccountPicker(paymentMethod, banks) ? (
-              <EntitySelectField
-                label={paymentAccountFieldLabel(paymentMethod)}
-                required
-                value={bankAccountId}
-                onValueChange={setBankAccountId}
-                options={bankAccountSelectOptions(banks ?? [], bankAccountId)}
-                listHref="/banks"
-                listLabel="All accounts"
-                emptyMessage={
-                  paymentMethod === "CASH"
-                    ? "Create a cash till under Bank."
-                    : "Create a bank account first."
-                }
-                quickCreate={
-                  <QuickBankAccountDialog
-                    defaultAccountType={
-                      paymentMethod === "CASH" ? "CASH" : "BANK"
-                    }
-                    onCreated={onBankCreated}
-                  />
-                }
+            <div className="grid gap-3 sm:grid-cols-2">
+              <PaymentFields
+                tender={paymentTender}
+                mode={paymentMode}
+                onTenderChange={(next) => {
+                  setPaymentTender(next);
+                  setBankAccountId("");
+                }}
+                onModeChange={(next) => {
+                  setPaymentMode(next);
+                  setBankAccountId("");
+                }}
+                bankAccountId={bankAccountId}
+                onBankAccountChange={setBankAccountId}
+                banks={banks}
+                banksLoading={banksLoading}
+                allowedModes={["FULL", "CREDIT"]}
+                showCreditDueFields={false}
+                party={isPurchase ? "supplier" : "customer"}
               />
-            ) : null}
+            </div>
             {!isPurchase &&
             hasPermission(user, "sales.negative_stock") ? (
               <div className="flex items-center gap-2">

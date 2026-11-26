@@ -26,10 +26,14 @@ import { apiList } from "@/lib/list-response";
 import {
   bankAccountTypeForPayment,
   bankAccountsUrl,
-  formatBankAccountLabel,
   resolveBankAccountId,
-  showsPaymentAccountPicker,
 } from "@/lib/bank-accounts";
+import { PaymentFields } from "@/components/shared/payment-fields";
+import {
+  composePaymentMethod,
+  type PaymentMode,
+  type PaymentTender,
+} from "@/lib/payment-fields";
 import { errorMessage, formatMoney } from "@/lib/format";
 import { fetchSuppliers } from "@/lib/party-fetch";
 import type {
@@ -37,7 +41,6 @@ import type {
   CherryPrice,
   CollectionTicket,
   Location,
-  PaymentMethod,
   ReceivingDisposition,
   Supplier,
 } from "@/lib/types";
@@ -55,7 +58,9 @@ export function CollectionForm() {
   const [pricePerKg, setPricePerKg] = useState("");
   const [grade, setGrade] = useState("Cherry A");
   const [cropYear, setCropYear] = useState("2025/26");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
+  const [paymentTender, setPaymentTender] = useState<PaymentTender>("CASH");
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("FULL");
+  const paymentMethod = composePaymentMethod(paymentTender, paymentMode);
   const [bankAccountId, setBankAccountId] = useState("");
   const [moisture, setMoisture] = useState("");
   const [region, setRegion] = useState("Yirgacheffe");
@@ -98,8 +103,11 @@ export function CollectionForm() {
     [cropYear]
   );
 
-  const paymentAccountType = bankAccountTypeForPayment(paymentMethod);
-  const { data: banks } = useFetch(
+  const paymentAccountType = bankAccountTypeForPayment(
+    paymentMethod,
+    paymentTender
+  );
+  const { data: banks, loading: banksLoading } = useFetch(
     () =>
       paymentAccountType
         ? apiList<BankAccount>(bankAccountsUrl(paymentAccountType))
@@ -111,7 +119,8 @@ export function CollectionForm() {
     paymentMethod,
     banks,
     bankAccountId,
-    setBankAccountId
+    setBankAccountId,
+    paymentTender
   );
 
   useEffect(() => {
@@ -180,7 +189,8 @@ export function CollectionForm() {
     const resolvedBank = resolveBankAccountId(
       paymentMethod,
       banks,
-      bankAccountId
+      bankAccountId,
+      paymentTender
     );
     if (
       accepted > 0 &&
@@ -410,44 +420,25 @@ export function CollectionForm() {
               <Input value={formatMoney(total)} readOnly />
             </FrappeField>
 
-            <FrappeField label="Payment method" required>
-              <Select
-                value={paymentMethod}
-                onValueChange={(v) => setPaymentMethod(v as PaymentMethod)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="CASH">Cash</SelectItem>
-                  <SelectItem value="BANK">Bank</SelectItem>
-                  <SelectItem value="CREDIT">Credit</SelectItem>
-                </SelectContent>
-              </Select>
-            </FrappeField>
-
-            {showsPaymentAccountPicker(paymentMethod, banks) ? (
-              <FrappeField
-                label={paymentMethod === "CASH" ? "Cash till" : "Bank account"}
-                required
-              >
-                <Select
-                  value={bankAccountId || undefined}
-                  onValueChange={setBankAccountId}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select account" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(banks ?? []).map((b) => (
-                      <SelectItem key={b.id} value={b.id}>
-                        {formatBankAccountLabel(b)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FrappeField>
-            ) : null}
+            <PaymentFields
+              tender={paymentTender}
+              mode={paymentMode}
+              onTenderChange={(next) => {
+                setPaymentTender(next);
+                setBankAccountId("");
+              }}
+              onModeChange={(next) => {
+                setPaymentMode(next);
+                setBankAccountId("");
+              }}
+              bankAccountId={bankAccountId}
+              onBankAccountChange={setBankAccountId}
+              banks={banks}
+              banksLoading={banksLoading}
+              allowedModes={["FULL", "CREDIT"]}
+              showCreditDueFields={false}
+              party="supplier"
+            />
 
             <FrappeField label="Crop year">
               <Input

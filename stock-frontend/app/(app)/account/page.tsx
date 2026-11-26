@@ -39,7 +39,7 @@ export default function AccountPage() {
     e.preventDefault();
     setSavingProfile(true);
     try {
-      await updateProfile({ fullName: fullName.trim(), email: email.trim() });
+      await updateProfile({ fullName: fullName.trim() });
       toast.success("Profile updated");
     } catch (err) {
       toast.error(errorMessage(err));
@@ -83,7 +83,8 @@ export default function AccountPage() {
           <CardHeader>
             <CardTitle>Profile</CardTitle>
             <CardDescription>
-              Your name and email. Role changes are managed by an administrator.
+              Update your display name. Email cannot be changed here — ask an
+              administrator if you need a different login email.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -104,10 +105,9 @@ export default function AccountPage() {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
+                  disabled
+                  readOnly
                 />
               </div>
               {user?.role?.name ? (

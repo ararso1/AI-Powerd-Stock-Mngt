@@ -7,12 +7,12 @@ import { PermissionGate } from "@/components/permission-gate";
 export default function NewSalePage() {
   return (
     <AppShell
-      title="New Sales Invoice"
-      subtitle="Not Saved"
+      title="New sale"
+      subtitle="Sell stock that is ready at the warehouse"
       variant="form"
       breadcrumbs={[
         { label: "Stock", href: "/dashboard" },
-        { label: "Sales Invoice", href: "/sales" },
+        { label: "Sales", href: "/sales" },
         { label: "New" },
       ]}
     >

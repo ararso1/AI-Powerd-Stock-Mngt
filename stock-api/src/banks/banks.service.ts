@@ -125,6 +125,20 @@ export class BanksService {
   }
 
   /**
+   * Soft-deletes a bank account (isActive=false). Ledger history and FKs from
+   * sales/purchases/expenses are preserved; the account drops out of payment pickers.
+   */
+  async removeAccount(id: string) {
+    const account = await this.findAccount(id);
+    if (!account.isActive) {
+      return { id: account.id, deleted: true };
+    }
+    account.isActive = false;
+    await this.accountRepo.save(account);
+    return { id: account.id, deleted: true };
+  }
+
+  /**
    * Ensures payment method matches ledger account (Cash till vs bank).
    */
   async assertPaymentAccount(
@@ -160,10 +174,11 @@ export class BanksService {
     }
     if (
       paymentMethod === PaymentMethod.PARTIAL &&
-      account.accountType !== BankAccountType.BANK
+      account.accountType !== BankAccountType.BANK &&
+      account.accountType !== BankAccountType.CASH
     ) {
       throw new BadRequestException(
-        'Partially paid documents must use a bank account (accountType BANK)',
+        'Partially paid documents must use a Cash till or bank account',
       );
     }
 

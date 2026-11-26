@@ -39,8 +39,8 @@ export function EntitySelectField({
   options: EntityOption[];
   placeholder?: string;
   searchPlaceholder?: string;
-  listHref: string;
-  listLabel: string;
+  listHref?: string;
+  listLabel?: string;
   quickCreate?: React.ReactNode;
   emptyMessage: string;
   disabled?: boolean;
@@ -90,15 +90,19 @@ export function EntitySelectField({
           onQueryChange={onQueryChange}
           className="sm:flex-1"
         />
-        <div className="flex shrink-0 flex-wrap items-center gap-3">
-          {quickCreate}
-          <Link
-            href={listHref}
-            className="text-xs text-[var(--frappe-text-muted)] hover:text-[var(--frappe-primary)] hover:underline"
-          >
-            {listLabel}
-          </Link>
-        </div>
+        {quickCreate || listHref ? (
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            {quickCreate}
+            {listHref ? (
+              <Link
+                href={listHref}
+                className="text-xs text-[var(--frappe-text-muted)] hover:text-[var(--frappe-primary)] hover:underline"
+              >
+                {listLabel ?? "View all"}
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
       </div>
       {!hasOptions && !loading ? (
         <div className="mt-2 rounded border border-dashed border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-3 py-2 text-xs text-[var(--frappe-text-muted)]">

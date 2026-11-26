@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { CoffeeForm, Lot } from "@/lib/types";
+import { useEffect, useMemo, useState } from "react";
+import type { Lot } from "@/lib/types";
 import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/format";
-import { COFFEE_FORM_OPTIONS, COFFEE_GRADE_OPTIONS } from "@/lib/lots";
+import { emptyLotForm, type LotFormValues } from "@/lib/lots";
 import { useLocations } from "@/hooks/use-locations";
+import { LotFormFields } from "@/components/lots/lot-form-fields";
 import { QuickCreateTrigger } from "@/components/shared/quick-create-trigger";
 import {
   QuickCreateDialogShell,
@@ -13,20 +14,8 @@ import {
   bindQuickCreateTrigger,
 } from "@/components/shared/quick-create-dialog-shell";
 import { FrappeButtonPrimary, FrappeButtonSecondary } from "@/components/frappe";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { PlusIcon } from "lucide-react";
 import { toast } from "sonner";
-
-const NONE = "__none__";
 
 export function QuickLotDialog({
   onCreated,
@@ -50,43 +39,39 @@ export function QuickLotDialog({
   const { open, setOpen, onOpenChange } = useQuickCreateDialog();
   const { data: locations } = useLocations();
   const [saving, setSaving] = useState(false);
-  const [code, setCode] = useState("");
-  const [form, setForm] = useState<CoffeeForm | string>("GREEN");
-  const [grade, setGrade] = useState("G1");
-  const [cropYear, setCropYear] = useState("2025/26");
-  const [quantity, setQuantity] = useState(forPurchase ? "0" : "100");
-  const [locationId, setLocationId] = useState(NONE);
-  const [region, setRegion] = useState("");
-  const [zone, setZone] = useState("");
-  const [woreda, setWoreda] = useState("");
-  const [processMethod, setProcessMethod] = useState("Washed");
-  const [moisture, setMoisture] = useState("11.5");
-  const [notes, setNotes] = useState("");
-  const [catalogItemId, setCatalogItemId] = useState(defaultItemId ?? "");
-  const [productName, setProductName] = useState("");
+  const [values, setValues] = useState<LotFormValues>(() =>
+    emptyLotForm({ forPurchase, defaultLocationId, defaultItemId })
+  );
+
+  const locationOptions = useMemo(
+    () =>
+      (locations ?? []).map((loc) => ({
+        id: loc.id,
+        label: `${loc.name} (${loc.type})`,
+      })),
+    [locations]
+  );
+
+  function setField<K extends keyof LotFormValues>(
+    key: K,
+    value: LotFormValues[K]
+  ) {
+    setValues((current) => ({ ...current, [key]: value }));
+  }
 
   function reset() {
-    setCode("");
-    setForm("GREEN");
-    setGrade("G1");
-    setCropYear("2025/26");
-    setQuantity(forPurchase ? "0" : "100");
-    setLocationId(defaultLocationId || NONE);
-    setRegion("");
-    setZone("");
-    setWoreda("");
-    setProcessMethod("Washed");
-    setMoisture("11.5");
-    setNotes("");
-    setCatalogItemId(defaultItemId ?? "");
-    setProductName("");
+    setValues(
+      emptyLotForm({ forPurchase, defaultLocationId, defaultItemId })
+    );
   }
 
   useEffect(() => {
-    if (open) {
-      setLocationId(defaultLocationId || NONE);
-      if (forPurchase) setQuantity("0");
-    }
+    if (!open) return;
+    setValues((current) => ({
+      ...current,
+      locationId: defaultLocationId || current.locationId,
+      quantity: forPurchase ? "0" : current.quantity,
+    }));
   }, [open, defaultLocationId, forPurchase]);
 
   function openDialog() {
@@ -95,7 +80,7 @@ export function QuickLotDialog({
     setOpen(true);
     void api<{ code: string }>("/lots/next-code")
       .then((res) => {
-        if (res.code) setCode(res.code);
+        if (res.code) setField("code", res.code);
       })
       .catch(() => {
         /* Server still assigns a code if this stays empty. */
@@ -103,19 +88,20 @@ export function QuickLotDialog({
   }
 
   async function handleSubmit() {
-    const qty = forPurchase ? 0 : parseFloat(quantity);
+    const qty = forPurchase ? 0 : parseFloat(values.quantity);
     if (!forPurchase && (!Number.isFinite(qty) || qty < 0)) {
       toast.error("Enter a valid quantity");
       return;
     }
-    if (forPurchase && (!defaultLocationId || locationId === NONE)) {
+    if (forPurchase && !values.locationId) {
       toast.error("Select the purchase warehouse first");
       return;
     }
-    const lotCode = code.trim().toUpperCase();
-    let itemId = catalogItemId || defaultItemId || "";
+
+    const lotCode = values.code.trim().toUpperCase();
+    const itemId = values.catalogItemId || defaultItemId || "";
     if (forPurchase && !itemId) {
-      if (!productName.trim()) {
+      if (!values.productName.trim()) {
         toast.error("Enter the coffee product name for this lot");
         return;
       }
@@ -124,31 +110,36 @@ export function QuickLotDialog({
         return;
       }
     }
+
     setSaving(true);
     try {
       const lot = await api<Lot>("/lots", {
         method: "POST",
         body: {
           code: lotCode || undefined,
-          form,
-          grade: grade || undefined,
-          cropYear: cropYear.trim() || undefined,
+          form: values.form,
+          grade: values.grade || undefined,
+          cropYear: values.cropYear.trim() || undefined,
           quantity: qty,
-          locationId: locationId === NONE ? undefined : locationId,
+          locationId: values.locationId || undefined,
           itemId: itemId || undefined,
           itemDescription:
-            !itemId && productName.trim() ? productName.trim() : undefined,
+            !itemId && values.productName.trim()
+              ? values.productName.trim()
+              : undefined,
           itemSku: !itemId && lotCode ? lotCode : undefined,
-          region: region.trim() || undefined,
-          zone: zone.trim() || undefined,
-          woreda: woreda.trim() || undefined,
+          region: values.region.trim() || undefined,
+          zone: values.zone.trim() || undefined,
+          woreda: values.woreda.trim() || undefined,
           processMethod:
-            forPurchase || !processMethod.trim()
+            forPurchase || !values.processMethod.trim()
               ? undefined
-              : processMethod.trim(),
+              : values.processMethod.trim(),
           moisturePercent:
-            forPurchase || !moisture ? undefined : parseFloat(moisture),
-          notes: notes.trim() || undefined,
+            forPurchase || !values.moisture
+              ? undefined
+              : parseFloat(values.moisture),
+          notes: values.notes.trim() || undefined,
         },
       });
       toast.success("Lot created");
@@ -176,8 +167,14 @@ export function QuickLotDialog({
       <QuickCreateDialogShell
         open={open}
         onOpenChange={onOpenChange}
-        title="Create coffee lot"
-        contentClassName="w-[min(72rem,calc(100%-2rem))] sm:max-w-none"
+        title="New coffee lot"
+        description={
+          forPurchase
+            ? "Open a lot at this warehouse. Record received quantity on the purchase."
+            : "Open a lot at your receiving warehouse with origin and quality details."
+        }
+        contentClassName="sm:max-w-2xl"
+        bodyClassName="p-4"
         footer={
           <>
             <FrappeButtonSecondary type="button" onClick={() => setOpen(false)}>
@@ -188,189 +185,20 @@ export function QuickLotDialog({
               disabled={saving}
               onClick={() => void handleSubmit()}
             >
-              Create lot
+              {saving ? "Creating…" : "Create lot"}
             </FrappeButtonPrimary>
           </>
         }
       >
-        <div className="grid gap-x-4 gap-y-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="grid gap-1.5 sm:col-span-2 lg:col-span-3">
-            <p className="text-xs text-[var(--csolve-text-muted)]">
-              {forPurchase
-                ? "Creates the lot at this warehouse. The code is the product SKU. Enter the received kg, warehouse test scores, and ECTA result on the purchase."
-                : "Opens a new lot at your receiving warehouse. Origin fields are the coffee source, not the warehouse."}
-            </p>
-          </div>
-          <div className="grid gap-1.5">
-            <Label>{forPurchase ? "Code (SKU)" : "Code"}</Label>
-            <Input
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="LOT-YYYY-0001"
-            />
-            <p className="text-[11px] text-[var(--csolve-text-muted)]">
-              {forPurchase
-                ? "Filled automatically and used as the product SKU. You can change it before saving."
-                : "Filled automatically. You can change it before saving."}
-            </p>
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Form</Label>
-            <Select value={form} onValueChange={setForm}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {COFFEE_FORM_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Grade</Label>
-            <Select value={grade} onValueChange={setGrade}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {COFFEE_GRADE_OPTIONS.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {value}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Crop year</Label>
-            <Input
-              value={cropYear}
-              onChange={(e) => setCropYear(e.target.value)}
-            />
-          </div>
-          {forPurchase ? null : (
-            <div className="grid gap-1.5">
-              <Label>Quantity (kg)</Label>
-              <Input
-                type="number"
-                min={0}
-                step="0.001"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-              />
-            </div>
-          )}
-          {forPurchase ? (
-            <div className="grid gap-1.5 sm:col-span-2 lg:col-span-3">
-              <Label>Coffee product</Label>
-              {catalogItems.length > 0 ? (
-                <Select
-                  value={catalogItemId || NONE}
-                  onValueChange={(v) =>
-                    setCatalogItemId(v === NONE ? "" : v)
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select existing coffee product" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NONE}>New coffee product</SelectItem>
-                    {catalogItems.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <p className="text-[11px] text-[var(--csolve-text-muted)]">
-                  No coffee product at this warehouse yet. Enter a name below.
-                  The lot code is saved as the SKU.
-                </p>
-              )}
-            </div>
-          ) : null}
-          {forPurchase && !catalogItemId ? (
-            <div className="grid gap-1.5 sm:col-span-2">
-              <Label>Product name</Label>
-              <Input
-                value={productName}
-                onChange={(e) => setProductName(e.target.value)}
-                placeholder="e.g. Yirgacheffe G1"
-              />
-            </div>
-          ) : null}
-          <div className="grid gap-1.5">
-            <Label>Warehouse / business location</Label>
-            <Select
-              value={locationId}
-              onValueChange={setLocationId}
-              disabled={forPurchase && Boolean(defaultLocationId)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select location" />
-              </SelectTrigger>
-              <SelectContent>
-                {!forPurchase ? (
-                  <SelectItem value={NONE}>None</SelectItem>
-                ) : null}
-                {(locations ?? []).map((loc) => (
-                  <SelectItem key={loc.id} value={loc.id}>
-                    {loc.name} ({loc.type})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Region (origin)</Label>
-            <Input
-              value={region}
-              onChange={(e) => setRegion(e.target.value)}
-              placeholder="e.g. Yirgacheffe"
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Zone (origin)</Label>
-            <Input value={zone} onChange={(e) => setZone(e.target.value)} />
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Woreda (origin)</Label>
-            <Input value={woreda} onChange={(e) => setWoreda(e.target.value)} />
-          </div>
-          {forPurchase ? null : (
-            <>
-              <div className="grid gap-1.5">
-                <Label>Process</Label>
-                <Input
-                  value={processMethod}
-                  onChange={(e) => setProcessMethod(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-1.5">
-                <Label>Moisture %</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={moisture}
-                  onChange={(e) => setMoisture(e.target.value)}
-                />
-              </div>
-            </>
-          )}
-          <div className="grid gap-1.5 sm:col-span-2 lg:col-span-3">
-            <Label>Notes</Label>
-            <Textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={2}
-            />
-          </div>
-        </div>
+        <LotFormFields
+          values={values}
+          onChange={setField}
+          forPurchase={forPurchase}
+          catalogItems={catalogItems}
+          locationOptions={locationOptions}
+          locationLocked={forPurchase && Boolean(defaultLocationId)}
+          autoFocusCode
+        />
       </QuickCreateDialogShell>
     </>
   );

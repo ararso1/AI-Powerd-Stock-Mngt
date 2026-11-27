@@ -20,11 +20,19 @@ import {
   FrappeButtonLink,
   FrappeButtonPrimary,
   FrappeButtonSecondary,
+  FrappeField,
 } from "@/components/frappe";
+import { EntitySelectField } from "@/components/shared/entity-select-field";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useFetch } from "@/hooks/use-fetch";
 import { api } from "@/lib/api";
 import {
@@ -62,21 +70,6 @@ function Metric({
       {hint ? (
         <p className="mt-0.5 text-xs text-[var(--frappe-text-muted)]">{hint}</p>
       ) : null}
-    </div>
-  );
-}
-
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="grid gap-1.5">
-      <Label className="text-sm text-[var(--frappe-text-muted)]">{label}</Label>
-      {children}
     </div>
   );
 }
@@ -148,20 +141,27 @@ export default function ExportLotDetailPage() {
       actions={<FrappeButtonLink href="/exports">← Exports</FrappeButtonLink>}
     >
       <PermissionGate
-        permission="export.write"
+        permission="export.read"
         fallback={
-          <p className="text-sm text-[var(--frappe-text-muted)]">
-            Export lot detail is restricted. You can view export lots on the
-            Exports list, but opening detail requires export write access.
+          <p className="rounded-xl border border-dashed border-[var(--frappe-border)] px-4 py-8 text-center text-sm text-[var(--frappe-text-muted)]">
+            You do not have permission to view export lots.
           </p>
         }
       >
         {loading ? (
           <PageLoading />
         ) : !lot ? (
-          <p className="text-sm text-[var(--frappe-text-muted)]">
-            Export lot not found.
-          </p>
+          <div className="rounded-2xl border border-dashed border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-6 py-12 text-center">
+            <p className="text-sm font-medium text-[var(--frappe-text)]">
+              Export lot not found
+            </p>
+            <p className="mt-1 text-sm text-[var(--frappe-text-muted)]">
+              It may have been shipped or removed from the export store.
+            </p>
+            <FrappeButtonLink href="/exports" className="mt-4">
+              Back to exports
+            </FrappeButtonLink>
+          </div>
         ) : (
           <ExportLotDetail lot={lot} onReload={reload} />
         )}
@@ -279,6 +279,7 @@ function ExportLotDetail({
         <div className="px-5 py-5">
           <ExportReadinessTrack lot={lot} />
         </div>
+        <LotNextActions lot={lot} />
       </section>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_260px]">
@@ -359,6 +360,79 @@ function ExportLotDetail({
   );
 }
 
+function LotNextActions({ lot }: { lot: ExportStoreLot }) {
+  const readiness = lot.readiness ?? exportReadiness(lot);
+  const primary = lot.contracts[0];
+  const docs = exportDocsProgress(lot.documents);
+  const docsDone = docs.attached === docs.total;
+  const hasEcta = exportHasEcta(lot);
+  const hasContract = exportHasContract(lot);
+
+  if (readiness === "LOADED" || readiness === "SHIPPED") {
+    return null;
+  }
+
+  return (
+    <div className="border-t border-[var(--frappe-border)] px-5 py-4">
+      <p className="text-xs font-medium uppercase tracking-wide text-[var(--frappe-text-muted)]">
+        Next step
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {!hasContract ? (
+          <PermissionGate permission="export.write">
+            <FrappeButtonPrimary asChild>
+              <Link
+                href={`/exports/new?lotId=${lot.lotId}&qty=${encodeURIComponent(lot.quantityKg)}`}
+              >
+                Create export contract
+              </Link>
+            </FrappeButtonPrimary>
+          </PermissionGate>
+        ) : null}
+        {hasContract && !docsDone ? (
+          <p className="text-sm text-[var(--frappe-text-muted)]">
+            Attach remaining documents below ({docs.attached}/{docs.total}).
+          </p>
+        ) : null}
+        {hasContract && docsDone && !hasEcta ? (
+          <p className="text-sm text-[var(--frappe-text-muted)]">
+            Record the ECTA result below to unlock shipment.
+          </p>
+        ) : null}
+        {hasContract && docsDone && hasEcta && primary ? (
+          <>
+            {(primary.status === "ALLOCATED" ||
+              primary.status === "STAGED") && (
+              <PermissionGate permission="export.write">
+                {primary.status === "ALLOCATED" ? (
+                  <FrappeButtonPrimary asChild>
+                    <Link href={`/exports/${primary.id}?action=stage`}>
+                      Stage {primary.contractNumber ?? "contract"}
+                    </Link>
+                  </FrappeButtonPrimary>
+                ) : null}
+                <FrappeButtonSecondary asChild>
+                  <Link href={`/exports/${primary.id}?action=ship`}>
+                    Ship {primary.contractNumber ?? "contract"}
+                  </Link>
+                </FrappeButtonSecondary>
+              </PermissionGate>
+            )}
+            <FrappeButtonLink href={`/exports/${primary.id}`}>
+              Open contract →
+            </FrappeButtonLink>
+          </>
+        ) : null}
+        {hasContract && primary && !(docsDone && hasEcta) ? (
+          <FrappeButtonLink href={`/exports/${primary.id}`}>
+            Open {primary.contractNumber ?? "contract"} →
+          </FrappeButtonLink>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function ContractSection({
   lot,
   onReload,
@@ -366,7 +440,7 @@ function ContractSection({
   lot: ExportStoreLot;
   onReload: () => Promise<unknown>;
 }) {
-  const { data } = useFetch(
+  const { data, loading: contractsLoading } = useFetch(
     () =>
       api<{ data: ExportContract[] }>(buildExportsListPath(undefined, 1, 100)),
     []
@@ -374,6 +448,10 @@ function ContractSection({
   const contracts = (data?.data ?? []).filter((contract) =>
     ["DRAFT", "ALLOCATED", "STAGED"].includes(contract.status)
   );
+  const contractOptions = contracts.map((contract) => ({
+    id: contract.id,
+    label: `${contract.contractNumber} · ${contract.buyerName} · ${contract.status}`,
+  }));
   const [contractId, setContractId] = useState("");
   const [qty, setQty] = useState(lot.quantityKg);
   const [saving, setSaving] = useState(false);
@@ -388,13 +466,23 @@ function ContractSection({
       toast.error("Select a contract");
       return;
     }
+    const quantityKg = parseFloat(qty);
+    if (!(quantityKg > 0)) {
+      toast.error("Enter a valid quantity in kg");
+      return;
+    }
+    if (quantityKg > parseFloat(lot.quantityKg) + 1e-6) {
+      toast.error(`Allocate at most ${formatQty(lot.quantityKg)} kg`);
+      return;
+    }
     setSaving(true);
     try {
       await api(`/exports/store/${lot.lotId}/attach`, {
         method: "POST",
-        body: { contractId, quantityKg: parseFloat(qty) },
+        body: { contractId, quantityKg },
       });
       toast.success("Contract attached");
+      setContractId("");
       await onReload();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -442,32 +530,41 @@ function ContractSection({
           ))}
         </ul>
       ) : (
-        <p className="mb-4 text-sm text-[var(--frappe-text-muted)]">
-          No contract linked yet. Attach an existing draft/allocated contract or
-          create a new one for this lot.
+        <p className="mb-4 rounded-xl border border-dashed border-[var(--frappe-border)] bg-[var(--frappe-bg)]/30 px-4 py-3 text-sm text-[var(--frappe-text-muted)]">
+          No contract linked yet. Create a new international contract for this
+          lot, or attach an existing draft / allocated contract.
         </p>
       )}
       <PermissionGate permission="export.write">
+        <div className="mb-3 flex flex-wrap gap-2">
+          <FrappeButtonPrimary asChild>
+            <Link
+              href={`/exports/new?lotId=${lot.lotId}&qty=${encodeURIComponent(lot.quantityKg)}`}
+            >
+              Create new contract
+            </Link>
+          </FrappeButtonPrimary>
+        </div>
         <form
           onSubmit={(event) => void attach(event)}
           className="grid gap-3 rounded-xl border border-dashed border-[var(--frappe-border)] bg-[var(--frappe-bg)]/30 p-4 sm:grid-cols-2"
         >
-          <Field label="Existing contract">
-            <select
-              className="flex h-9 w-full rounded-md border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-2 text-sm"
-              value={contractId}
-              onChange={(e) => setContractId(e.target.value)}
-            >
-              <option value="">Select contract…</option>
-              {contracts.map((contract) => (
-                <option key={contract.id} value={contract.id}>
-                  {contract.contractNumber} · {contract.buyerName} ·{" "}
-                  {contract.status}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Quantity kg">
+          <EntitySelectField
+            label="Existing contract"
+            value={contractId}
+            onValueChange={setContractId}
+            options={contractOptions}
+            listHref="/exports"
+            listLabel="Contracts"
+            emptyMessage={
+              contractsLoading
+                ? "Loading contracts…"
+                : "No open contracts available to attach."
+            }
+            loading={contractsLoading}
+            stackedActions
+          />
+          <FrappeField label="Quantity kg" required>
             <Input
               type="number"
               min={0.001}
@@ -475,17 +572,10 @@ function ContractSection({
               value={qty}
               onChange={(e) => setQty(e.target.value)}
             />
-          </Field>
+          </FrappeField>
           <div className="flex flex-wrap gap-2 sm:col-span-2">
-            <FrappeButtonPrimary type="submit" disabled={saving}>
-              Attach contract
-            </FrappeButtonPrimary>
-            <FrappeButtonSecondary asChild>
-              <Link
-                href={`/exports/new?lotId=${lot.lotId}&qty=${encodeURIComponent(lot.quantityKg)}`}
-              >
-                Create new contract
-              </Link>
+            <FrappeButtonSecondary type="submit" disabled={saving || !contractId}>
+              {saving ? "Attaching…" : "Attach selected contract"}
             </FrappeButtonSecondary>
           </div>
         </form>
@@ -597,27 +687,31 @@ function EctaSection({
           onSubmit={(event) => void save(event)}
           className="grid gap-3 sm:grid-cols-2"
         >
-          <Field label="Grade">
-            <select
-              className="flex h-9 w-full rounded-md border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-2 text-sm"
-              value={grade}
-              onChange={(e) => setGrade(e.target.value)}
+          <FrappeField label="Grade">
+            <Select
+              value={grade || "__none__"}
+              onValueChange={(v) => setGrade(v === "__none__" ? "" : v)}
             >
-              <option value="">Select…</option>
-              {COFFEE_GRADE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Certificate number">
+              <SelectTrigger>
+                <SelectValue placeholder="Select…" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">Not set</SelectItem>
+                {COFFEE_GRADE_OPTIONS.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FrappeField>
+          <FrappeField label="Certificate number">
             <Input
               value={certificateNumber}
               onChange={(e) => setCertificateNumber(e.target.value)}
             />
-          </Field>
-          <Field label="Moisture %">
+          </FrappeField>
+          <FrappeField label="Moisture %">
             <Input
               type="number"
               min={0}
@@ -625,8 +719,8 @@ function EctaSection({
               value={moisture}
               onChange={(e) => setMoisture(e.target.value)}
             />
-          </Field>
-          <Field label="Cupping score">
+          </FrappeField>
+          <FrappeField label="Cupping score">
             <Input
               type="number"
               min={0}
@@ -634,23 +728,24 @@ function EctaSection({
               value={cupping}
               onChange={(e) => setCupping(e.target.value)}
             />
-          </Field>
-          <Field label="Tested date">
+          </FrappeField>
+          <FrappeField label="Tested date">
             <Input
               type="date"
               value={testedAt}
               onChange={(e) => setTestedAt(e.target.value)}
             />
-          </Field>
-          <Field label="Notes">
+          </FrappeField>
+          <FrappeField label="Notes">
             <Textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              rows={2}
             />
-          </Field>
+          </FrappeField>
           <div className="sm:col-span-2">
             <FrappeButtonPrimary type="submit" disabled={saving}>
-              Save ECTA result
+              {saving ? "Saving…" : "Save ECTA result"}
             </FrappeButtonPrimary>
           </div>
         </form>
@@ -758,35 +853,36 @@ function LoadReportSection({
             onSubmit={(event) => void save(event)}
             className="grid gap-3 sm:grid-cols-2"
           >
-            <Field label="Port name">
+            <FrappeField label="Port name" required>
               <Input
                 value={portName}
                 onChange={(e) => setPortName(e.target.value)}
                 placeholder="Djibouti"
               />
-            </Field>
-            <Field label="Staff name">
+            </FrappeField>
+            <FrappeField label="Staff name" required>
               <Input
                 value={staffName}
                 onChange={(e) => setStaffName(e.target.value)}
               />
-            </Field>
-            <Field label="Loaded at">
+            </FrappeField>
+            <FrappeField label="Loaded at">
               <Input
                 type="datetime-local"
                 value={loadedAt}
                 onChange={(e) => setLoadedAt(e.target.value)}
               />
-            </Field>
-            <Field label="Notes">
+            </FrappeField>
+            <FrappeField label="Notes">
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
+                rows={2}
               />
-            </Field>
+            </FrappeField>
             <div className="sm:col-span-2">
               <FrappeButtonPrimary type="submit" disabled={saving}>
-                Save load report
+                {saving ? "Saving…" : "Save load report"}
               </FrappeButtonPrimary>
             </div>
           </form>

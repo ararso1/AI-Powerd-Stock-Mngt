@@ -6,9 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   CheckIcon,
   CircleIcon,
-  FileTextIcon,
+  CoffeeIcon,
   PackageIcon,
   ShipIcon,
+  WalletIcon,
   WorkflowIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
@@ -20,8 +21,11 @@ import {
   FrappeField,
   FrappeFormGrid,
 } from "@/components/frappe";
+import {
+  EntityFormCard,
+  EntityFormGrid,
+} from "@/components/shared/entity-form-layout";
 import { EntitySelectField } from "@/components/shared/entity-select-field";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -35,13 +39,27 @@ import { useFetch } from "@/hooks/use-fetch";
 import { useLocations } from "@/hooks/use-locations";
 import { api } from "@/lib/api";
 import {
+  bankAccountSelectOptions,
+  bankAccountsUrl,
+} from "@/lib/bank-accounts";
+import { apiList } from "@/lib/list-response";
+import {
+  CUSTOMER_PREFERRED_CURRENCY_OPTIONS,
+  isKnownPreferredCurrency,
+} from "@/lib/customers";
+import {
+  EXPORT_COFFEE_TYPE_OPTIONS,
+  EXPORT_INCOTERM_OPTIONS,
+  EXPORT_LOADING_PORT_OPTIONS,
+  EXPORT_PAYMENT_TERM_OPTIONS,
   EXPORT_READINESS_STEPS,
-  REQUIRED_EXPORT_DOCUMENTS,
+  exportContractValue,
 } from "@/lib/exports";
 import { errorMessage, formatQty } from "@/lib/format";
 import { buildCustomersListPath } from "@/lib/list-query";
 import { COFFEE_GRADE_OPTIONS } from "@/lib/lots";
 import type {
+  BankAccount,
   Customer,
   ExportStoreLot,
   Incoterm,
@@ -50,46 +68,7 @@ import type {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-const INCOTERMS: Incoterm[] = ["FOB", "CIF", "CFR", "EXW", "FCA", "DAP"];
-const COFFEE_TYPES = [
-  "Arabica washed",
-  "Arabica natural",
-  "Arabica honey",
-  "Robusta",
-];
-
-function Section({
-  icon,
-  title,
-  description,
-  children,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="overflow-hidden rounded-2xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)]">
-      <div className="flex items-start gap-3 border-b border-[var(--frappe-border)] px-5 py-4">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--csolve-moss)]/10 text-[var(--csolve-moss)]">
-          {icon}
-        </div>
-        <div className="min-w-0">
-          <h3 className="text-base font-semibold text-[var(--frappe-text)]">
-            {title}
-          </h3>
-          {description ? (
-            <p className="mt-0.5 text-sm text-[var(--frappe-text-muted)]">
-              {description}
-            </p>
-          ) : null}
-        </div>
-      </div>
-      <div className="px-5 py-4">{children}</div>
-    </section>
-  );
-}
+const NONE = "__none__";
 
 export default function NewExportPage() {
   const router = useRouter();
@@ -109,6 +88,10 @@ export default function NewExportPage() {
       ),
     []
   );
+  const { data: bankAccounts } = useFetch(
+    () => apiList<BankAccount>(bankAccountsUrl("BANK")),
+    []
+  );
 
   const availableLots = useMemo(
     () =>
@@ -119,9 +102,10 @@ export default function NewExportPage() {
   );
 
   const [selectedLotId, setSelectedLotId] = useState(queryLotId);
-  const selectedLot = availableLots.find((lot) => lot.lotId === selectedLotId)
-    ?? (storeLots ?? []).find((lot) => lot.lotId === selectedLotId)
-    ?? null;
+  const selectedLot =
+    availableLots.find((lot) => lot.lotId === selectedLotId) ??
+    (storeLots ?? []).find((lot) => lot.lotId === selectedLotId) ??
+    null;
 
   const [customerId, setCustomerId] = useState("");
   const [buyerName, setBuyerName] = useState("");
@@ -129,14 +113,20 @@ export default function NewExportPage() {
   const [orderNumber, setOrderNumber] = useState("");
   const [volumeKg, setVolumeKg] = useState(queryQty || "");
   const [allocateKg, setAllocateKg] = useState(queryQty || "");
+  const [syncAllocate, setSyncAllocate] = useState(!queryQty);
   const [grade, setGrade] = useState("");
-  const [coffeeType, setCoffeeType] = useState("Arabica washed");
+  const [coffeeType, setCoffeeType] = useState<string>(
+    EXPORT_COFFEE_TYPE_OPTIONS[0]
+  );
   const [origin, setOrigin] = useState("");
   const [pricePerKg, setPricePerKg] = useState("");
   const [currencyCode, setCurrencyCode] = useState("USD");
   const [incoterm, setIncoterm] = useState<Incoterm>("FOB");
+  const [paymentTerms, setPaymentTerms] = useState("LC at sight");
+  const [bankAccountId, setBankAccountId] = useState("");
   const [windowStart, setWindowStart] = useState("");
   const [windowEnd, setWindowEnd] = useState("");
+  const [loadingPort, setLoadingPort] = useState("Djibouti");
   const [destination, setDestination] = useState("");
   const [containerNumber, setContainerNumber] = useState("");
   const [shippingDate, setShippingDate] = useState("");
@@ -163,6 +153,12 @@ export default function NewExportPage() {
       lot.locationName ? ` · ${lot.locationName}` : ""
     }`,
   }));
+  const bankOptions = bankAccountSelectOptions(bankAccounts ?? [], bankAccountId);
+
+  const contractValue = exportContractValue(volumeKg, pricePerKg);
+  const currencyLabel = isKnownPreferredCurrency(currencyCode)
+    ? currencyCode
+    : currencyCode.trim().toUpperCase() || "USD";
 
   useEffect(() => {
     if (!selectedLot || lotPrefillDone) return;
@@ -175,18 +171,25 @@ export default function NewExportPage() {
     if (selectedLot.doniyaLabel?.origin) {
       setOrigin(selectedLot.doniyaLabel.origin);
     }
-    if (selectedLot.locationName && !stagingLocationId) {
+    if (selectedLot.locationId) {
+      setStagingLocationId(selectedLot.locationId);
+    } else if (selectedLot.locationName) {
       const match = (locations ?? []).find(
         (l) => l.name === selectedLot.locationName
       );
       if (match) setStagingLocationId(match.id);
     }
     setLotPrefillDone(true);
-  }, [selectedLot, lotPrefillDone, locations, stagingLocationId]);
+  }, [selectedLot, lotPrefillDone, locations]);
 
   useEffect(() => {
     setLotPrefillDone(false);
   }, [selectedLotId]);
+
+  function onVolumeChange(next: string) {
+    setVolumeKg(next);
+    if (syncAllocate) setAllocateKg(next);
+  }
 
   function onCustomerChange(id: string) {
     setCustomerId(id);
@@ -238,6 +241,14 @@ export default function NewExportPage() {
       );
       return;
     }
+    if (windowStart && windowEnd && windowStart > windowEnd) {
+      toast.error("Ship window end must be on or after the start date");
+      return;
+    }
+    if (shippingDate && expectedArrival && shippingDate > expectedArrival) {
+      toast.error("Expected arrival must be on or after the shipping date");
+      return;
+    }
 
     setSaving(true);
     try {
@@ -255,8 +266,10 @@ export default function NewExportPage() {
             coffeeType: coffeeType.trim() || undefined,
             origin: origin.trim() || undefined,
             pricePerKg: price,
-            currencyCode,
+            currencyCode: currencyLabel,
             incoterm,
+            paymentTerms: paymentTerms.trim() || undefined,
+            loadingPort: loadingPort.trim() || undefined,
             windowStart: windowStart || undefined,
             windowEnd: windowEnd || undefined,
             destination: destination.trim() || undefined,
@@ -264,6 +277,7 @@ export default function NewExportPage() {
             shippingDate: shippingDate || undefined,
             expectedArrival: expectedArrival || undefined,
             stagingLocationId: stagingLocationId || undefined,
+            bankAccountId: bankAccountId || undefined,
             notes: notes.trim() || undefined,
           },
         }
@@ -290,14 +304,12 @@ export default function NewExportPage() {
     }
   }
 
-  const cancelHref = queryLotId
-    ? `/exports/lots/${queryLotId}`
-    : "/exports";
+  const cancelHref = queryLotId ? `/exports/lots/${queryLotId}` : "/exports";
 
   return (
     <AppShell
       title="New export contract"
-      subtitle="Link a buyer contract to export-store coffee, then continue documents, ECTA, and shipment on the lot."
+      subtitle="International buyer contract linked to export-store coffee"
       variant="form"
       breadcrumbs={[
         { label: "Operations", href: "/dashboard" },
@@ -315,17 +327,20 @@ export default function NewExportPage() {
       actions={<FrappeButtonLink href={cancelHref}>← Cancel</FrappeButtonLink>}
     >
       <PermissionGate permission="export.write">
-        <form onSubmit={(event) => void handleSubmit(event)} className="mx-auto max-w-5xl space-y-5">
+        <form
+          onSubmit={(event) => void handleSubmit(event)}
+          className="mx-auto max-w-4xl space-y-5 pb-8"
+        >
           <section className="overflow-hidden rounded-2xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)]">
             <div className="border-b border-[var(--frappe-border)] bg-gradient-to-br from-[var(--csolve-moss)]/[0.08] to-transparent px-5 py-4">
               <p className="text-xs font-medium uppercase tracking-wide text-[var(--frappe-text-muted)]">
                 Export procedure
               </p>
               <p className="mt-1 text-sm text-[var(--frappe-text-muted)]">
-                Creating the contract is step 2. Documents and ECTA stay on the
-                export lot after you save.
+                Contract is step 2. Documents, ECTA, and shipment continue on the
+                export lot after save.
               </p>
-              <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+              <ol className="mt-4 flex gap-2 overflow-x-auto pb-1">
                 {EXPORT_READINESS_STEPS.map((step, index) => {
                   const done = index === 0;
                   const current = step.key === "CONTRACT";
@@ -333,7 +348,7 @@ export default function NewExportPage() {
                     <li
                       key={step.key}
                       className={cn(
-                        "rounded-xl border px-3 py-2.5",
+                        "min-w-[7.5rem] shrink-0 rounded-xl border px-3 py-2",
                         done && "border-emerald-500/35 bg-emerald-500/[0.08]",
                         current &&
                           "border-[var(--csolve-moss)] bg-[var(--csolve-moss)]/[0.08] ring-1 ring-[var(--csolve-moss)]/20",
@@ -345,7 +360,7 @@ export default function NewExportPage() {
                       <div className="flex items-center gap-2">
                         <span
                           className={cn(
-                            "flex size-5 items-center justify-center rounded-full",
+                            "flex size-5 shrink-0 items-center justify-center rounded-full",
                             done && "bg-emerald-600 text-white",
                             current &&
                               "bg-[var(--csolve-moss)] text-[var(--csolve-parchment)]",
@@ -360,11 +375,13 @@ export default function NewExportPage() {
                             <CircleIcon className="size-2.5" />
                           )}
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-[10px] uppercase tracking-wide text-[var(--frappe-text-muted)]">
-                            Step {index + 1}
+                            {index + 1}
                           </p>
-                          <p className="text-xs font-semibold">{step.label}</p>
+                          <p className="truncate text-xs font-semibold">
+                            {step.label}
+                          </p>
                         </div>
                       </div>
                     </li>
@@ -374,12 +391,17 @@ export default function NewExportPage() {
             </div>
           </section>
 
-          <Section
-            icon={<PackageIcon className="size-4" />}
-            title="Export lot allocation"
-            description="Reserve coffee from an export-store lot. Required documents are completed on that lot after the contract is linked."
+          <EntityFormCard
+            title="Export lot"
+            description="Reserve coffee from an export-store lot. Required shipping documents stay on that lot."
           >
-            <FrappeFormGrid columns={2}>
+            <div className="mb-1 flex items-center gap-2 text-[var(--csolve-moss)]">
+              <PackageIcon className="size-4" />
+              <span className="text-xs font-medium uppercase tracking-wide">
+                Allocation
+              </span>
+            </div>
+            <EntityFormGrid>
               <EntitySelectField
                 label="Export store lot"
                 required
@@ -395,18 +417,30 @@ export default function NewExportPage() {
                 }
                 disabled={Boolean(queryLotId)}
                 loading={lotsLoading}
+                stackedActions
               />
-              <FrappeField label="Allocate kg" required>
+              <FrappeField
+                label="Allocate kg"
+                required
+                hint={
+                  syncAllocate
+                    ? "Matches contract volume"
+                    : "Independent of contract volume"
+                }
+              >
                 <Input
                   type="number"
                   min="0.001"
                   step="any"
                   value={allocateKg}
-                  onChange={(e) => setAllocateKg(e.target.value)}
+                  onChange={(e) => {
+                    setSyncAllocate(false);
+                    setAllocateKg(e.target.value);
+                  }}
                   required
                 />
               </FrappeField>
-            </FrappeFormGrid>
+            </EntityFormGrid>
             {selectedLot ? (
               <div className="mt-4 grid gap-2 rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-bg)]/40 p-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
@@ -424,7 +458,7 @@ export default function NewExportPage() {
                   <p className="text-[11px] uppercase tracking-wide text-[var(--frappe-text-muted)]">
                     Available
                   </p>
-                  <p className="text-sm font-semibold">
+                  <p className="text-sm font-semibold tabular-nums">
                     {formatQty(selectedLot.quantityKg)} kg
                   </p>
                 </div>
@@ -446,23 +480,29 @@ export default function NewExportPage() {
                 </div>
               </div>
             ) : null}
-          </Section>
+          </EntityFormCard>
 
-          <Section
-            icon={<WorkflowIcon className="size-4" />}
-            title="Buyer & commercial terms"
-            description="Contract volume and price for the buyer. Grade and origin default from the selected lot when available."
+          <EntityFormCard
+            title="Buyer"
+            description="Importer details for the commercial contract."
           >
-            <FrappeFormGrid columns={2}>
+            <div className="mb-1 flex items-center gap-2 text-[var(--csolve-moss)]">
+              <WorkflowIcon className="size-4" />
+              <span className="text-xs font-medium uppercase tracking-wide">
+                Parties
+              </span>
+            </div>
+            <EntityFormGrid>
               <EntitySelectField
-                label="Export customer (optional)"
+                label="Export customer"
                 value={customerId}
                 onValueChange={onCustomerChange}
                 options={customerOptions}
                 listHref="/customers?market=INTERNATIONAL"
                 listLabel="Export customers"
-                emptyMessage="Optional — create an international customer, or type the buyer name below."
-                hint="International customers can fill buyer, country, destination, currency, and Incoterm."
+                emptyMessage="Optional — select a customer or type the buyer name."
+                hint="Fills buyer, country, destination, currency, and Incoterm when set."
+                stackedActions
               />
               <FrappeField label="Buyer name" required>
                 <Input
@@ -476,23 +516,37 @@ export default function NewExportPage() {
                 <Input
                   value={buyerCountry}
                   onChange={(e) => setBuyerCountry(e.target.value)}
-                  placeholder="e.g. Saudi Arabia"
+                  placeholder="e.g. Germany"
                 />
               </FrappeField>
-              <FrappeField label="Export order #">
+              <FrappeField label="Buyer PO / order #">
                 <Input
                   value={orderNumber}
                   onChange={(e) => setOrderNumber(e.target.value)}
-                  placeholder="Optional PO / order ref"
+                  placeholder="Optional reference"
                 />
               </FrappeField>
+            </EntityFormGrid>
+          </EntityFormCard>
+
+          <EntityFormCard
+            title="Coffee specification"
+            description="Quality and volume committed on the contract."
+          >
+            <div className="mb-1 flex items-center gap-2 text-[var(--csolve-moss)]">
+              <CoffeeIcon className="size-4" />
+              <span className="text-xs font-medium uppercase tracking-wide">
+                Product
+              </span>
+            </div>
+            <EntityFormGrid>
               <FrappeField label="Coffee type">
                 <Select value={coffeeType} onValueChange={setCoffeeType}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select…" />
                   </SelectTrigger>
                   <SelectContent>
-                    {COFFEE_TYPES.map((type) => (
+                    {EXPORT_COFFEE_TYPE_OPTIONS.map((type) => (
                       <SelectItem key={type} value={type}>
                         {type}
                       </SelectItem>
@@ -502,14 +556,14 @@ export default function NewExportPage() {
               </FrappeField>
               <FrappeField label="Grade">
                 <Select
-                  value={grade || "__none__"}
-                  onValueChange={(v) => setGrade(v === "__none__" ? "" : v)}
+                  value={grade || NONE}
+                  onValueChange={(v) => setGrade(v === NONE ? "" : v)}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select grade…" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__none__">Not set</SelectItem>
+                    <SelectItem value={NONE}>Not set</SelectItem>
                     {COFFEE_GRADE_OPTIONS.map((option) => (
                       <SelectItem key={option} value={option}>
                         {option}
@@ -531,10 +585,24 @@ export default function NewExportPage() {
                   min="0.001"
                   step="any"
                   value={volumeKg}
-                  onChange={(e) => setVolumeKg(e.target.value)}
+                  onChange={(e) => onVolumeChange(e.target.value)}
                   required
                 />
               </FrappeField>
+            </EntityFormGrid>
+          </EntityFormCard>
+
+          <EntityFormCard
+            title="Pricing & payment"
+            description="Unit price, currency, Incoterm, and settlement terms."
+          >
+            <div className="mb-1 flex items-center gap-2 text-[var(--csolve-moss)]">
+              <WalletIcon className="size-4" />
+              <span className="text-xs font-medium uppercase tracking-wide">
+                Commercial
+              </span>
+            </div>
+            <EntityFormGrid>
               <FrappeField label="Price / kg" required>
                 <Input
                   type="number"
@@ -547,14 +615,48 @@ export default function NewExportPage() {
                 />
               </FrappeField>
               <FrappeField label="Currency">
-                <Input
-                  value={currencyCode}
-                  onChange={(e) =>
-                    setCurrencyCode(e.target.value.toUpperCase())
+                <Select
+                  value={
+                    isKnownPreferredCurrency(currencyCode)
+                      ? currencyCode
+                      : "OTHER"
                   }
-                  maxLength={3}
-                />
+                  onValueChange={(v) => {
+                    if (v === "OTHER") {
+                      setCurrencyCode(
+                        isKnownPreferredCurrency(currencyCode)
+                          ? ""
+                          : currencyCode
+                      );
+                      return;
+                    }
+                    setCurrencyCode(v);
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CUSTOMER_PREFERRED_CURRENCY_OPTIONS.map((option) => (
+                      <SelectItem key={option.code} value={option.code}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </FrappeField>
+              {!isKnownPreferredCurrency(currencyCode) ? (
+                <FrappeField label="Custom currency (ISO)">
+                  <Input
+                    value={currencyCode}
+                    onChange={(e) =>
+                      setCurrencyCode(e.target.value.toUpperCase())
+                    }
+                    maxLength={3}
+                    placeholder="USD"
+                  />
+                </FrappeField>
+              ) : null}
               <FrappeField label="Incoterm">
                 <Select
                   value={incoterm}
@@ -564,7 +666,7 @@ export default function NewExportPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {INCOTERMS.map((term) => (
+                    {EXPORT_INCOTERM_OPTIONS.map((term) => (
                       <SelectItem key={term} value={term}>
                         {term}
                       </SelectItem>
@@ -572,26 +674,114 @@ export default function NewExportPage() {
                   </SelectContent>
                 </Select>
               </FrappeField>
-            </FrappeFormGrid>
-          </Section>
+              <FrappeField label="Payment terms">
+                <Select value={paymentTerms} onValueChange={setPaymentTerms}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select terms…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EXPORT_PAYMENT_TERM_OPTIONS.map((term) => (
+                      <SelectItem key={term} value={term}>
+                        {term}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FrappeField>
+              <EntitySelectField
+                label="Receiving bank"
+                value={bankAccountId}
+                onValueChange={setBankAccountId}
+                options={bankOptions}
+                listHref="/banks"
+                listLabel="Banks"
+                emptyMessage="Optional FX / export proceeds account."
+                stackedActions
+              />
+            </EntityFormGrid>
+            <div className="mt-4 rounded-xl border border-[var(--csolve-moss)]/25 bg-[var(--csolve-moss)]/[0.06] px-4 py-3">
+              <p className="text-xs uppercase tracking-wide text-[var(--frappe-text-muted)]">
+                Contract value
+              </p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-[var(--frappe-text)]">
+                {contractValue != null
+                  ? `${contractValue.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })} ${currencyLabel}`
+                  : "—"}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--frappe-text-muted)]">
+                Volume × price / kg
+              </p>
+            </div>
+          </EntityFormCard>
 
-          <Section
-            icon={<ShipIcon className="size-4" />}
-            title="Shipping window"
-            description="Optional now — can be completed before staging and shipment."
+          <EntityFormCard
+            title="Shipment & logistics"
+            description="Loading port, destination, and shipping window."
           >
-            <FrappeFormGrid columns={2}>
-              <FrappeField label="Destination">
+            <div className="mb-1 flex items-center gap-2 text-[var(--csolve-moss)]">
+              <ShipIcon className="size-4" />
+              <span className="text-xs font-medium uppercase tracking-wide">
+                Logistics
+              </span>
+            </div>
+            <EntityFormGrid>
+              <FrappeField label="Loading port">
+                <Select
+                  value={
+                    EXPORT_LOADING_PORT_OPTIONS.includes(
+                      loadingPort as (typeof EXPORT_LOADING_PORT_OPTIONS)[number]
+                    )
+                      ? loadingPort
+                      : loadingPort
+                        ? "OTHER"
+                        : "Djibouti"
+                  }
+                  onValueChange={(v) => {
+                    if (v === "OTHER") {
+                      setLoadingPort(
+                        EXPORT_LOADING_PORT_OPTIONS.includes(
+                          loadingPort as (typeof EXPORT_LOADING_PORT_OPTIONS)[number]
+                        )
+                          ? ""
+                          : loadingPort
+                      );
+                      return;
+                    }
+                    setLoadingPort(v);
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select port…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EXPORT_LOADING_PORT_OPTIONS.map((port) => (
+                      <SelectItem key={port} value={port}>
+                        {port}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="OTHER">Other…</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FrappeField>
+              {!EXPORT_LOADING_PORT_OPTIONS.includes(
+                loadingPort as (typeof EXPORT_LOADING_PORT_OPTIONS)[number]
+              ) ? (
+                <FrappeField label="Custom loading port">
+                  <Input
+                    value={loadingPort}
+                    onChange={(e) => setLoadingPort(e.target.value)}
+                    placeholder="Port name"
+                  />
+                </FrappeField>
+              ) : null}
+              <FrappeField label="Destination port / city">
                 <Input
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
-                  placeholder="Port / city"
-                />
-              </FrappeField>
-              <FrappeField label="Container #">
-                <Input
-                  value={containerNumber}
-                  onChange={(e) => setContainerNumber(e.target.value)}
+                  placeholder="Discharge port or city"
                 />
               </FrappeField>
               <FrappeField label="Ship window start">
@@ -622,6 +812,13 @@ export default function NewExportPage() {
                   onChange={(e) => setExpectedArrival(e.target.value)}
                 />
               </FrappeField>
+              <FrappeField label="Container #">
+                <Input
+                  value={containerNumber}
+                  onChange={(e) => setContainerNumber(e.target.value)}
+                  placeholder="Optional"
+                />
+              </FrappeField>
               <EntitySelectField
                 label="Staging location"
                 value={stagingLocationId}
@@ -630,46 +827,27 @@ export default function NewExportPage() {
                 listHref="/locations"
                 listLabel="Locations"
                 emptyMessage="Optional staging warehouse."
+                stackedActions
               />
+            </EntityFormGrid>
+            <FrappeFormGrid columns={1} className="mt-4">
               <FrappeField label="Notes" fullWidth>
                 <Textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={3}
-                  placeholder="Contract notes"
+                  placeholder="Special instructions, bag marks, quality clauses…"
                 />
               </FrappeField>
             </FrappeFormGrid>
-          </Section>
+          </EntityFormCard>
 
-          <Section
-            icon={<FileTextIcon className="size-4" />}
-            title="Documents after save"
-            description="These eight required documents are tracked on the export lot — upload a file or enter a certificate number there."
-          >
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {REQUIRED_EXPORT_DOCUMENTS.map((doc, index) => (
-                <li
-                  key={doc.key}
-                  className="flex items-center gap-2 rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-bg)]/30 px-3 py-2 text-sm"
-                >
-                  <Badge variant="outline" className="tabular-nums">
-                    {index + 1}
-                  </Badge>
-                  <span>{doc.label}</span>
-                </li>
-              ))}
-            </ul>
-          </Section>
-
-          <div className="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-5 py-4">
+          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)]/95 px-5 py-4 backdrop-blur-sm">
             <FrappeButtonSecondary asChild>
               <Link href={cancelHref}>Cancel</Link>
             </FrappeButtonSecondary>
             <FrappeButtonPrimary type="submit" disabled={saving || lotsLoading}>
-              {saving
-                ? "Creating…"
-                : "Create contract & attach lot"}
+              {saving ? "Creating…" : "Create contract & attach lot"}
             </FrappeButtonPrimary>
           </div>
         </form>

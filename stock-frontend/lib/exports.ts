@@ -1,5 +1,10 @@
-import type { ExportDocumentRecord, ExportStoreLot } from "@/lib/types";
+import type {
+  ExportDocumentRecord,
+  ExportStoreLot,
+  Incoterm,
+} from "@/lib/types";
 import { api } from "@/lib/api";
+import { INCOTERM_OPTIONS } from "@/lib/customers";
 
 export const REQUIRED_EXPORT_DOCUMENTS: Array<{
   key: string;
@@ -173,4 +178,50 @@ export async function clearExportLotDocumentFile(lotId: string, key: string) {
   return api<ExportStoreLot>(`/exports/store/${lotId}/documents/${key}/file`, {
     method: "DELETE",
   });
+}
+
+/** Common coffee types on Ethiopian export contracts. */
+export const EXPORT_COFFEE_TYPE_OPTIONS = [
+  "Arabica washed",
+  "Arabica natural",
+  "Arabica honey",
+  "Arabica semi-washed",
+  "Robusta",
+] as const;
+
+/** Standard commercial payment terms for coffee exports. */
+export const EXPORT_PAYMENT_TERM_OPTIONS = [
+  "LC at sight",
+  "LC 30 days",
+  "LC 60 days",
+  "CAD (cash against documents)",
+  "TT in advance",
+  "TT on BL",
+  "Net 30",
+  "Net 60",
+  "Open account",
+] as const;
+
+/** Frequent Ethiopian / East Africa loading ports. */
+export const EXPORT_LOADING_PORT_OPTIONS = [
+  "Djibouti",
+  "Port Sudan",
+  "Mombasa",
+  "Addis Ababa (air)",
+] as const;
+
+export const EXPORT_INCOTERM_OPTIONS: Incoterm[] = [...INCOTERM_OPTIONS];
+
+export function exportContractValue(
+  volumeKg: string | number,
+  pricePerKg: string | number
+): number | null {
+  const volume =
+    typeof volumeKg === "number" ? volumeKg : parseFloat(volumeKg);
+  const price =
+    typeof pricePerKg === "number" ? pricePerKg : parseFloat(pricePerKg);
+  if (!Number.isFinite(volume) || !Number.isFinite(price) || volume <= 0) {
+    return null;
+  }
+  return Math.round((volume * price + Number.EPSILON) * 100) / 100;
 }

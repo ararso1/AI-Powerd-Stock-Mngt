@@ -1591,6 +1591,8 @@ export interface ExportContract {
   windowStart?: string | null;
   windowEnd?: string | null;
   destination?: string | null;
+  loadingPort?: string | null;
+  paymentTerms?: string | null;
   containerNumber?: string | null;
   shippingDate?: string | null;
   expectedArrival?: string | null;

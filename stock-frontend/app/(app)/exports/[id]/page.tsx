@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   CheckCircle2Icon,
@@ -16,14 +16,24 @@ import { PermissionGate } from "@/components/permission-gate";
 import {
   FrappeButtonLink,
   FrappeButtonPrimary,
+  FrappeButtonSecondary,
   FrappeDocument,
   FrappeField,
   FrappeFormGrid,
   FrappeSection,
 } from "@/components/frappe";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { errorMessage, formatDate, formatMoney, formatQty } from "@/lib/format";
 import type {
@@ -116,7 +126,9 @@ function ContractLifecycle({ status }: { status: ExportContractStatus }) {
 
 export default function ExportDetailPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const id = String(params.id);
+  const action = searchParams.get("action");
   const { data: contract, loading, reload } = useFetch(
     () => api<ExportContract>(`/exports/${id}`),
     [id]
@@ -124,6 +136,24 @@ export default function ExportDetailPage() {
   const [lotId, setLotId] = useState("");
   const [qty, setQty] = useState("");
   const [busy, setBusy] = useState(false);
+  const [shipOpen, setShipOpen] = useState(false);
+  const [shipContainer, setShipContainer] = useState("");
+  const [shipDate, setShipDate] = useState("");
+  const [shipArrival, setShipArrival] = useState("");
+  const [shipDestination, setShipDestination] = useState("");
+  const [createSale, setCreateSale] = useState(true);
+
+  useEffect(() => {
+    if (action === "ship") setShipOpen(true);
+  }, [action]);
+
+  useEffect(() => {
+    if (!contract || !shipOpen) return;
+    setShipContainer(contract.containerNumber ?? "");
+    setShipDate(contract.shippingDate?.slice(0, 10) ?? "");
+    setShipArrival(contract.expectedArrival?.slice(0, 10) ?? "");
+    setShipDestination(contract.destination ?? "");
+  }, [contract, shipOpen]);
 
   const { data: storeLots } = useFetch(
     () => api<ExportStoreLot[]>("/exports/store"),
@@ -153,6 +183,52 @@ export default function ExportDetailPage() {
     try {
       await api(path, { method, body: body ?? {} });
       toast.success(ok);
+      reload();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!contract || action !== "stage") return;
+    if (contract.status !== "ALLOCATED") return;
+    let cancelled = false;
+    void (async () => {
+      setBusy(true);
+      try {
+        await api(`/exports/${id}/stage`, { method: "POST", body: {} });
+        if (!cancelled) {
+          toast.success("Staged");
+          reload();
+        }
+      } catch (err) {
+        if (!cancelled) toast.error(errorMessage(err));
+      } finally {
+        if (!cancelled) setBusy(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [contract?.id, contract?.status, action, id, reload]);
+
+  async function confirmShip() {
+    setBusy(true);
+    try {
+      await api(`/exports/${id}/ship`, {
+        method: "POST",
+        body: {
+          createSale,
+          containerNumber: shipContainer.trim() || undefined,
+          shippingDate: shipDate || undefined,
+          expectedArrival: shipArrival || undefined,
+          destination: shipDestination.trim() || undefined,
+        },
+      });
+      toast.success("Shipped");
+      setShipOpen(false);
       reload();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -265,11 +341,10 @@ export default function ExportDetailPage() {
       }
     >
       <PermissionGate
-        permission="export.write"
+        permission="export.read"
         fallback={
-          <p className="text-sm text-[var(--frappe-text-muted)]">
-            Export contract detail is restricted. You can view contracts on the
-            Exports list, but opening detail requires export write access.
+          <p className="rounded-xl border border-dashed border-[var(--frappe-border)] px-4 py-8 text-center text-sm text-[var(--frappe-text-muted)]">
+            You do not have permission to view export contracts.
           </p>
         }
       >
@@ -323,10 +398,12 @@ export default function ExportDetailPage() {
               </div>
               <div className="rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-bg)]/40 px-3 py-2.5">
                 <p className="text-[11px] uppercase tracking-wide text-[var(--frappe-text-muted)]">
-                  Destination
+                  Route
                 </p>
                 <p className="mt-1 text-sm font-semibold">
-                  {contract.destination ?? "—"}
+                  {[contract.loadingPort, contract.destination]
+                    .filter(Boolean)
+                    .join(" → ") || "—"}
                 </p>
               </div>
             </div>
@@ -364,6 +441,18 @@ export default function ExportDetailPage() {
                 <div>
                   <p className="text-xs text-muted-foreground">Incoterm</p>
                   <p className="text-sm">{contract.incoterm}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Payment terms</p>
+                  <p className="text-sm">{contract.paymentTerms ?? "—"}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Loading port</p>
+                  <p className="text-sm">{contract.loadingPort ?? "—"}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Destination</p>
+                  <p className="text-sm">{contract.destination ?? "—"}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Container</p>
@@ -564,7 +653,7 @@ export default function ExportDetailPage() {
 
             <FrappeSection
               title="Export documents"
-              description={`${docsDone} of ${checklist.length} documents marked complete`}
+              description={`${docsDone} of ${checklist.length} complete · uploads on linked export lots sync here automatically`}
             >
               <div className="mb-4 flex items-center gap-3">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--frappe-border)]">
@@ -705,15 +794,9 @@ export default function ExportDetailPage() {
                   <FrappeButtonPrimary
                     type="button"
                     disabled={busy}
-                    onClick={() =>
-                      void runAction(
-                        `/exports/${id}/ship`,
-                        { createSale: true },
-                        "Shipped"
-                      )
-                    }
+                    onClick={() => setShipOpen(true)}
                   >
-                    Ship + sale
+                    Ship…
                   </FrappeButtonPrimary>
                 ) : null}
                 {contract.status === "SHIPPED" ? (
@@ -763,6 +846,72 @@ export default function ExportDetailPage() {
             </PermissionGate>
           </FrappeDocument>
         </div>
+
+        <Dialog open={shipOpen} onOpenChange={setShipOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Ship export contract</DialogTitle>
+            </DialogHeader>
+            <p className="text-sm text-[var(--frappe-text-muted)]">
+              Confirms shipment, releases reserved stock, and optionally creates
+              the export sale. Document dossier must be complete (lot uploads
+              count).
+            </p>
+            <div className="grid gap-3 py-2 sm:grid-cols-2">
+              <FrappeField label="Container #">
+                <Input
+                  value={shipContainer}
+                  onChange={(e) => setShipContainer(e.target.value)}
+                />
+              </FrappeField>
+              <FrappeField label="Destination">
+                <Input
+                  value={shipDestination}
+                  onChange={(e) => setShipDestination(e.target.value)}
+                />
+              </FrappeField>
+              <FrappeField label="Shipping date">
+                <Input
+                  type="date"
+                  value={shipDate}
+                  onChange={(e) => setShipDate(e.target.value)}
+                />
+              </FrappeField>
+              <FrappeField label="Expected arrival">
+                <Input
+                  type="date"
+                  value={shipArrival}
+                  onChange={(e) => setShipArrival(e.target.value)}
+                />
+              </FrappeField>
+              <div className="flex items-center gap-2 sm:col-span-2">
+                <Switch
+                  id="create-sale"
+                  checked={createSale}
+                  onCheckedChange={setCreateSale}
+                />
+                <Label htmlFor="create-sale" className="text-sm font-normal">
+                  Create export sale invoice
+                </Label>
+              </div>
+            </div>
+            <DialogFooter>
+              <FrappeButtonSecondary
+                type="button"
+                onClick={() => setShipOpen(false)}
+              >
+                Cancel
+              </FrappeButtonSecondary>
+              <FrappeButtonPrimary
+                type="button"
+                disabled={busy}
+                onClick={() => void confirmShip()}
+              >
+                {busy ? "Shipping…" : createSale ? "Ship + sale" : "Ship"}
+              </FrappeButtonPrimary>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </PermissionGate>
     </AppShell>
   );

@@ -81,6 +81,7 @@ export function ExportDocumentsPanel({
     progress.total > 0
       ? Math.round((progress.attached / progress.total) * 100)
       : 0;
+  const hasLinkedContract = (lot.contracts?.length ?? 0) > 0;
 
   async function saveReference(doc: DocRow) {
     const reference = (refs[doc.key] ?? "").trim();
@@ -137,6 +138,9 @@ export function ExportDocumentsPanel({
           </h3>
           <p className="text-xs text-[var(--frappe-text-muted)]">
             Upload a file or enter a certificate/reference number for each item.
+            {hasLinkedContract
+              ? " Completed items sync to the linked contract dossier for shipping."
+              : ""}
           </p>
         </div>
         <Badge

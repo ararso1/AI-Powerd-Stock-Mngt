@@ -580,7 +580,92 @@ export class ExportsService {
     stages[index] = { ...current, documents: existing };
     trace.run.stageResults = stages as ProcessRun['stageResults'];
     await this.runRepo.save(trace.run);
+    await this.syncOpenContractsChecklistFromLot(lotId);
     return this.exportStoreLot(lotId);
+  }
+
+  /**
+   * Keep contract ship checklist in sync with lot document uploads so users
+   * don't maintain two separate dossiers.
+   */
+  private async syncOpenContractsChecklistFromLot(lotId: string) {
+    const allocations = await this.allocationRepo.find({
+      where: { lotId },
+      relations: { contract: true },
+    });
+    const open = allocations.filter(
+      (row) =>
+        row.contract?.status != null &&
+        OPEN_RESERVE_STATUSES.includes(row.contract.status),
+    );
+    for (const row of open) {
+      if (!row.contractId) continue;
+      await this.syncContractChecklistFromLots(row.contractId);
+    }
+  }
+
+  private async syncContractChecklistFromLots(contractId: string) {
+    const contract = await this.contractRepo.findOne({
+      where: { id: contractId },
+      relations: { allocations: true },
+    });
+    if (!contract) return;
+    if (
+      contract.status === ExportContractStatus.SHIPPED ||
+      contract.status === ExportContractStatus.DELIVERED ||
+      contract.status === ExportContractStatus.CLOSED ||
+      contract.status === ExportContractStatus.CANCELLED
+    ) {
+      return;
+    }
+
+    const lotIds = (contract.allocations ?? []).map((a) => a.lotId);
+    const lotDocs = await Promise.all(
+      lotIds.map(async (lotId) => {
+        try {
+          return await this.rawLotDocuments(lotId);
+        } catch {
+          return [] as ExportLotDocument[];
+        }
+      }),
+    );
+    const attachedByKey = new Map<string, ExportLotDocument>();
+    for (const docs of lotDocs) {
+      for (const doc of docs) {
+        if (!this.documentIsAttached(doc)) continue;
+        if (!attachedByKey.has(doc.key)) attachedByKey.set(doc.key, doc);
+      }
+    }
+
+    const base =
+      contract.docChecklist?.length > 0
+        ? contract.docChecklist
+        : DEFAULT_DOC_CHECKLIST.map((d) => ({ ...d }));
+
+    contract.docChecklist = base.map((item) => {
+      const fromLot = attachedByKey.get(item.key);
+      if (!fromLot) return { ...item };
+      let fileLotId: string | null = null;
+      for (let i = 0; i < lotIds.length; i++) {
+        const match = lotDocs[i]?.find((d) => d.key === item.key);
+        if (match && this.documentIsAttached(match)) {
+          fileLotId = lotIds[i];
+          break;
+        }
+      }
+      return {
+        ...item,
+        done: true,
+        reference: item.reference?.trim() || fromLot.reference || null,
+        url:
+          item.url ||
+          (fileLotId && fromLot.fileStorageKey
+            ? `/exports/store/${fileLotId}/documents/${item.key}/file`
+            : null),
+      };
+    });
+
+    await this.contractRepo.save(contract);
   }
 
   async downloadLotDocument(lotId: string, key: string) {
@@ -824,6 +909,8 @@ export class ExportsService {
         windowStart: dto.windowStart ?? null,
         windowEnd: dto.windowEnd ?? null,
         destination: dto.destination?.trim() || null,
+        loadingPort: dto.loadingPort?.trim() || null,
+        paymentTerms: dto.paymentTerms?.trim() || null,
         containerNumber: dto.containerNumber?.trim() || null,
         shippingDate: dto.shippingDate ?? null,
         expectedArrival: dto.expectedArrival ?? null,
@@ -884,6 +971,12 @@ export class ExportsService {
     if (dto.windowEnd !== undefined) contract.windowEnd = dto.windowEnd;
     if (dto.destination !== undefined) {
       contract.destination = dto.destination?.trim() || null;
+    }
+    if (dto.loadingPort !== undefined) {
+      contract.loadingPort = dto.loadingPort?.trim() || null;
+    }
+    if (dto.paymentTerms !== undefined) {
+      contract.paymentTerms = dto.paymentTerms?.trim() || null;
     }
     if (dto.containerNumber !== undefined) {
       contract.containerNumber = dto.containerNumber?.trim() || null;
@@ -1035,6 +1128,7 @@ export class ExportsService {
       );
     });
 
+    await this.syncContractChecklistFromLots(id);
     return this.findOne(id);
   }
 
@@ -1210,10 +1304,13 @@ export class ExportsService {
       throw new BadRequestException('No allocations to ship');
     }
 
-    const incomplete = (contract.docChecklist ?? []).filter((d) => !d.done);
+    await this.syncContractChecklistFromLots(id);
+    const refreshed = await this.contractRepo.findOne({ where: { id } });
+    const checklist = refreshed?.docChecklist ?? contract.docChecklist ?? [];
+    const incomplete = checklist.filter((d) => !d.done);
     if (incomplete.length > 0) {
       throw new BadRequestException(
-        `Complete dossier first: ${incomplete.map((d) => d.label).join(', ')}`,
+        `Complete dossier first: ${incomplete.map((d) => d.label).join(', ')}. Upload documents on the export lot or mark them on this contract.`,
       );
     }
 

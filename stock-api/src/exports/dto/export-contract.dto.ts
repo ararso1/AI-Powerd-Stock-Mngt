@@ -105,6 +105,16 @@ export class CreateExportContractDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(200)
+  loadingPort?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  paymentTerms?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(40)
   containerNumber?: string;
 
@@ -197,6 +207,16 @@ export class UpdateExportContractDto {
   @IsString()
   @MaxLength(200)
   destination?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  loadingPort?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  paymentTerms?: string | null;
 
   @IsOptional()
   @IsString()

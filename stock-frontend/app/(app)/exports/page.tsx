@@ -34,7 +34,7 @@ const ALL = "__all__";
 
 export default function ExportsPage() {
   const { user } = useAuth();
-  const canOpenDetail = hasPermission(user, "export.write");
+  const canOpenDetail = hasPermission(user, "export.read");
   const [tab, setTab] = useState("lots");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ExportContractStatus | "">("");

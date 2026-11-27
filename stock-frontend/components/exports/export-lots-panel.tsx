@@ -1,19 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { LayoutGridIcon, ListIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PageLoading } from "@/components/shared/page-loading";
 import { DataCardTable } from "@/components/shared/data-card-table";
 import {
+  EXPORT_READINESS_STEPS,
   exportDocsProgress,
   exportHasContract,
   exportHasEcta,
   exportReadiness,
   exportReadinessClass,
   exportReadinessLabel,
+  type ExportReadiness,
 } from "@/lib/exports";
 import { formatQty } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
@@ -24,6 +33,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type ViewMode = "grid" | "list";
+const ALL = "__all__";
 
 function Metric({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -125,7 +135,7 @@ function LotCard({
             <Link href={`/exports/lots/${row.lotId}`}>Open export detail</Link>
           </Button>
         ) : (
-          <Button size="sm" disabled title="Export detail requires export write access">
+          <Button size="sm" disabled title="Export detail requires export read access">
             Open export detail
           </Button>
         )}
@@ -136,22 +146,54 @@ function LotCard({
 
 export function ExportLotsPanel() {
   const { user } = useAuth();
-  const canOpenDetail = hasPermission(user, "export.write");
+  const canOpenDetail = hasPermission(user, "export.read");
   const { data, loading } = useFetch(
     () => api<ExportStoreLot[]>("/exports/store"),
     []
   );
   const rows = data ?? [];
   const [view, setView] = useState<ViewMode>("grid");
+  const [readinessFilter, setReadinessFilter] = useState<ExportReadiness | "">(
+    ""
+  );
+
+  const filtered = useMemo(() => {
+    if (!readinessFilter) return rows;
+    return rows.filter(
+      (row) => (row.readiness ?? exportReadiness(row)) === readinessFilter
+    );
+  }, [rows, readinessFilter]);
 
   return (
     <section>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <p className="text-sm text-[var(--frappe-text-muted)]">
-          Export-ready coffee through contract, documents, ECTA, shipment, and
-          port load.
-        </p>
-        <div className="ml-auto flex items-center gap-1 rounded-lg border border-[var(--frappe-border)] p-1">
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-[var(--frappe-text-muted)]">
+            {filtered.length} lot{filtered.length === 1 ? "" : "s"}
+            {readinessFilter
+              ? ` · ${exportReadinessLabel(readinessFilter)}`
+              : " in export store"}
+          </p>
+        </div>
+        <Select
+          value={readinessFilter || ALL}
+          onValueChange={(v) =>
+            setReadinessFilter(v === ALL ? "" : (v as ExportReadiness))
+          }
+        >
+          <SelectTrigger className="h-9 w-full max-w-full border-[var(--frappe-border)] bg-[var(--frappe-surface)] sm:w-[200px]">
+            <SelectValue placeholder="Readiness" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>All readiness</SelectItem>
+            {EXPORT_READINESS_STEPS.map((step) => (
+              <SelectItem key={step.key} value={step.key}>
+                {step.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <div className="flex items-center gap-1 rounded-lg border border-[var(--frappe-border)] p-1">
           <button
             type="button"
             className={cn(
@@ -182,13 +224,15 @@ export function ExportLotsPanel() {
       </div>
       {loading ? (
         <PageLoading />
-      ) : rows.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[var(--frappe-border)] bg-[var(--frappe-surface)] px-4 py-10 text-center text-sm text-[var(--frappe-text-muted)]">
-          No export-ready coffee yet. Finished export runs appear here.
+          {rows.length === 0
+            ? "No export-ready coffee yet. Finished export runs appear here."
+            : "No lots match this readiness filter."}
         </div>
       ) : view === "grid" ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          {rows.map((row) => (
+          {filtered.map((row) => (
             <LotCard
               key={row.lotId}
               row={row}
@@ -198,7 +242,7 @@ export function ExportLotsPanel() {
         </div>
       ) : (
         <DataCardTable
-          rows={rows.map((row) => ({ ...row, id: row.lotId }))}
+          rows={filtered.map((row) => ({ ...row, id: row.lotId }))}
           emptyTitle="No export-ready coffee"
           emptyDescription="Finished export runs appear here."
           columns={[
@@ -251,7 +295,7 @@ export function ExportLotsPanel() {
                 ) : (
                   <span
                     className="cursor-not-allowed text-sm text-muted-foreground"
-                    title="Export detail requires export write access"
+                    title="Export detail requires export read access"
                   >
                     Open
                   </span>

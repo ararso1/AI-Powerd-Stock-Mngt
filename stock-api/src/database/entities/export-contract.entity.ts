@@ -146,6 +146,14 @@ export class ExportContract extends UuidBaseEntity {
   @Column({ type: 'varchar', length: 200, nullable: true })
   destination: string | null;
 
+  /** Port of loading (e.g. Djibouti). Destination is the buyer discharge port/city. */
+  @Column({ name: 'loading_port', type: 'varchar', length: 200, nullable: true })
+  loadingPort: string | null;
+
+  /** Commercial payment terms (LC at sight, CAD, TT, Net 30, …). */
+  @Column({ name: 'payment_terms', type: 'varchar', length: 120, nullable: true })
+  paymentTerms: string | null;
+
   @Column({
     name: 'container_number',
     type: 'varchar',

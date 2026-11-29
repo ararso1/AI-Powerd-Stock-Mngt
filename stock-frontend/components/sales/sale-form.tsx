@@ -35,15 +35,20 @@ import {
   useAutoPaymentAccount,
 } from "@/hooks/use-payment-bank-account";
 import { fetchInventoryForLocation } from "@/lib/inventory-fetch";
+import { packagedCoffeeMeta } from "@/lib/coffee-pack";
 import {
+  allocateSaleQuantity,
   isCoffeeSku,
   isExportSaleStock,
+  isSaleGroupKey,
   isSaleStock,
   parseDocumentLines,
   productItemId,
   resolveItem,
-  stockTransferOptions,
+  saleGroupKey,
+  saleStockOptions,
   type DocumentLineBody,
+  type SaleStockOption,
 } from "@/lib/inventory-items";
 import {
   composePaymentMethod,
@@ -87,26 +92,38 @@ interface LineRow {
   /** Set for packaged coffee. Quantity is then a pack count. */
   packSizeKg?: number | null;
   purchasePrice?: string;
+  /** When set, this line is a consolidated packaged product (FIFO-allocated on submit). */
+  groupKey?: string | null;
 }
 
-function packSizeKgOf(item?: Item | null, lot?: { form?: string | null; processMethod?: string | null } | null) {
-  const sku = item?.sku?.trim().toUpperCase() ?? "";
-  const method = lot?.processMethod ?? "";
-  // Export store coffee is sold in kilograms, not retail packs.
-  if (method === "Export store") return null;
-  const packaged =
-    lot?.form === "PACKAGED" ||
-    item?.unit?.toLowerCase() === "pcs" ||
-    sku.endsWith("-1KG") ||
-    sku.endsWith("-500");
-  if (!packaged) return null;
-  if (sku.endsWith("-500") || /^0\.5/.test(method)) return 0.5;
-  const match = method.match(/([\d.]+)\s*kg/i);
-  if (match) {
-    const size = parseFloat(match[1]);
-    if (size > 0) return size;
-  }
-  return 1;
+function packSizeKgOf(
+  item?: Item | null,
+  lot?: { form?: string | null; processMethod?: string | null } | null
+) {
+  return (
+    packagedCoffeeMeta({
+      sku: item?.sku,
+      unit: item?.unit,
+      form: lot?.form,
+      processMethod: lot?.processMethod,
+    })?.packSizeKg ?? null
+  );
+}
+
+function shortProductName(
+  item?: Item | null,
+  lot?: { form?: string | null; processMethod?: string | null } | null
+) {
+  return (
+    packagedCoffeeMeta({
+      sku: item?.sku,
+      unit: item?.unit,
+      form: lot?.form,
+      processMethod: lot?.processMethod,
+    })?.displayName ??
+    item?.description ??
+    "Item"
+  );
 }
 
 function lineMeasures(line: LineRow) {
@@ -123,7 +140,7 @@ function lineMeasures(line: LineRow) {
 }
 
 function lineCaption(line: LineRow) {
-  const name = line.item?.description ?? "Item";
+  const name = shortProductName(line.item, null);
   const measure = lineMeasures(line);
   if (measure.packs != null) {
     const packs = formatQty(measure.packs);
@@ -136,13 +153,17 @@ function lineCaption(line: LineRow) {
 function linesFromSale(sale: Sale): LineRow[] {
   const rows = (sale.lines ?? []).map((l) => {
     const itemId = productItemId({ itemId: l.itemId, item: l.item });
+    const packSizeKg = packSizeKgOf(l.item, l.lot);
+    const item = l.item ? resolveItem(itemId, l.item) : undefined;
+    const shortName = shortProductName(item, l.lot);
     return {
       itemId,
       lotId: l.lotId ?? null,
       quantity: l.quantity,
       unitPrice: l.unitPrice,
-      item: l.item ? resolveItem(itemId, l.item) : undefined,
-      packSizeKg: packSizeKgOf(l.item, l.lot),
+      item: item ? { ...item, description: shortName } : undefined,
+      packSizeKg,
+      groupKey: null,
     };
   });
   return rows.length > 0
@@ -387,7 +408,7 @@ export function SaleForm({ sale }: { sale?: Sale }) {
   const stockItems = (stock ?? []).filter((row) =>
     isExport ? isExportSaleStock(row) : isSaleStock(row)
   );
-  const localStockOptions = stockTransferOptions(stockItems);
+  const localStockOptions = saleStockOptions(stockItems);
   const exportStockOptions = exportReadyLots.map((lot) => {
     const contract = (lot.contracts ?? []).find((c) =>
       ["DRAFT", "ALLOCATED", "STAGED"].includes(String(c.status ?? ""))
@@ -560,23 +581,131 @@ export function SaleForm({ sale }: { sale?: Sale }) {
       itemId: o.id,
       label: o.label,
     }));
-    const current = line.stockId || line.lotId || "";
+    const current =
+      line.groupKey ||
+      (line.packSizeKg && line.itemId ? saleGroupKey(line.itemId) : "") ||
+      line.stockId ||
+      line.lotId ||
+      "";
     if (
       current &&
       line.itemId &&
       !options.some((o) => o.itemId === current)
     ) {
+      const name = shortProductName(line.item, null);
+      const measure = lineMeasures(line);
+      const avail =
+        measure.packs != null
+          ? `${formatQty(measure.packs)} ${measure.packs === 1 ? "pack" : "packs"} · ${formatQty(measure.kg)} kg`
+          : `${formatQty(measure.kg)} kg`;
       options.unshift({
         itemId: current,
-        label: [
-          line.item?.description ?? "Selected stock",
-          line.item?.sku ? `SKU ${line.item.sku}` : null,
-        ]
-          .filter(Boolean)
-          .join(" · "),
+        label: `${name} · ${avail}`,
       });
     }
     return options;
+  }
+
+  function applyLocalStockOption(i: number, option: SaleStockOption) {
+    const sample = option.stockRows[0];
+    const item = resolveItem(
+      option.itemId,
+      sample?.item ?? lines[i]?.item
+    );
+    const shortName =
+      packagedCoffeeMeta({
+        sku: item.sku,
+        unit: item.unit,
+        form: sample?.lot?.form,
+        processMethod: sample?.lot?.processMethod,
+      })?.displayName ?? item.description;
+    updateLine(i, {
+      stockId: option.id,
+      itemId: option.itemId,
+      lotId: option.isGrouped ? null : option.lotId,
+      groupKey: option.isGrouped ? option.id : null,
+      unitPrice: lines[i]?.unitPrice || sample?.purchasePrice || "",
+      purchasePrice: sample?.purchasePrice,
+      item: { ...item, description: shortName },
+      packSizeKg: option.packSizeKg,
+    });
+  }
+
+  /** Expand consolidated packaged lines into lot-linked API lines (FIFO). */
+  function expandLinesForSubmit(
+    documentLines: LineRow[]
+  ): { lines: DocumentLineBody[] } | { error: string } {
+    const expanded: DocumentLineBody[] = [];
+    for (const line of documentLines) {
+      if (!line.itemId) continue;
+      const qty = parseFloat(line.quantity);
+      const price = parseFloat(line.unitPrice);
+      if (!Number.isFinite(qty) || qty <= 0) {
+        return { error: "Each line needs a quantity greater than zero" };
+      }
+      if (!Number.isFinite(price) || price < 0) {
+        return { error: "Enter a valid unit price for each line" };
+      }
+
+      const grouped =
+        Boolean(line.groupKey) ||
+        (Boolean(line.packSizeKg) &&
+          !line.lotId &&
+          isSaleGroupKey(line.stockId));
+
+      if (grouped) {
+        const option = localStockOptions.find(
+          (o) =>
+            o.itemId === line.itemId &&
+            (o.id === line.groupKey ||
+              o.id === line.stockId ||
+              o.id === saleGroupKey(line.itemId))
+        );
+        const rows =
+          option?.stockRows ??
+          stockItems
+            .filter((s) => s.itemId === line.itemId)
+            .sort(
+              (a, b) =>
+                new Date(a.lot?.createdAt ?? 0).getTime() -
+                new Date(b.lot?.createdAt ?? 0).getTime()
+            );
+        const allocated = allocateSaleQuantity(rows, qty);
+        if ("error" in allocated) return allocated;
+        for (const part of allocated.lines) {
+          if (!part.lotId && isCoffeeSku(line.item?.sku)) {
+            return {
+              error: `${shortProductName(line.item, null)} requires lot-linked stock`,
+            };
+          }
+          expanded.push({
+            itemId: part.itemId,
+            quantity: part.quantity,
+            unitPrice: price,
+            ...(part.lotId ? { lotId: part.lotId } : {}),
+          });
+        }
+        continue;
+      }
+
+      if ((isExport || isCoffeeSku(line.item?.sku)) && !line.lotId) {
+        return {
+          error: isExport
+            ? "Export sales must pick a lot from the Export store"
+            : `${shortProductName(line.item, null)} requires a lot-linked stock line`,
+        };
+      }
+      expanded.push({
+        itemId: line.itemId,
+        quantity: qty,
+        unitPrice: price,
+        ...(line.lotId ? { lotId: line.lotId } : {}),
+      });
+    }
+    if (expanded.length === 0) {
+      return { error: "Add at least one line item." };
+    }
+    return { lines: expanded };
   }
 
   function updateLine(i: number, patch: Partial<LineRow>) {
@@ -740,21 +869,9 @@ export function SaleForm({ sale }: { sale?: Sale }) {
         );
         return;
       }
-      for (const line of lines) {
-        if (
-          line.itemId &&
-          (isExport || isCoffeeSku(line.item?.sku)) &&
-          !line.lotId
-        ) {
-          toast.error(
-            isExport
-              ? "Export sales must pick a lot from the Export store"
-              : `${line.item?.description ?? "Coffee item"} requires a lot-linked stock line`
-          );
-          return;
-        }
-      }
-      const parsedLines = parseDocumentLines(lines);
+      const parsedLines = isExport
+        ? parseDocumentLines(lines)
+        : expandLinesForSubmit(lines);
       if ("error" in parsedLines) {
         toast.error(parsedLines.error);
         return;
@@ -826,8 +943,8 @@ export function SaleForm({ sale }: { sale?: Sale }) {
       : stockLoading
         ? "Loading ready stock…"
         : stockOptions.length > 0
-          ? `${stockOptions.length} stock line${stockOptions.length === 1 ? "" : "s"} available`
-          : "No processed stock ready for sale at this location";
+          ? `${stockOptions.length} product${stockOptions.length === 1 ? "" : "s"} available (same pack sizes are combined)`
+          : "No packaged coffee ready for sale at this location";
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-6xl space-y-1">
@@ -1023,7 +1140,15 @@ export function SaleForm({ sale }: { sale?: Sale }) {
                         >
                           <FrappeGridCell>
                             <ItemSearchSelect
-                              value={line.stockId || line.lotId || ""}
+                              value={
+                                line.groupKey ||
+                                (line.packSizeKg && line.itemId
+                                  ? saleGroupKey(line.itemId)
+                                  : null) ||
+                                line.stockId ||
+                                line.lotId ||
+                                ""
+                              }
                               onValueChange={(v) => {
                                 if (isExport) {
                                   const option = exportStockOptions.find(
@@ -1038,26 +1163,11 @@ export function SaleForm({ sale }: { sale?: Sale }) {
                                   }
                                   return;
                                 }
-                                const stockRow = stockItems.find(
-                                  (s) => s.id === v
+                                const option = localStockOptions.find(
+                                  (o) => o.id === v
                                 );
-                                if (!stockRow) return;
-                                updateLine(i, {
-                                  stockId: stockRow.id,
-                                  itemId: stockRow.itemId,
-                                  lotId: stockRow.lotId ?? null,
-                                  unitPrice:
-                                    line.unitPrice || stockRow.purchasePrice,
-                                  purchasePrice: stockRow.purchasePrice,
-                                  item: resolveItem(
-                                    stockRow.itemId,
-                                    stockRow.item
-                                  ),
-                                  packSizeKg: packSizeKgOf(
-                                    stockRow.item,
-                                    stockRow.lot
-                                  ),
-                                });
+                                if (!option) return;
+                                applyLocalStockOption(i, option);
                               }}
                               options={lineSelectOptions(line)}
                               disabled={isExport ? false : !locationId}
@@ -1067,14 +1177,14 @@ export function SaleForm({ sale }: { sale?: Sale }) {
                               placeholder={
                                 isExport
                                   ? "Search ready export lot…"
-                                  : "Search ready stock…"
+                                  : "Search roast or ground packs…"
                               }
                               emptyMessage={
                                 isExport
                                   ? "No ready export lots match."
-                                  : "No ready stock matches."
+                                  : "No ready packaged coffee matches."
                               }
-                              searchPlaceholder="Search by name, lot, or SKU…"
+                              searchPlaceholder="Search by coffee name or size…"
                             />
                             {line.itemId ? (
                               <p className="mt-1 text-xs text-[var(--frappe-text-muted)]">

@@ -1,7 +1,189 @@
+import {
+  packagedCoffeeMeta,
+  packsToKg,
+  stockAvailablePacks,
+} from "@/lib/coffee-pack";
+import { formatQty } from "@/lib/format";
 import type { Item, StockRecord } from "@/lib/types";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function saleGroupKey(itemId: string) {
+  return `item:${itemId}`;
+}
+
+export function isSaleGroupKey(value: string | null | undefined) {
+  return Boolean(value?.startsWith("item:"));
+}
+
+export type SaleStockOption = {
+  /** Stock row id, or `item:<itemId>` for consolidated packaged coffee. */
+  id: string;
+  itemId: string;
+  lotId: string | null;
+  label: string;
+  packSizeKg: number | null;
+  availablePacks: number;
+  availableKg: number;
+  isGrouped: boolean;
+  /** FIFO-ordered stock rows behind this option. */
+  stockRows: StockRecord[];
+};
+
+function lotCreatedAt(row: StockRecord) {
+  const raw = row.lot?.createdAt ?? "";
+  const time = new Date(raw).getTime();
+  return Number.isFinite(time) ? time : Number.MAX_SAFE_INTEGER;
+}
+
+function formatSaleAvailLabel(packs: number, kg: number, packSizeKg: number | null) {
+  if (packSizeKg && packSizeKg > 0) {
+    const unit = packs === 1 ? "pack" : "packs";
+    return `${formatQty(packs)} ${unit} · ${formatQty(kg)} kg`;
+  }
+  return `${formatQty(kg)} kg`;
+}
+
+/**
+ * Sales picker options: packaged roast/ground coffee is consolidated by
+ * product (item / pack size). Other sellable stock stays one row per lot.
+ */
+export function saleStockOptions(stock: StockRecord[]): SaleStockOption[] {
+  const available = stock.filter((row) => stockAvailablePacks(row) > 0.0005);
+  const packagedGroups = new Map<string, StockRecord[]>();
+  const singles: StockRecord[] = [];
+
+  for (const row of available) {
+    const meta = packagedCoffeeMeta({
+      sku: row.item?.sku,
+      unit: row.item?.unit,
+      form: row.lot?.form,
+      processMethod: row.lot?.processMethod,
+    });
+    if (meta && row.itemId) {
+      const list = packagedGroups.get(row.itemId) ?? [];
+      list.push(row);
+      packagedGroups.set(row.itemId, list);
+    } else {
+      singles.push(row);
+    }
+  }
+
+  const options: SaleStockOption[] = [];
+
+  for (const [itemId, rows] of packagedGroups) {
+    const sorted = [...rows].sort((a, b) => lotCreatedAt(a) - lotCreatedAt(b));
+    const sample = sorted[0]!;
+    const meta = packagedCoffeeMeta({
+      sku: sample.item?.sku,
+      unit: sample.item?.unit,
+      form: sample.lot?.form,
+      processMethod: sample.lot?.processMethod,
+    })!;
+    const packs = sorted.reduce((sum, row) => sum + stockAvailablePacks(row), 0);
+    const kg = packsToKg(packs, meta.packSizeKg);
+    options.push({
+      id: saleGroupKey(itemId),
+      itemId,
+      lotId: null,
+      label: `${meta.displayName} · ${formatSaleAvailLabel(packs, kg, meta.packSizeKg)}`,
+      packSizeKg: meta.packSizeKg,
+      availablePacks: packs,
+      availableKg: kg,
+      isGrouped: true,
+      stockRows: sorted,
+    });
+  }
+
+  for (const row of singles) {
+    const packs = stockAvailablePacks(row);
+    const kg = coffeeLineKg({
+      ...row,
+      quantity: String(packs),
+    });
+    const name =
+      packagedCoffeeMeta({
+        sku: row.item?.sku,
+        unit: row.item?.unit,
+        form: row.lot?.form,
+        processMethod: row.lot?.processMethod,
+      })?.displayName ??
+      row.item?.description ??
+      "Item";
+    options.push({
+      id: row.id,
+      itemId: row.itemId,
+      lotId: row.lotId ?? null,
+      label: `${name} · ${formatSaleAvailLabel(packs, kg, null)}`,
+      packSizeKg: null,
+      availablePacks: packs,
+      availableKg: kg,
+      isGrouped: false,
+      stockRows: [row],
+    });
+  }
+
+  return options.sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/** Split a pack quantity across grouped stock rows (oldest lot first). */
+export function allocateSaleQuantity(
+  rows: StockRecord[],
+  quantity: number
+):
+  | {
+      lines: Array<{
+        stockId: string;
+        itemId: string;
+        lotId: string | null;
+        quantity: number;
+        purchasePrice?: string;
+        item?: Item;
+      }>;
+    }
+  | { error: string } {
+  if (!(quantity > 0)) {
+    return { error: "Enter a quantity greater than zero" };
+  }
+  const sorted = [...rows].sort((a, b) => lotCreatedAt(a) - lotCreatedAt(b));
+  let remaining = Math.round((quantity + Number.EPSILON) * 1000) / 1000;
+  const lines: Array<{
+    stockId: string;
+    itemId: string;
+    lotId: string | null;
+    quantity: number;
+    purchasePrice?: string;
+    item?: Item;
+  }> = [];
+
+  for (const row of sorted) {
+    if (remaining <= 0.0005) break;
+    const available = stockAvailablePacks(row);
+    if (available <= 0.0005) continue;
+    const take = Math.min(available, remaining);
+    const qty = Math.round((take + Number.EPSILON) * 1000) / 1000;
+    lines.push({
+      stockId: row.id,
+      itemId: row.itemId,
+      lotId: row.lotId ?? null,
+      quantity: qty,
+      purchasePrice: row.purchasePrice,
+      item: row.item ? resolveItem(row.itemId, row.item) : undefined,
+    });
+    remaining = Math.round((remaining - qty + Number.EPSILON) * 1000) / 1000;
+  }
+
+  if (remaining > 0.0005) {
+    return {
+      error: `Only ${formatQty(quantity - remaining)} available for this product`,
+    };
+  }
+  if (lines.length === 0) {
+    return { error: "No stock available for this product" };
+  }
+  return { lines };
+}
 
 /** Product UUID from stock or line payload — never the stock row id unless it equals itemId. */
 export function productItemId(source: {

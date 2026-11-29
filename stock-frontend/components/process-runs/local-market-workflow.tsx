@@ -896,6 +896,12 @@ function PackForm({
   );
 }
 
+function salesStoreCoffeeLabel(kind?: "ROAST" | "GROUND" | null) {
+  if (kind === "GROUND") return "Ground coffee";
+  if (kind === "ROAST") return "Roast coffee";
+  return "Packaged coffee";
+}
+
 function SalesStorePanel({
   store,
 }: {
@@ -903,12 +909,50 @@ function SalesStorePanel({
 }) {
   if (!store) return null;
   const place = store.packs.find((pack) => pack.locationName)?.locationName;
+  const grouped = new Map<
+    string,
+    {
+      key: string;
+      coffee: string;
+      sizeKg: number;
+      produced: number;
+      sold: number;
+      onHand: number;
+      lots: Array<{ lotId: string; lotCode: string }>;
+    }
+  >();
+  for (const pack of store.packs) {
+    const coffee = salesStoreCoffeeLabel(pack.kind);
+    const key = `${coffee}|${pack.sizeKg}`;
+    const produced = parseFloat(String(pack.produced ?? 0));
+    const sold = parseFloat(String(pack.sold ?? 0));
+    const onHand = parseFloat(String(pack.onHand ?? 0));
+    const existing = grouped.get(key);
+    if (existing) {
+      existing.produced += Number.isFinite(produced) ? produced : 0;
+      existing.sold += Number.isFinite(sold) ? sold : 0;
+      existing.onHand += Number.isFinite(onHand) ? onHand : 0;
+      existing.lots.push({ lotId: pack.lotId, lotCode: pack.lotCode });
+    } else {
+      grouped.set(key, {
+        key,
+        coffee,
+        sizeKg: pack.sizeKg,
+        produced: Number.isFinite(produced) ? produced : 0,
+        sold: Number.isFinite(sold) ? sold : 0,
+        onHand: Number.isFinite(onHand) ? onHand : 0,
+        lots: [{ lotId: pack.lotId, lotCode: pack.lotCode }],
+      });
+    }
+  }
+  const rows = [...grouped.values()];
   return (
     <section className="rounded-xl border border-[var(--frappe-border)] bg-[var(--frappe-surface)] p-4">
       <h3 className="text-base font-semibold">In the sales store</h3>
       <p className="mt-1 text-sm text-[var(--frappe-text-muted)]">
         Packaged coffee is stock
-        {place ? ` at ${place}` : ""}. Sales reduce the on-hand count.
+        {place ? ` at ${place}` : ""}. Same coffee and pack size are shown as one
+        total. Sales reduce the on-hand count.
         {store.roastRemainderKg != null || store.groundRemainderKg != null
           ? ` ${formatQty(store.roastRemainderKg ?? "0")} kg of roast coffee and ${formatQty(store.groundRemainderKg ?? "0")} kg of ground coffee are still unpackaged.`
           : parseFloat(store.remainderKg) > 0
@@ -919,38 +963,33 @@ function SalesStorePanel({
         <table className="frappe-list-table">
           <thead>
             <tr>
-              <th>Coffee</th>
-              <th>Package</th>
+              <th>Product</th>
               <th>Produced</th>
               <th>Sold</th>
               <th>On hand</th>
-              <th>Lot</th>
             </tr>
           </thead>
           <tbody>
-            {store.packs.map((pack) => (
-              <tr key={pack.lotId}>
-                <td>
-                  {pack.kind === "GROUND"
-                    ? "Ground"
-                    : pack.kind === "ROAST"
-                      ? "Roast"
-                      : "Roast & ground"}
-                </td>
-                <td>{pack.sizeKg} kg</td>
-                <td className="tabular-nums">{pack.produced}</td>
-                <td className="tabular-nums">{formatQty(pack.sold)}</td>
-                <td className="tabular-nums">{formatQty(pack.onHand)}</td>
-                <td>
-                  <Link
-                    href={`/lots/${pack.lotId}`}
-                    className="text-[var(--frappe-primary)] hover:underline"
-                  >
-                    {pack.lotCode}
-                  </Link>
-                </td>
-              </tr>
-            ))}
+            {rows.map((row) => {
+              const kgOnHand = row.onHand * row.sizeKg;
+              return (
+                <tr key={row.key}>
+                  <td>
+                    <div className="font-medium">
+                      {row.coffee} {row.sizeKg} kg
+                    </div>
+                    <div className="text-xs text-[var(--frappe-text-muted)]">
+                      {formatQty(row.onHand)}{" "}
+                      {row.onHand === 1 ? "pack" : "packs"} ·{" "}
+                      {formatQty(kgOnHand)} kg available
+                    </div>
+                  </td>
+                  <td className="tabular-nums">{formatQty(row.produced)}</td>
+                  <td className="tabular-nums">{formatQty(row.sold)}</td>
+                  <td className="tabular-nums">{formatQty(row.onHand)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

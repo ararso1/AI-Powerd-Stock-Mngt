@@ -24,6 +24,9 @@ import { LotEvent } from '../database/entities/lot-event.entity';
 import { ProcessRun } from '../database/entities/process-run.entity';
 import { SaleLine } from '../database/entities/sale-line.entity';
 import { User } from '../database/entities/user.entity';
+import {
+  packagedCoffeeDisplayName,
+} from '../common/utils/coffee-pack.util';
 import { StockService } from '../inventory/stock.service';
 import { SubmitLocalStageDto } from './dto/local-stage.dto';
 import {
@@ -541,7 +544,7 @@ export class LocalMarketWorkflowService {
     if (count1 > 0) {
       const item = await this.ensureItem(manager, {
         sku: 'COF-ROAST-1KG',
-        description: 'Roast & ground 1 kg',
+        description: packagedCoffeeDisplayName('ROAST', 1),
         unit: 'pcs',
         itemType: ItemType.FINISHED,
       });
@@ -570,7 +573,7 @@ export class LocalMarketWorkflowService {
     if (countHalf > 0) {
       const item = await this.ensureItem(manager, {
         sku: 'COF-ROAST-500',
-        description: 'Roast & ground 0.5 kg',
+        description: packagedCoffeeDisplayName('ROAST', 0.5),
         unit: 'pcs',
         itemType: ItemType.FINISHED,
       });
@@ -704,10 +707,10 @@ export class LocalMarketWorkflowService {
               count: count1,
               sizeKg: 1 as const,
               sku: stream.kind === 'ROAST' ? 'COF-ROAST-1KG' : 'COF-GROUND-1KG',
-              description:
-                stream.kind === 'ROAST'
-                  ? 'Roast coffee 1 kg'
-                  : 'Ground coffee 1 kg',
+              description: packagedCoffeeDisplayName(
+                stream.kind === 'ROAST' ? 'ROAST' : 'GROUND',
+                1,
+              ),
               code:
                 stream.kind === 'ROAST'
                   ? `${run.runNumber}-ROAST-1KG`
@@ -721,10 +724,10 @@ export class LocalMarketWorkflowService {
               sizeKg: 0.5 as const,
               sku:
                 stream.kind === 'ROAST' ? 'COF-ROAST-500' : 'COF-GROUND-500',
-              description:
-                stream.kind === 'ROAST'
-                  ? 'Roast coffee 0.5 kg'
-                  : 'Ground coffee 0.5 kg',
+              description: packagedCoffeeDisplayName(
+                stream.kind === 'ROAST' ? 'ROAST' : 'GROUND',
+                0.5,
+              ),
               code:
                 stream.kind === 'ROAST'
                   ? `${run.runNumber}-ROAST-500`
@@ -1103,7 +1106,22 @@ export class LocalMarketWorkflowService {
   ) {
     const repo = manager.getRepository(Item);
     const existing = await repo.findOne({ where: { sku: spec.sku } });
-    if (existing) return existing;
+    if (existing) {
+      let dirty = false;
+      if (existing.description !== spec.description) {
+        existing.description = spec.description;
+        dirty = true;
+      }
+      if (existing.unit !== spec.unit) {
+        existing.unit = spec.unit;
+        dirty = true;
+      }
+      if (existing.itemType !== spec.itemType) {
+        existing.itemType = spec.itemType;
+        dirty = true;
+      }
+      return dirty ? repo.save(existing) : existing;
+    }
     return repo.save(repo.create(spec));
   }
 

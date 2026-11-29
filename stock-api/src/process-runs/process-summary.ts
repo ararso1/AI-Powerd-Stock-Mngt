@@ -126,11 +126,19 @@ export function kgAtCurrentStage(run: ProcessRun): number {
 
 function packLabel(pack: LocalStagePack): string {
   const size =
-    pack.sizeKg === 0.5 ? '0.5 kg' : pack.sizeKg === 1 ? '1 kg' : `${pack.sizeKg} kg`;
+    pack.sizeKg === 0.5
+      ? '0.5 kg'
+      : pack.sizeKg === 1
+        ? '1 kg'
+        : `${pack.sizeKg} kg`;
   const sku = pack.sku?.toUpperCase() ?? '';
-  if (pack.kind === 'GROUND' || sku.includes('GROUND')) return `Ground ${size}`;
-  if (pack.kind === 'ROAST' || sku.includes('ROAST')) return `Roast ${size}`;
-  return `Packaged ${size}`;
+  if (pack.kind === 'GROUND' || sku.includes('GROUND')) {
+    return `Ground coffee ${size}`;
+  }
+  if (pack.kind === 'ROAST' || sku.includes('ROAST')) {
+    return `Roast coffee ${size}`;
+  }
+  return `Packaged coffee ${size}`;
 }
 
 function workflowKey(workflow: PurchaseType | null): string {

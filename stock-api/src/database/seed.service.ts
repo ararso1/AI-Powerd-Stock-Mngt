@@ -36,6 +36,7 @@ import {
   ProcessOperationType,
   PurchaseType,
 } from '../common/enums';
+import { LOCAL_PACK_CATALOG } from '../common/utils/coffee-pack.util';
 
 const DEMO_PASSWORD = 'Demo@123';
 
@@ -491,15 +492,23 @@ export class SeedService implements OnModuleInit {
       );
     }
 
-    if (!(await this.itemRepo.findOne({ where: { sku: 'COF-ROAST-1KG' } }))) {
-      await this.itemRepo.save(
-        this.itemRepo.create({
-          sku: 'COF-ROAST-1KG',
-          description: 'Roasted coffee 1 kg package',
-          unit: 'pcs',
-          itemType: ItemType.FINISHED,
-        }),
-      );
+    for (const pack of LOCAL_PACK_CATALOG) {
+      const existing = await this.itemRepo.findOne({ where: { sku: pack.sku } });
+      if (!existing) {
+        await this.itemRepo.save(
+          this.itemRepo.create({
+            sku: pack.sku,
+            description: pack.description,
+            unit: 'pcs',
+            itemType: ItemType.FINISHED,
+          }),
+        );
+      } else if (existing.description !== pack.description) {
+        existing.description = pack.description;
+        existing.unit = 'pcs';
+        existing.itemType = ItemType.FINISHED;
+        await this.itemRepo.save(existing);
+      }
     }
 
     if (!(await this.itemRepo.findOne({ where: { sku: 'COF-FLOUR' } }))) {

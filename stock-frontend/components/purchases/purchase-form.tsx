@@ -6,6 +6,7 @@ import { QuickSupplierDialog } from "@/components/suppliers/quick-supplier-dialo
 import { QuickLotDialog } from "@/components/lots/create-lot-dialog";
 import { EntitySelectField } from "@/components/shared/entity-select-field";
 import { PaymentFields } from "@/components/shared/payment-fields";
+import { WithholdingPaymentSummary } from "@/components/shared/withholding-payment-summary";
 import { SearchSelect } from "@/components/shared/search-select";
 import { Input } from "@/components/ui/input";
 import {
@@ -63,6 +64,7 @@ import {
   KG_PER_FARASULA,
   toStoredPurchaseLine,
 } from "@/lib/farasula";
+import { calculateSupplierWht } from "@/lib/supplier-wht";
 import { fetchSuppliers, partySelectOptions } from "@/lib/party-fetch";
 import { requestNotificationsRefresh } from "@/lib/notification-events";
 import type {
@@ -501,16 +503,21 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
     [lines]
   );
 
+  const whtPreview = useMemo(
+    () => calculateSupplierWht(purchaseTotal),
+    [purchaseTotal]
+  );
+
   const paidPreview = useMemo(() => {
     if (paymentMethod === "CREDIT") return 0;
     if (paymentMethod === "CASH" || paymentMethod === "BANK") {
-      return purchaseTotal;
+      return whtPreview.netPayable;
     }
     const paid = parseFloat(amountPaid);
     return Number.isNaN(paid) ? 0 : paid;
-  }, [paymentMethod, purchaseTotal, amountPaid]);
+  }, [paymentMethod, whtPreview.netPayable, amountPaid]);
 
-  const creditPreview = Math.max(0, purchaseTotal - paidPreview);
+  const creditPreview = Math.max(0, whtPreview.netPayable - paidPreview);
 
   const dataLoading =
     (suppliers === null && suppliersLoading) ||
@@ -675,9 +682,9 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
         toast.error("Enter the amount paid now");
         return;
       }
-      if (!(paid < purchaseTotal)) {
+      if (!(paid < whtPreview.netPayable)) {
         toast.error(
-          "Partial payment must be less than the total (use Bank transfer for full payment)"
+          "Partial payment must be less than the net payable after 3% WHT (use Bank/Cash for full net payment)"
         );
         return;
       }
@@ -848,7 +855,7 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                 onCreditDueDateChange={setCreditDueDate}
                 amountPaid={amountPaid}
                 onAmountPaidChange={setAmountPaid}
-                amountPaidHint="Remaining balance stays as supplier credit"
+                amountPaidHint="Enter cash/bank paid toward the net payable (after 3% WHT). Remaining stays as supplier credit"
                 creditDueRequired={!notesOnly && paymentMode === "PARTIAL"}
                 amountPaidRequired={!notesOnly && paymentMode === "PARTIAL"}
                 disabled={notesOnly}
@@ -997,28 +1004,12 @@ export function PurchaseForm({ purchase }: { purchase?: Purchase }) {
                 )}
 
                 {purchaseTotal > 0 ? (
-                  <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-lg border border-[var(--frappe-border)] bg-[var(--frappe-section-head)]/60 px-3 py-3">
-                    <div className="min-w-0 text-sm text-[var(--frappe-text-muted)]">
-                      <span>Paid {formatMoney(paidPreview.toFixed(2))}</span>
-                      {creditPreview > 0.009 ? (
-                        <>
-                          <span className="mx-1.5 text-[var(--frappe-border)]">
-                            ·
-                          </span>
-                          <span>
-                            Credit {formatMoney(creditPreview.toFixed(2))}
-                          </span>
-                        </>
-                      ) : null}
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-[var(--frappe-text-muted)]">
-                        Total
-                      </p>
-                      <p className="text-lg font-semibold tabular-nums text-[var(--frappe-text)]">
-                        {formatMoney(purchaseTotal.toFixed(2))}
-                      </p>
-                    </div>
+                  <div className="mt-4">
+                    <WithholdingPaymentSummary
+                      wht={whtPreview}
+                      paid={paidPreview}
+                      credit={creditPreview}
+                    />
                   </div>
                 ) : null}
               </FrappeSection>

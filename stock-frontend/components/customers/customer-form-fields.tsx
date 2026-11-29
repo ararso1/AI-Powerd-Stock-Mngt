@@ -225,12 +225,12 @@ export function CustomerFormFields({
 
       <EntityFormCard
         title="Documents"
-        description="Optional trade license and vertical agreement uploads."
+        description="Optional — you can register the customer without uploading these."
       >
         <EntityFormGrid>
           <FrappeField
             label="License"
-            hint="JPEG, PNG, WebP, or PDF · max 10MB"
+            hint="Optional · JPEG, PNG, WebP, or PDF · max 10MB"
           >
             <div className="space-y-2">
               {existingLicense ? (
@@ -279,7 +279,7 @@ export function CustomerFormFields({
 
           <FrappeField
             label="Vertical agreement"
-            hint="JPEG, PNG, WebP, or PDF · max 10MB"
+            hint="Optional · JPEG, PNG, WebP, or PDF · max 10MB"
           >
             <div className="space-y-2">
               {existingVerticalAgreement ? (

@@ -75,6 +75,8 @@ export interface InventoryListTotals {
 export interface PurchaseListTotals {
   subtotal: string;
   total: string;
+  whtAmount?: string;
+  netPayable?: string;
   paidAmount?: string;
 }
 
@@ -450,7 +452,16 @@ export interface CreditRecord {
   >;
   purchase?: Pick<
     Purchase,
-    "id" | "total" | "subtotal" | "totalAmount" | "createdAt" | "paymentMethod" | "status"
+    | "id"
+    | "total"
+    | "subtotal"
+    | "totalAmount"
+    | "createdAt"
+    | "paymentMethod"
+    | "status"
+    | "whtRate"
+    | "whtAmount"
+    | "netPayable"
   >;
   createdAt?: string;
   updatedAt?: string;
@@ -921,6 +932,12 @@ export interface Purchase {
   status?: DocumentStatus;
   subtotal?: string;
   total?: string;
+  /** Withholding tax rate (e.g. 0.03). */
+  whtRate?: string;
+  /** Withholding tax amount deducted from supplier payable. */
+  whtAmount?: string;
+  /** Net amount payable to supplier after WHT. */
+  netPayable?: string;
   paidAmount?: string;
   outstandingAmount?: string;
   /** True when additional supplier credit payments were posted after create. */

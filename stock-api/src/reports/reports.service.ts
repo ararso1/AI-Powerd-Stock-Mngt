@@ -259,40 +259,80 @@ export class ReportsService {
     const totals = await this.purchaseBaseQb(query)
       .select('COALESCE(SUM(purchase.subtotal::numeric), 0)', 'subtotal')
       .addSelect('COALESCE(SUM(purchase.total::numeric), 0)', 'total')
+      .addSelect('COALESCE(SUM(purchase.wht_amount::numeric), 0)', 'whtAmount')
+      .addSelect(
+        'COALESCE(SUM(purchase.net_payable::numeric), 0)',
+        'netPayable',
+      )
       .addSelect('COUNT(purchase.id)', 'count')
-      .getRawOne<{ subtotal: string; total: string; count: string }>();
+      .getRawOne<{
+        subtotal: string;
+        total: string;
+        whtAmount: string;
+        netPayable: string;
+        count: string;
+      }>();
 
     const byPaymentMethod = await this.purchaseBaseQb(query)
       .select('purchase.paymentMethod', 'paymentMethod')
       .addSelect('COUNT(purchase.id)', 'count')
-      .addSelect('COALESCE(SUM(purchase.total::numeric), 0)', 'total')
+      .addSelect('COALESCE(SUM(purchase.total::numeric), 0)', 'gross')
+      .addSelect('COALESCE(SUM(purchase.wht_amount::numeric), 0)', 'whtAmount')
+      .addSelect(
+        'COALESCE(SUM(purchase.net_payable::numeric), 0)',
+        'netPayable',
+      )
       .groupBy('purchase.paymentMethod')
-      .orderBy('total', 'DESC')
-      .getRawMany<{ paymentMethod: string; count: string; total: string }>();
+      .orderBy('gross', 'DESC')
+      .getRawMany<{
+        paymentMethod: string;
+        count: string;
+        gross: string;
+        whtAmount: string;
+        netPayable: string;
+      }>();
 
     const byLocation = await this.purchaseBaseQb(query)
       .leftJoin('purchase.location', 'location')
       .select('purchase.location_id', 'locationId')
       .addSelect('location.name', 'locationName')
       .addSelect('COUNT(purchase.id)', 'count')
-      .addSelect('COALESCE(SUM(purchase.total::numeric), 0)', 'total')
+      .addSelect('COALESCE(SUM(purchase.total::numeric), 0)', 'gross')
+      .addSelect('COALESCE(SUM(purchase.wht_amount::numeric), 0)', 'whtAmount')
+      .addSelect(
+        'COALESCE(SUM(purchase.net_payable::numeric), 0)',
+        'netPayable',
+      )
       .groupBy('purchase.location_id')
       .addGroupBy('location.name')
-      .orderBy('total', 'DESC')
+      .orderBy('gross', 'DESC')
       .getRawMany<{
         locationId: string;
         locationName: string;
         count: string;
-        total: string;
+        gross: string;
+        whtAmount: string;
+        netPayable: string;
       }>();
 
     const byPurchaseType = await this.purchaseBaseQb(query)
       .select('purchase.purchase_type', 'purchaseType')
       .addSelect('COUNT(purchase.id)', 'count')
-      .addSelect('COALESCE(SUM(purchase.total::numeric), 0)', 'total')
+      .addSelect('COALESCE(SUM(purchase.total::numeric), 0)', 'gross')
+      .addSelect('COALESCE(SUM(purchase.wht_amount::numeric), 0)', 'whtAmount')
+      .addSelect(
+        'COALESCE(SUM(purchase.net_payable::numeric), 0)',
+        'netPayable',
+      )
       .groupBy('purchase.purchase_type')
-      .orderBy('total', 'DESC')
-      .getRawMany<{ purchaseType: string; count: string; total: string }>();
+      .orderBy('gross', 'DESC')
+      .getRawMany<{
+        purchaseType: string;
+        count: string;
+        gross: string;
+        whtAmount: string;
+        netPayable: string;
+      }>();
 
     return {
       currency: this.currency(),
@@ -301,22 +341,34 @@ export class ReportsService {
         count: parseInt(totals?.count ?? '0', 10),
         subtotal: parseFloat(totals?.subtotal ?? '0').toFixed(2),
         total: parseFloat(totals?.total ?? '0').toFixed(2),
+        gross: parseFloat(totals?.total ?? '0').toFixed(2),
+        whtAmount: parseFloat(totals?.whtAmount ?? '0').toFixed(2),
+        netPayable: parseFloat(totals?.netPayable ?? '0').toFixed(2),
       },
       byPaymentMethod: byPaymentMethod.map((row) => ({
         paymentMethod: row.paymentMethod,
         count: parseInt(row.count, 10),
-        total: parseFloat(row.total).toFixed(2),
+        gross: parseFloat(row.gross).toFixed(2),
+        whtAmount: parseFloat(row.whtAmount).toFixed(2),
+        netPayable: parseFloat(row.netPayable).toFixed(2),
+        total: parseFloat(row.gross).toFixed(2),
       })),
       byLocation: byLocation.map((row) => ({
         locationId: row.locationId,
         locationName: row.locationName,
         count: parseInt(row.count, 10),
-        total: parseFloat(row.total).toFixed(2),
+        gross: parseFloat(row.gross).toFixed(2),
+        whtAmount: parseFloat(row.whtAmount).toFixed(2),
+        netPayable: parseFloat(row.netPayable).toFixed(2),
+        total: parseFloat(row.gross).toFixed(2),
       })),
       byPurchaseType: byPurchaseType.map((row) => ({
         purchaseType: row.purchaseType,
         count: parseInt(row.count, 10),
-        total: parseFloat(row.total).toFixed(2),
+        gross: parseFloat(row.gross).toFixed(2),
+        whtAmount: parseFloat(row.whtAmount).toFixed(2),
+        netPayable: parseFloat(row.netPayable).toFixed(2),
+        total: parseFloat(row.gross).toFixed(2),
       })),
     };
   }
@@ -572,6 +624,11 @@ export class ReportsService {
       .addSelect('supplier.name', 'supplierName')
       .addSelect('COUNT(purchase.id)', 'purchaseCount')
       .addSelect('COALESCE(SUM(purchase.total::numeric), 0)', 'totalPurchased')
+      .addSelect('COALESCE(SUM(purchase.wht_amount::numeric), 0)', 'whtAmount')
+      .addSelect(
+        'COALESCE(SUM(purchase.net_payable::numeric), 0)',
+        'netPayable',
+      )
       .groupBy('supplier.id')
       .addGroupBy('supplier.name')
       .orderBy('totalPurchased', 'DESC');
@@ -581,6 +638,8 @@ export class ReportsService {
       supplierName: string;
       purchaseCount: string;
       totalPurchased: string;
+      whtAmount: string;
+      netPayable: string;
     }>();
 
     return {
@@ -591,6 +650,8 @@ export class ReportsService {
         supplierName: row.supplierName,
         purchaseCount: parseInt(row.purchaseCount, 10),
         totalPurchased: parseFloat(row.totalPurchased).toFixed(2),
+        whtAmount: parseFloat(row.whtAmount).toFixed(2),
+        netPayable: parseFloat(row.netPayable).toFixed(2),
       })),
     };
   }
@@ -713,6 +774,7 @@ export class ReportsService {
     return {
       currency: this.currency(),
       period: this.period(query.from, query.to),
+      note: 'Supplier credit balances are net after 3% withholding tax.',
       totals: {
         customerOutstanding: customerOutstanding.toFixed(2),
         supplierOutstanding: supplierOutstanding.toFixed(2),

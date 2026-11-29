@@ -767,7 +767,7 @@ export class CreditsService implements OnModuleInit {
           direction: 'out',
           description:
             dto.notes?.trim() ||
-            `Supplier credit payment ${id.slice(0, 8)}`,
+            `Supplier credit payment ${id.slice(0, 8)} (net after WHT)`,
           refType: 'supplier_credit_payment',
           refId: id,
           createdById: userId,

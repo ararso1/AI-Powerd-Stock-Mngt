@@ -21,6 +21,13 @@ import {
   ResetPasswordDto,
 } from './dto/forgot-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import {
+  addDuration,
+  parseDurationMs,
+} from '../common/utils/duration.util';
+
+/** Default absolute session length when JWT_RT_EXPIRES_IN is missing/invalid. */
+const DEFAULT_SESSION_MS = 6 * 60 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
@@ -79,7 +86,12 @@ export class AuthService {
     stored.isRevoked = true;
     await this.refreshRepo.save(stored);
 
-    const tokens = await this.issueTokens(user.id, user.email);
+    // Keep the original absolute session end — do not extend past login + 6h.
+    const tokens = await this.issueTokens(
+      user.id,
+      user.email,
+      stored.expiresAt,
+    );
     return { user: this.toUserProfile(user), ...tokens };
   }
 
@@ -273,27 +285,48 @@ export class AuthService {
     };
   }
 
-  private async issueTokens(userId: string, email: string) {
+  private async issueTokens(
+    userId: string,
+    email: string,
+    absoluteSessionEnd?: Date,
+  ) {
+    const now = new Date();
+    const refreshConfigured = this.config.get<string>('jwt.refreshExpiresIn');
+    const sessionEnd =
+      absoluteSessionEnd ??
+      addDuration(now, refreshConfigured, DEFAULT_SESSION_MS);
+    const remainingMs = sessionEnd.getTime() - now.getTime();
+    if (remainingMs <= 1_000) {
+      throw new UnauthorizedException('Session expired');
+    }
+
     const payload = { sub: userId, email };
+    const remainingSeconds = Math.max(1, Math.floor(remainingMs / 1000));
+    const refreshExpiresIn = absoluteSessionEnd
+      ? `${remainingSeconds}s`
+      : (refreshConfigured ?? '6h');
+    const accessConfigured =
+      this.config.get<string>('jwt.accessExpiresIn') ?? '15m';
+    const accessMs = parseDurationMs(accessConfigured, 15 * 60 * 1000);
+    const accessExpiresIn =
+      accessMs > remainingMs ? `${remainingSeconds}s` : accessConfigured;
+
     const [accessToken, refreshToken] = await Promise.all([
       this.jwt.signAsync(payload, {
         secret: this.config.get<string>('jwt.accessSecret'),
-        expiresIn: this.config.get('jwt.accessExpiresIn'),
+        expiresIn: accessExpiresIn,
       }),
       this.jwt.signAsync(payload, {
         secret: this.config.get<string>('jwt.refreshSecret'),
-        expiresIn: this.config.get('jwt.refreshExpiresIn'),
+        expiresIn: refreshExpiresIn,
       }),
     ]);
-
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
 
     await this.refreshRepo.save(
       this.refreshRepo.create({
         userId,
         token: refreshToken,
-        expiresAt,
+        expiresAt: sessionEnd,
       }),
     );
 

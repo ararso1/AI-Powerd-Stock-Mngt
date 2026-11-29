@@ -47,7 +47,37 @@ export class Purchase extends UuidBaseEntity {
   @Column({ type: 'decimal', precision: 14, scale: 2, default: 0 })
   total: string;
 
-  /** Amount paid at purchase (cash/bank = total; credit starts at 0). */
+  /** Withholding tax rate applied to gross (e.g. 0.03 = 3%). */
+  @Column({
+    name: 'wht_rate',
+    type: 'decimal',
+    precision: 5,
+    scale: 4,
+    default: 0.03,
+  })
+  whtRate: string;
+
+  /** Withholding tax amount deducted from supplier payable. */
+  @Column({
+    name: 'wht_amount',
+    type: 'decimal',
+    precision: 14,
+    scale: 2,
+    default: 0,
+  })
+  whtAmount: string;
+
+  /** Net amount payable to the supplier after WHT (cash + credit). */
+  @Column({
+    name: 'net_payable',
+    type: 'decimal',
+    precision: 14,
+    scale: 2,
+    default: 0,
+  })
+  netPayable: string;
+
+  /** Cash paid to the supplier at purchase (against net payable). */
   @Column({
     name: 'paid_amount',
     type: 'decimal',

@@ -28,6 +28,10 @@ import {
   paginatedQueryBuilder,
   sumFilteredQueryBuilder,
 } from '../common/utils/query.util';
+import {
+  calculateSupplierWht,
+  SUPPLIER_WHT_RATE,
+} from '../common/utils/supplier-wht.util';
 import { PurchaseListQueryDto } from './dto/purchase-list-query.dto';
 import { BankLedgerService } from '../banks/bank-ledger.service';
 import { BanksService } from '../banks/banks.service';
@@ -75,6 +79,14 @@ export class PurchasesService {
           sql: 'COALESCE(SUM(purchase.subtotal::numeric), 0)',
         },
         { key: 'total', sql: 'COALESCE(SUM(purchase.total::numeric), 0)' },
+        {
+          key: 'whtAmount',
+          sql: 'COALESCE(SUM(purchase.wht_amount::numeric), 0)',
+        },
+        {
+          key: 'netPayable',
+          sql: 'COALESCE(SUM(purchase.net_payable::numeric), 0)',
+        },
         {
           key: 'paidAmount',
           sql: 'COALESCE(SUM(purchase.paid_amount::numeric), 0)',
@@ -174,11 +186,14 @@ export class PurchasesService {
   }
 
   private serializeListRow(purchase: Purchase) {
-    const total = parseFloat(purchase.total);
+    const wht = this.whtForPurchase(purchase);
     const paid = parseFloat(purchase.paidAmount ?? '0');
-    const outstanding = this.outstandingFor(purchase, total, paid);
+    const outstanding = this.outstandingFor(purchase, wht.netPayable, paid);
     return {
       ...purchase,
+      whtRate: wht.whtRate.toFixed(4),
+      whtAmount: wht.whtAmount.toFixed(2),
+      netPayable: wht.netPayable.toFixed(2),
       outstandingAmount: outstanding.toFixed(2),
       creditDueDate: purchase.credit?.dueDate ?? null,
       supplierCredit: purchase.credit ?? null,
@@ -190,14 +205,17 @@ export class PurchasesService {
     hasCreditPayments: boolean,
     qualityResults: ReturnType<PurchaseQualityService['serialize']>[] = [],
   ) {
-    const total = parseFloat(purchase.total);
+    const wht = this.whtForPurchase(purchase);
     const paid = parseFloat(purchase.paidAmount ?? '0');
-    const outstanding = this.outstandingFor(purchase, total, paid);
+    const outstanding = this.outstandingFor(purchase, wht.netPayable, paid);
     const qualityByLine = new Map(
       qualityResults.map((q) => [q.purchaseLineId, q]),
     );
     return {
       ...purchase,
+      whtRate: wht.whtRate.toFixed(4),
+      whtAmount: wht.whtAmount.toFixed(2),
+      netPayable: wht.netPayable.toFixed(2),
       lines: (purchase.lines ?? []).map((line) => ({
         ...line,
         quality: qualityByLine.get(line.id) ?? null,
@@ -210,7 +228,26 @@ export class PurchasesService {
     };
   }
 
-  private outstandingFor(purchase: Purchase, total: number, paid: number) {
+  private whtForPurchase(purchase: Purchase) {
+    const gross = parseFloat(purchase.total ?? purchase.subtotal ?? '0');
+    const storedRate = parseFloat(purchase.whtRate ?? String(SUPPLIER_WHT_RATE));
+    const rate = Number.isFinite(storedRate) ? storedRate : SUPPLIER_WHT_RATE;
+    const stored = calculateSupplierWht(gross, rate);
+    if (
+      purchase.netPayable != null &&
+      purchase.whtAmount != null &&
+      Number.isFinite(parseFloat(purchase.netPayable))
+    ) {
+      return {
+        ...stored,
+        whtAmount: parseFloat(purchase.whtAmount),
+        netPayable: parseFloat(purchase.netPayable),
+      };
+    }
+    return stored;
+  }
+
+  private outstandingFor(purchase: Purchase, netPayable: number, paid: number) {
     if (
       purchase.paymentMethod === PaymentMethod.CREDIT ||
       purchase.paymentMethod === PaymentMethod.PARTIAL
@@ -218,7 +255,7 @@ export class PurchasesService {
       if (purchase.credit) {
         return parseFloat(purchase.credit.balance);
       }
-      return Math.max(0, total - paid);
+      return Math.max(0, netPayable - paid);
     }
     return 0;
   }
@@ -431,12 +468,12 @@ export class PurchasesService {
 
   private resolveAmountPaid(
     method: PaymentMethod,
-    total: number,
+    netPayable: number,
     amountPaid?: number,
   ): number {
     if (method === PaymentMethod.CREDIT) return 0;
     if (method === PaymentMethod.CASH || method === PaymentMethod.BANK) {
-      return total;
+      return netPayable;
     }
     if (method === PaymentMethod.PARTIAL) {
       if (amountPaid === undefined || amountPaid === null) {
@@ -444,14 +481,14 @@ export class PurchasesService {
           'amountPaid is required for partially paid purchases',
         );
       }
-      if (!(amountPaid > 0) || !(amountPaid < total)) {
+      if (!(amountPaid > 0) || !(amountPaid < netPayable)) {
         throw new BadRequestException(
-          'amountPaid must be greater than 0 and less than the purchase total',
+          'amountPaid must be greater than 0 and less than the net payable after 3% withholding tax',
         );
       }
       return amountPaid;
     }
-    return total;
+    return netPayable;
   }
 
   private async hasSubsequentCreditPayments(
@@ -569,9 +606,10 @@ export class PurchasesService {
         (sum, l) => sum + l.quantity * l.unitPrice,
         0,
       );
+      const wht = calculateSupplierWht(subtotal);
       const amountPaid = this.resolveAmountPaid(
         paymentMethod,
-        subtotal,
+        wht.netPayable,
         dto.amountPaid !== undefined
           ? dto.amountPaid
           : paymentMethod === PaymentMethod.PARTIAL
@@ -615,8 +653,11 @@ export class PurchasesService {
       purchase.purchaseType = purchaseType;
       purchase.paymentMethod = paymentMethod;
       purchase.bankAccountId = bankAccountId ?? null;
-      purchase.subtotal = subtotal.toFixed(2);
-      purchase.total = subtotal.toFixed(2);
+      purchase.subtotal = wht.gross.toFixed(2);
+      purchase.total = wht.gross.toFixed(2);
+      purchase.whtRate = wht.whtRate.toFixed(4);
+      purchase.whtAmount = wht.whtAmount.toFixed(2);
+      purchase.netPayable = wht.netPayable.toFixed(2);
       purchase.paidAmount = amountPaid.toFixed(2);
       purchase.notes = notes;
       purchase.lines = this.toPurchaseLines(lines);
@@ -642,8 +683,8 @@ export class PurchasesService {
             direction: 'out',
             description:
               paymentMethod === PaymentMethod.PARTIAL
-                ? `Purchase ${purchase.id} (partial payment)`
-                : `Purchase ${purchase.id}`,
+                ? `Purchase ${purchase.id} (partial · net after 3% WHT)`
+                : `Purchase ${purchase.id} (net after 3% WHT)`,
             refType: 'purchase',
             refId: purchase.id,
             createdById: userId,
@@ -653,12 +694,12 @@ export class PurchasesService {
       }
 
       if (this.createsSupplierCredit(paymentMethod)) {
-        const balance = Math.max(0, subtotal - amountPaid);
+        const balance = Math.max(0, wht.netPayable - amountPaid);
         await creditRepo.save(
           creditRepo.create({
             supplierId,
             purchaseId: purchase.id,
-            amount: subtotal.toFixed(2),
+            amount: wht.netPayable.toFixed(2),
             paidAmount: amountPaid.toFixed(2),
             balance: balance.toFixed(2),
             status:
@@ -751,14 +792,15 @@ export class PurchasesService {
       (sum, l) => sum + l.quantity * l.unitPrice,
       0,
     );
+    const wht = calculateSupplierWht(subtotal);
     const amountPaid = this.resolveAmountPaid(
       dto.paymentMethod,
-      subtotal,
+      wht.netPayable,
       dto.amountPaid,
     );
 
     if (this.createsSupplierCredit(dto.paymentMethod)) {
-      const creditPortion = subtotal - amountPaid;
+      const creditPortion = wht.netPayable - amountPaid;
       if (creditPortion > 0) {
         await this.creditsService.assertSupplierWithinLimit(
           dto.supplierId,
@@ -794,8 +836,11 @@ export class PurchasesService {
           purchaseType: dto.purchaseType,
           paymentMethod: dto.paymentMethod,
           bankAccountId: dto.bankAccountId ?? null,
-          subtotal: subtotal.toFixed(2),
-          total: subtotal.toFixed(2),
+          subtotal: wht.gross.toFixed(2),
+          total: wht.gross.toFixed(2),
+          whtRate: wht.whtRate.toFixed(4),
+          whtAmount: wht.whtAmount.toFixed(2),
+          netPayable: wht.netPayable.toFixed(2),
           paidAmount: amountPaid.toFixed(2),
           notes: dto.notes ?? null,
           status: needsApproval
@@ -827,7 +872,9 @@ export class PurchasesService {
         steps: approvalSteps,
         metadata: {
           reference: purchaseId.slice(0, 8),
-          total: subtotal.toFixed(2),
+          total: wht.gross.toFixed(2),
+          netPayable: wht.netPayable.toFixed(2),
+          whtAmount: wht.whtAmount.toFixed(2),
           locationId: dto.locationId,
         },
       });
@@ -931,7 +978,7 @@ export class PurchasesService {
   ) {
     const creditRepo = manager.getRepository(SupplierCredit);
     const amountPaid = parseFloat(purchase.paidAmount);
-    const subtotal = parseFloat(purchase.total);
+    const wht = this.whtForPurchase(purchase);
 
     await this.applyReceiveLines(
       manager,
@@ -956,8 +1003,8 @@ export class PurchasesService {
           direction: 'out',
           description:
             purchase.paymentMethod === PaymentMethod.PARTIAL
-              ? `Purchase ${purchase.id} (partial payment)`
-              : `Purchase ${purchase.id}`,
+              ? `Purchase ${purchase.id} (partial · net after 3% WHT)`
+              : `Purchase ${purchase.id} (net after 3% WHT)`,
           refType: 'purchase',
           refId: purchase.id,
           createdById: userId ?? undefined,
@@ -967,12 +1014,12 @@ export class PurchasesService {
     }
 
     if (this.createsSupplierCredit(purchase.paymentMethod)) {
-      const balance = Math.max(0, subtotal - amountPaid);
+      const balance = Math.max(0, wht.netPayable - amountPaid);
       await creditRepo.save(
         creditRepo.create({
           supplierId: purchase.supplierId,
           purchaseId: purchase.id,
-          amount: subtotal.toFixed(2),
+          amount: wht.netPayable.toFixed(2),
           paidAmount: amountPaid.toFixed(2),
           balance: balance.toFixed(2),
           status:

@@ -23,6 +23,7 @@ import {
   documentTotal,
   paymentMethodLabel,
 } from "@/lib/document-utils";
+import { calculateSupplierWht, formatWhtPercent } from "@/lib/supplier-wht";
 import { purchaseTypeLabel } from "@/lib/purchases";
 import {
   processStatusLabel,
@@ -289,16 +290,36 @@ export function PurchaseDetail({ purchase }: { purchase: Purchase }) {
               />
             ) : null}
             <DetailField
-              label="Total amount"
+              label="Gross amount"
               value={formatMoney(documentTotal(purchase))}
             />
             <DetailField
-              label="Paid"
+              label={`Withholding tax (${formatWhtPercent(
+                parseFloat(purchase.whtRate ?? "0.03") || 0.03
+              )})`}
+              value={formatMoney(
+                purchase.whtAmount ??
+                  calculateSupplierWht(
+                    parseFloat(documentTotal(purchase))
+                  ).whtAmount.toFixed(2)
+              )}
+            />
+            <DetailField
+              label="Net payable"
+              value={formatMoney(
+                purchase.netPayable ??
+                  calculateSupplierWht(
+                    parseFloat(documentTotal(purchase))
+                  ).netPayable.toFixed(2)
+              )}
+            />
+            <DetailField
+              label="Paid to supplier"
               value={formatMoney(
                 purchase.paidAmount ??
                   (purchase.paymentMethod === "CREDIT"
                     ? "0"
-                    : documentTotal(purchase))
+                    : purchase.netPayable ?? documentTotal(purchase))
               )}
             />
             <DetailField

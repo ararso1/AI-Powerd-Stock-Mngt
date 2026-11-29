@@ -41,6 +41,11 @@ import {
   buildCreditsSuppliersListPath,
 } from "@/lib/list-query";
 import { formatMoney, formatDate, errorMessage } from "@/lib/format";
+import {
+  calculateSupplierWht,
+  formatWhtPercent,
+  SUPPLIER_WHT_RATE,
+} from "@/lib/supplier-wht";
 import type {
   BankAccount,
   CreditAgingReport,
@@ -180,7 +185,7 @@ function creditColumns(
     },
     {
       key: "amount",
-      header: "Invoice",
+      header: partyKey === "supplier" ? "Net payable" : "Invoice",
       className: "text-right",
       cell: (r: CreditRecord) => formatMoney(r.amount),
     },
@@ -410,7 +415,7 @@ export default function CreditsPage() {
                 <ListPageTotals
                   items={[
                     {
-                      label: "Invoice",
+                      label: "Net payable",
                       value: formatMoney(supplierList.totals.amount),
                     },
                     {
@@ -659,6 +664,29 @@ function PaymentButton({
   const outstanding = creditBalance(credit);
   const party =
     type === "customer" ? credit.customer?.name : credit.supplier?.name;
+  const supplierWht =
+    type === "supplier" && credit.purchase
+      ? (() => {
+          const gross = parseFloat(
+            credit.purchase.total ?? credit.purchase.totalAmount ?? "0"
+          );
+          const rate =
+            parseFloat(credit.purchase.whtRate ?? String(SUPPLIER_WHT_RATE)) ||
+            SUPPLIER_WHT_RATE;
+          if (
+            credit.purchase.whtAmount != null &&
+            credit.purchase.netPayable != null
+          ) {
+            return {
+              gross: Number.isFinite(gross) ? gross : 0,
+              whtRate: rate,
+              whtAmount: parseFloat(credit.purchase.whtAmount),
+              netPayable: parseFloat(credit.purchase.netPayable),
+            };
+          }
+          return calculateSupplierWht(Number.isFinite(gross) ? gross : 0, rate);
+        })()
+      : null;
   const { data: banks } = useFetch(
     () => apiList<BankAccount>("/banks/accounts"),
     []
@@ -726,8 +754,30 @@ function PaymentButton({
                 </p>
               ) : null}
               <div className="rounded border border-[var(--frappe-border)] bg-[var(--frappe-section-head)] px-3 py-2 text-sm">
+                {supplierWht ? (
+                  <>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[var(--frappe-text-muted)]">
+                        Gross
+                      </span>
+                      <span className="tabular-nums">
+                        {formatMoney(supplierWht.gross.toFixed(2))}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[var(--frappe-text-muted)]">
+                        WHT {formatWhtPercent(supplierWht.whtRate)}
+                      </span>
+                      <span className="tabular-nums">
+                        {formatMoney(supplierWht.whtAmount.toFixed(2))}
+                      </span>
+                    </div>
+                  </>
+                ) : null}
                 <div className="flex justify-between gap-2">
-                  <span className="text-[var(--frappe-text-muted)]">Invoice</span>
+                  <span className="text-[var(--frappe-text-muted)]">
+                    {type === "supplier" ? "Net payable" : "Invoice"}
+                  </span>
                   <span className="tabular-nums">{formatMoney(credit.amount)}</span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -740,6 +790,12 @@ function PaymentButton({
                   <span>Outstanding</span>
                   <span className="tabular-nums">{formatMoney(outstanding)}</span>
                 </div>
+                {type === "supplier" ? (
+                  <p className="mt-1 text-xs text-[var(--frappe-text-muted)]">
+                    Amounts are net after {formatWhtPercent()} supplier
+                    withholding tax. Settlements pay the supplier only.
+                  </p>
+                ) : null}
                 {credit.dueDate ? (
                   <p className="mt-1 text-xs text-[var(--frappe-text-muted)]">
                     Due {formatDate(credit.dueDate)}

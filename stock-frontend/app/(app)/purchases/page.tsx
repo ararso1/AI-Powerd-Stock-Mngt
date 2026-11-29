@@ -18,6 +18,7 @@ import { documentTotal, paymentMethodLabel } from "@/lib/document-utils";
 import { kgToFarasula } from "@/lib/farasula";
 import { buildPurchasesListPath } from "@/lib/list-query";
 import { purchaseTypeLabel } from "@/lib/purchases";
+import { calculateSupplierWht } from "@/lib/supplier-wht";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -44,6 +45,8 @@ type PurchaseRow = Pick<
   | "total"
   | "subtotal"
   | "totalAmount"
+  | "whtAmount"
+  | "netPayable"
   | "createdAt"
   | "supplier"
   | "location"
@@ -163,8 +166,23 @@ export default function PurchasesPage() {
           {totals ? (
             <ListPageTotals
               items={[
-                { label: "Subtotal", value: formatMoney(totals.subtotal) },
-                { label: "Total", value: formatMoney(totals.total) },
+                { label: "Gross", value: formatMoney(totals.total) },
+                ...(totals.whtAmount != null
+                  ? [
+                      {
+                        label: "WHT 3%",
+                        value: formatMoney(totals.whtAmount),
+                      },
+                    ]
+                  : []),
+                ...(totals.netPayable != null
+                  ? [
+                      {
+                        label: "Net payable",
+                        value: formatMoney(totals.netPayable),
+                      },
+                    ]
+                  : []),
                 ...(totals.paidAmount != null
                   ? [
                       {
@@ -256,9 +274,35 @@ export default function PurchasesPage() {
               },
               {
                 key: "total",
-                header: "Total",
+                header: "Gross",
                 className: "text-right",
                 cell: (r) => formatMoney(documentTotal(r)),
+              },
+              {
+                key: "whtAmount",
+                header: "WHT 3%",
+                className: "text-right",
+                cell: (r) => {
+                  const fallback = calculateSupplierWht(
+                    parseFloat(documentTotal(r))
+                  );
+                  return formatMoney(
+                    r.whtAmount ?? fallback.whtAmount.toFixed(2)
+                  );
+                },
+              },
+              {
+                key: "netPayable",
+                header: "Net payable",
+                className: "text-right",
+                cell: (r) => {
+                  const fallback = calculateSupplierWht(
+                    parseFloat(documentTotal(r))
+                  );
+                  return formatMoney(
+                    r.netPayable ?? fallback.netPayable.toFixed(2)
+                  );
+                },
               },
             ]}
           />

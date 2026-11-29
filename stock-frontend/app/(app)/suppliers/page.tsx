@@ -41,7 +41,7 @@ import { supplierTypeLabel } from "@/lib/suppliers";
 import type { Supplier } from "@/lib/types";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
 import { toast } from "sonner";
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
 function DeleteSupplierButton({
   supplier,
@@ -247,10 +247,27 @@ export default function SuppliersPage() {
               {
                 key: "actions",
                 header: "",
-                className: "w-16 text-right",
+                className: "w-24 text-right",
                 cell: (r) => (
                   <PermissionGate permission="suppliers.write">
-                    <DeleteSupplierButton supplier={r} onSuccess={reload} />
+                    <div className="flex items-center justify-end gap-0.5">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="size-8"
+                        asChild
+                      >
+                        <Link
+                          href={`/suppliers/${r.id}/edit`}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Edit ${r.name}`}
+                        >
+                          <PencilIcon className="size-4" />
+                        </Link>
+                      </Button>
+                      <DeleteSupplierButton supplier={r} onSuccess={reload} />
+                    </div>
                   </PermissionGate>
                 ),
               },

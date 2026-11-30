@@ -284,7 +284,7 @@ export default function PurchasesPage() {
                 className: "text-right",
                 cell: (r) => {
                   const fallback = calculateSupplierWht(
-                    parseFloat(documentTotal(r))
+                    parseFloat(documentTotal(r) ?? "0")
                   );
                   return formatMoney(
                     r.whtAmount ?? fallback.whtAmount.toFixed(2)
@@ -297,7 +297,7 @@ export default function PurchasesPage() {
                 className: "text-right",
                 cell: (r) => {
                   const fallback = calculateSupplierWht(
-                    parseFloat(documentTotal(r))
+                    parseFloat(documentTotal(r) ?? "0")
                   );
                   return formatMoney(
                     r.netPayable ?? fallback.netPayable.toFixed(2)

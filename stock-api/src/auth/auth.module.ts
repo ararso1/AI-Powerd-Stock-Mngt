@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { parseDurationMs } from '../common/utils/duration.util';
 import jwtConfig from '../config/jwt.config';
 import { PasswordResetToken } from '../database/entities/password-reset-token.entity';
 import { RefreshToken } from '../database/entities/refresh-token.entity';
@@ -20,10 +21,18 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     JwtModule.registerAsync({
       imports: [ConfigModule.forFeature(jwtConfig)],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('jwt.accessSecret'),
-        signOptions: { expiresIn: config.get('jwt.accessExpiresIn') },
-      }),
+      useFactory: (config: ConfigService) => {
+        const accessMs = parseDurationMs(
+          config.get<string>('jwt.accessExpiresIn'),
+          15 * 60 * 1000,
+        );
+        return {
+          secret: config.get<string>('jwt.accessSecret'),
+          signOptions: {
+            expiresIn: Math.max(1, Math.floor(accessMs / 1000)),
+          },
+        };
+      },
     }),
     TypeOrmModule.forFeature([User, RefreshToken, PasswordResetToken]),
   ],

@@ -302,14 +302,23 @@ export class AuthService {
 
     const payload = { sub: userId, email };
     const remainingSeconds = Math.max(1, Math.floor(remainingMs / 1000));
+    // Use numeric seconds — @types/jsonwebtoken expects `number | StringValue`, not plain string.
     const refreshExpiresIn = absoluteSessionEnd
-      ? `${remainingSeconds}s`
-      : (refreshConfigured ?? '6h');
+      ? remainingSeconds
+      : Math.max(
+          1,
+          Math.floor(
+            parseDurationMs(refreshConfigured ?? '6h', DEFAULT_SESSION_MS) /
+              1000,
+          ),
+        );
     const accessConfigured =
       this.config.get<string>('jwt.accessExpiresIn') ?? '15m';
     const accessMs = parseDurationMs(accessConfigured, 15 * 60 * 1000);
     const accessExpiresIn =
-      accessMs > remainingMs ? `${remainingSeconds}s` : accessConfigured;
+      accessMs > remainingMs
+        ? remainingSeconds
+        : Math.max(1, Math.floor(accessMs / 1000));
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwt.signAsync(payload, {

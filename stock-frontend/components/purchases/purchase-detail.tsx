@@ -300,7 +300,7 @@ export function PurchaseDetail({ purchase }: { purchase: Purchase }) {
               value={formatMoney(
                 purchase.whtAmount ??
                   calculateSupplierWht(
-                    parseFloat(documentTotal(purchase))
+                    parseFloat(documentTotal(purchase) ?? "0")
                   ).whtAmount.toFixed(2)
               )}
             />
@@ -309,7 +309,7 @@ export function PurchaseDetail({ purchase }: { purchase: Purchase }) {
               value={formatMoney(
                 purchase.netPayable ??
                   calculateSupplierWht(
-                    parseFloat(documentTotal(purchase))
+                    parseFloat(documentTotal(purchase) ?? "0")
                   ).netPayable.toFixed(2)
               )}
             />

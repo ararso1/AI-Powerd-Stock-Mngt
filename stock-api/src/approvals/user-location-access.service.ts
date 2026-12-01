@@ -75,7 +75,9 @@ export class UserLocationAccessService {
   }
 
   isAdminRole(roleName: string | null | undefined): boolean {
-    return roleName === ROLE_NAMES.ADMIN;
+    return (
+      roleName === ROLE_NAMES.SUPER_ADMIN || roleName === ROLE_NAMES.ADMIN
+    );
   }
 
   async findActiveUsersByRoleNames(roleNames: string[]): Promise<User[]> {

@@ -11,7 +11,11 @@ export function hasPerm(access: DashboardAccess, ...codes: string[]): boolean {
 }
 
 export function canViewExport(access: DashboardAccess): boolean {
-  return hasPerm(access, 'export.read') || access.roleName === 'Admin';
+  return (
+    hasPerm(access, 'export.read') ||
+    access.roleName === 'Admin' ||
+    access.roleName === 'Super Admin'
+  );
 }
 
 export function canViewLocal(access: DashboardAccess): boolean {
@@ -24,7 +28,9 @@ export function canViewLocal(access: DashboardAccess): boolean {
       'sales.read',
       'purchase.read',
       'lot.read',
-    ) || access.roleName === 'Admin'
+    ) ||
+    access.roleName === 'Admin' ||
+    access.roleName === 'Super Admin'
   );
 }
 

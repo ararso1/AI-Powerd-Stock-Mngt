@@ -34,20 +34,28 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { errorMessage, formatDate, formatMoney } from "@/lib/format";
 import {
   agingRiskBadgeVariant,
   customerMarketLabel,
   customerTypeLabel,
 } from "@/lib/customers";
+import {
+  deleteActionLabel,
+  deleteConfirmDescription,
+  isSuperAdmin,
+} from "@/lib/permissions";
 import type { Customer } from "@/lib/types";
 import { useFetch } from "@/hooks/use-fetch";
 import { toast } from "sonner";
 
 export default function CustomerProfilePage() {
+  const { user } = useAuth();
   const params = useParams();
   const router = useRouter();
   const id = typeof params.id === "string" ? params.id : "";
+  const hard = isSuperAdmin(user);
   const [deleting, setDeleting] = useState(false);
 
   const {
@@ -71,7 +79,9 @@ export default function CustomerProfilePage() {
     setDeleting(true);
     try {
       await api(`/customers/${customer.id}`, { method: "DELETE" });
-      toast.success("Customer deactivated");
+      toast.success(
+        hard ? "Customer permanently deleted" : "Customer deactivated"
+      );
       router.push("/customers");
     } catch (err) {
       toast.error(errorMessage(err));
@@ -174,15 +184,17 @@ export default function CustomerProfilePage() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <FrappeButtonSecondary type="button">
-                          Delete
+                          {deleteActionLabel(user)}
                         </FrappeButtonSecondary>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Delete customer?</AlertDialogTitle>
+                          <AlertDialogTitle>
+                            {deleteActionLabel(user)} customer?
+                          </AlertDialogTitle>
                           <AlertDialogDescription>
-                            “{customer.name}” will be marked inactive. Credit and
-                            sales history remain available.
+                            “{customer.name}”.{" "}
+                            {deleteConfirmDescription(user, "This customer")}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -191,7 +203,9 @@ export default function CustomerProfilePage() {
                             disabled={deleting}
                             onClick={() => void handleDelete()}
                           >
-                            {deleting ? "Deleting…" : "Delete"}
+                            {deleting
+                              ? "Deleting…"
+                              : deleteActionLabel(user)}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -237,7 +251,19 @@ export default function CustomerProfilePage() {
                   value={dash(customer.contactPerson)}
                 />
                 <PartyDetailField label="Phone" value={dash(customer.phone)} />
+                {isInternational ? (
+                  <PartyDetailField
+                    label="Alternate phone"
+                    value={dash(customer.alternatePhone)}
+                  />
+                ) : null}
                 <PartyDetailField label="Email" value={dash(customer.email)} />
+                {!isInternational ? (
+                  <PartyDetailField
+                    label="TIN"
+                    value={dash(customer.tinNumber)}
+                  />
+                ) : null}
                 <PartyDetailField
                   label="Country"
                   value={dash(
@@ -262,22 +288,40 @@ export default function CustomerProfilePage() {
             </PartyProfileCard>
 
             {isInternational ? (
-              <PartyProfileCard title="Export defaults">
-                <PartyDetailGrid>
-                  <PartyDetailField
-                    label="Currency"
-                    value={dash(customer.preferredCurrency)}
-                  />
-                  <PartyDetailField
-                    label="Incoterm"
-                    value={dash(customer.preferredIncoterm)}
-                  />
-                  <PartyDetailField
-                    label="Destination port"
-                    value={dash(customer.destinationPort)}
-                  />
-                </PartyDetailGrid>
-              </PartyProfileCard>
+              <>
+                <PartyProfileCard title="Buyer identity">
+                  <PartyDetailGrid>
+                    <PartyDetailField
+                      label="Organization"
+                      value={dash(customer.organizationName)}
+                    />
+                    <PartyDetailField
+                      label="Buyer code"
+                      value={dash(customer.buyerCode)}
+                    />
+                    <PartyDetailField
+                      label="Registration / license no."
+                      value={dash(customer.tradeLicenseNumber)}
+                    />
+                  </PartyDetailGrid>
+                </PartyProfileCard>
+                <PartyProfileCard title="Export defaults">
+                  <PartyDetailGrid>
+                    <PartyDetailField
+                      label="Currency"
+                      value={dash(customer.preferredCurrency)}
+                    />
+                    <PartyDetailField
+                      label="Incoterm"
+                      value={dash(customer.preferredIncoterm)}
+                    />
+                    <PartyDetailField
+                      label="Destination port"
+                      value={dash(customer.destinationPort)}
+                    />
+                  </PartyDetailGrid>
+                </PartyProfileCard>
+              </>
             ) : null}
 
             <PartyProfileCard

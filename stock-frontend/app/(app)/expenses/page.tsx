@@ -34,8 +34,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, apiBlob } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { apiList } from "@/lib/list-response";
 import { buildExpensesListPath } from "@/lib/list-query";
+import {
+  deleteActionLabel,
+  deleteConfirmDescription,
+  isSuperAdmin,
+} from "@/lib/permissions";
 import {
   bankAccountSelectOptions,
   bankAccountsUrl,
@@ -232,14 +238,18 @@ function DeleteExpenseButton({
   expense: Expense;
   onSuccess: () => void;
 }) {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const hard = isSuperAdmin(user);
 
   async function handleDelete() {
     setDeleting(true);
     try {
       await api(`/expenses/${expense.id}`, { method: "DELETE" });
-      toast.success("Expense deleted");
+      toast.success(
+        hard ? "Expense permanently deleted" : "Expense deactivated"
+      );
       setOpen(false);
       onSuccess();
     } catch (err) {
@@ -264,15 +274,15 @@ function DeleteExpenseButton({
           className="size-8 text-destructive"
         >
           <Trash2Icon className="size-4" />
-          <span className="sr-only">Delete</span>
+          <span className="sr-only">{deleteActionLabel(user)}</span>
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete expense?</AlertDialogTitle>
+          <AlertDialogTitle>{deleteActionLabel(user)} expense?</AlertDialogTitle>
           <AlertDialogDescription>
-            “{label}” will be removed and the linked bank/cash balance will be
-            reversed. This cannot be undone.
+            “{label}”. Bank/cash will be reversed.{" "}
+            {deleteConfirmDescription(user, "This expense")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -285,7 +295,7 @@ function DeleteExpenseButton({
               void handleDelete();
             }}
           >
-            {deleting ? "Deleting…" : "Delete"}
+            {deleting ? "Deleting…" : deleteActionLabel(user)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

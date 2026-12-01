@@ -205,7 +205,7 @@ export class DashboardService {
   private unrestrictedAccess(): DashboardAccess {
     return {
       userId: '',
-      roleName: 'Admin',
+      roleName: 'Super Admin',
       locationIds: null,
       permissions: new Set([
         'inventory.read',
@@ -216,6 +216,7 @@ export class DashboardService {
         'bank.read',
         'credit.read',
         'profit_loss.read',
+        'data.hard_delete',
         'reports.read',
         'lot.read',
         'dashboard.read',

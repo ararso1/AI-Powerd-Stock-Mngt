@@ -34,7 +34,6 @@ import { cn } from "@/lib/utils";
 
 export type CustomerDocDrafts = {
   license: File | null;
-  verticalAgreement: File | null;
 };
 
 export function CustomerFormFields({
@@ -47,7 +46,6 @@ export function CustomerFormFields({
   onDocumentsChange,
   existingAgreements = [],
   existingLicense,
-  existingVerticalAgreement,
   onRemoveExistingAgreement,
   showActiveToggle = false,
   autoFocusName = false,
@@ -65,7 +63,6 @@ export function CustomerFormFields({
   onDocumentsChange: (next: CustomerDocDrafts) => void;
   existingAgreements?: CustomerDocument[];
   existingLicense?: CustomerDocument | null;
-  existingVerticalAgreement?: CustomerDocument | null;
   onRemoveExistingAgreement?: (id: string) => void;
   showActiveToggle?: boolean;
   autoFocusName?: boolean;
@@ -155,10 +152,24 @@ export function CustomerFormFields({
             <Input
               value={values.phone}
               onChange={(e) => onChange("phone", e.target.value)}
-              placeholder="+251…"
+              placeholder={isInternational ? "+1…" : "+251…"}
               inputMode="tel"
             />
           </FrappeField>
+
+          {isInternational ? (
+            <FrappeField
+              label="Alternate phone"
+              hint="Secondary contact or WhatsApp line"
+            >
+              <Input
+                value={values.alternatePhone}
+                onChange={(e) => onChange("alternatePhone", e.target.value)}
+                placeholder="Optional"
+                inputMode="tel"
+              />
+            </FrappeField>
+          ) : null}
 
           <FrappeField label="Email">
             <Input
@@ -168,6 +179,19 @@ export function CustomerFormFields({
               placeholder="name@example.com"
             />
           </FrappeField>
+
+          {!isInternational ? (
+            <FrappeField
+              label="TIN"
+              hint="Tax Identification Number for local customers"
+            >
+              <Input
+                value={values.tinNumber}
+                onChange={(e) => onChange("tinNumber", e.target.value)}
+                placeholder="e.g. 0000000000"
+              />
+            </FrappeField>
+          ) : null}
         </EntityFormGrid>
       </EntityFormCard>
 
@@ -223,207 +247,206 @@ export function CustomerFormFields({
         </EntityFormGrid>
       </EntityFormCard>
 
-      <EntityFormCard
-        title="Documents"
-        description="Optional — you can register the customer without uploading these."
-      >
-        <EntityFormGrid>
-          <FrappeField
-            label="License"
-            hint="Optional · JPEG, PNG, WebP, or PDF · max 10MB"
-          >
-            <div className="space-y-2">
-              {existingLicense ? (
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--frappe-border)] px-3 py-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-[var(--frappe-text)]">
-                      {existingLicense.title || existingLicense.originalName}
-                    </p>
-                    <p className="text-[11px] text-[var(--frappe-text-muted)]">
-                      {existingLicense.originalName} ·{" "}
-                      {formatFileSize(existingLicense.sizeBytes)}
-                    </p>
-                  </div>
-                  {onRemoveExistingAgreement ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="text-destructive"
-                      onClick={() =>
-                        onRemoveExistingAgreement(existingLicense.id)
-                      }
-                    >
-                      <Trash2Icon className="size-3.5" />
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-              <Input
-                type="file"
-                accept=".pdf,image/jpeg,image/png,image/webp,application/pdf"
-                onChange={(e) =>
-                  onDocumentsChange({
-                    ...documents,
-                    license: e.target.files?.[0] ?? null,
-                  })
-                }
-              />
-              {documents.license ? (
-                <p className="text-[11px] text-[var(--frappe-text-muted)]">
-                  Selected: {documents.license.name}
-                </p>
-              ) : null}
-            </div>
-          </FrappeField>
-
-          <FrappeField
-            label="Vertical agreement"
-            hint="Optional · JPEG, PNG, WebP, or PDF · max 10MB"
-          >
-            <div className="space-y-2">
-              {existingVerticalAgreement ? (
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--frappe-border)] px-3 py-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-[var(--frappe-text)]">
-                      {existingVerticalAgreement.title ||
-                        existingVerticalAgreement.originalName}
-                    </p>
-                    <p className="text-[11px] text-[var(--frappe-text-muted)]">
-                      {existingVerticalAgreement.originalName} ·{" "}
-                      {formatFileSize(existingVerticalAgreement.sizeBytes)}
-                    </p>
-                  </div>
-                  {onRemoveExistingAgreement ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="text-destructive"
-                      onClick={() =>
-                        onRemoveExistingAgreement(existingVerticalAgreement.id)
-                      }
-                    >
-                      <Trash2Icon className="size-3.5" />
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-              <Input
-                type="file"
-                accept=".pdf,image/jpeg,image/png,image/webp,application/pdf"
-                onChange={(e) =>
-                  onDocumentsChange({
-                    ...documents,
-                    verticalAgreement: e.target.files?.[0] ?? null,
-                  })
-                }
-              />
-              {documents.verticalAgreement ? (
-                <p className="text-[11px] text-[var(--frappe-text-muted)]">
-                  Selected: {documents.verticalAgreement.name}
-                </p>
-              ) : null}
-            </div>
-          </FrappeField>
-        </EntityFormGrid>
-      </EntityFormCard>
-
-      {isInternational ? (
+      {!isInternational ? (
         <EntityFormCard
-          title="Export defaults"
-          description="Used when creating export contracts for this buyer."
+          title="Documents"
+          description="Optional — you can register the customer without uploading these."
         >
           <EntityFormGrid>
-            <FrappeField label="Preferred currency" required>
-              <Select
-                value={currencySelectValue}
-                onValueChange={(code) => {
-                  if (code === "OTHER") {
-                    onChange(
-                      "preferredCurrency",
-                      isKnownPreferredCurrency(values.preferredCurrency)
-                        ? ""
-                        : values.preferredCurrency
-                    );
-                    return;
-                  }
-                  onChange("preferredCurrency", code);
-                }}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select currency" />
-                </SelectTrigger>
-                <SelectContent>
-                  {CUSTOMER_PREFERRED_CURRENCY_OPTIONS.map((option) => (
-                    <SelectItem key={option.code} value={option.code}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FrappeField>
-
-            <FrappeField label="Preferred Incoterm">
-              <Select
-                value={values.preferredIncoterm || "__none__"}
-                onValueChange={(v) =>
-                  onChange("preferredIncoterm", v === "__none__" ? "" : v)
-                }
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select…" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">Not set</SelectItem>
-                  {INCOTERM_OPTIONS.map((term) => (
-                    <SelectItem key={term} value={term}>
-                      {term}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FrappeField>
-
-            {showCustomCurrency ? (
-              <FrappeField
-                label="Other currency code"
-                required
-                hint="ISO 3-letter code"
-                className="sm:col-span-2"
-              >
-                <Input
-                  value={
-                    isKnownPreferredCurrency(values.preferredCurrency)
-                      ? ""
-                      : values.preferredCurrency
-                  }
-                  onChange={(e) =>
-                    onChange(
-                      "preferredCurrency",
-                      e.target.value.toUpperCase().replace(/[^A-Z]/g, "")
-                    )
-                  }
-                  maxLength={3}
-                  placeholder="e.g. CAD"
-                  required
-                />
-              </FrappeField>
-            ) : null}
-
             <FrappeField
-              label="Destination port / city"
-              className="sm:col-span-2"
+              label="License"
+              hint="Optional · JPEG, PNG, WebP, or PDF · max 10MB"
             >
-              <Input
-                value={values.destinationPort}
-                onChange={(e) => onChange("destinationPort", e.target.value)}
-                placeholder="e.g. Yokohama"
-              />
+              <div className="space-y-2">
+                {existingLicense ? (
+                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--frappe-border)] px-3 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm text-[var(--frappe-text)]">
+                        {existingLicense.title || existingLicense.originalName}
+                      </p>
+                      <p className="text-[11px] text-[var(--frappe-text-muted)]">
+                        {existingLicense.originalName} ·{" "}
+                        {formatFileSize(existingLicense.sizeBytes)}
+                      </p>
+                    </div>
+                    {onRemoveExistingAgreement ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="text-destructive"
+                        onClick={() =>
+                          onRemoveExistingAgreement(existingLicense.id)
+                        }
+                      >
+                        <Trash2Icon className="size-3.5" />
+                      </Button>
+                    ) : null}
+                  </div>
+                ) : null}
+                <Input
+                  type="file"
+                  accept=".pdf,image/jpeg,image/png,image/webp,application/pdf"
+                  onChange={(e) =>
+                    onDocumentsChange({
+                      ...documents,
+                      license: e.target.files?.[0] ?? null,
+                    })
+                  }
+                />
+                {documents.license ? (
+                  <p className="text-[11px] text-[var(--frappe-text-muted)]">
+                    Selected: {documents.license.name}
+                  </p>
+                ) : null}
+              </div>
             </FrappeField>
           </EntityFormGrid>
         </EntityFormCard>
-      ) : null}
+      ) : (
+        <>
+          <EntityFormCard
+            title="Buyer identity"
+            description="Company details used on export contracts, ECTA, and shipping docs."
+          >
+            <EntityFormGrid>
+              <FrappeField
+                label="Organization / company"
+                hint="Legal name if different from the display name"
+                className="sm:col-span-2"
+              >
+                <Input
+                  value={values.organizationName}
+                  onChange={(e) =>
+                    onChange("organizationName", e.target.value)
+                  }
+                  placeholder="e.g. Pacific Roasters Ltd"
+                />
+              </FrappeField>
+
+              <FrappeField
+                label="Buyer code"
+                hint="Internal or ECTA / buyer reference code"
+              >
+                <Input
+                  value={values.buyerCode}
+                  onChange={(e) => onChange("buyerCode", e.target.value)}
+                  placeholder="e.g. BUY-JP-01"
+                />
+              </FrappeField>
+
+              <FrappeField
+                label="Registration / license no."
+                hint="Foreign trade or company registration number"
+              >
+                <Input
+                  value={values.tradeLicenseNumber}
+                  onChange={(e) =>
+                    onChange("tradeLicenseNumber", e.target.value)
+                  }
+                  placeholder="Optional"
+                />
+              </FrappeField>
+            </EntityFormGrid>
+          </EntityFormCard>
+
+          <EntityFormCard
+            title="Export defaults"
+            description="Pre-fills new export contracts for this buyer."
+          >
+            <EntityFormGrid>
+              <FrappeField label="Preferred currency" required>
+                <Select
+                  value={currencySelectValue}
+                  onValueChange={(code) => {
+                    if (code === "OTHER") {
+                      onChange(
+                        "preferredCurrency",
+                        isKnownPreferredCurrency(values.preferredCurrency)
+                          ? ""
+                          : values.preferredCurrency
+                      );
+                      return;
+                    }
+                    onChange("preferredCurrency", code);
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select currency" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CUSTOMER_PREFERRED_CURRENCY_OPTIONS.map((option) => (
+                      <SelectItem key={option.code} value={option.code}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FrappeField>
+
+              <FrappeField label="Preferred Incoterm">
+                <Select
+                  value={values.preferredIncoterm || "__none__"}
+                  onValueChange={(v) =>
+                    onChange("preferredIncoterm", v === "__none__" ? "" : v)
+                  }
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">Not set</SelectItem>
+                    {INCOTERM_OPTIONS.map((term) => (
+                      <SelectItem key={term} value={term}>
+                        {term}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FrappeField>
+
+              {showCustomCurrency ? (
+                <FrappeField
+                  label="Other currency code"
+                  required
+                  hint="ISO 3-letter code"
+                  className="sm:col-span-2"
+                >
+                  <Input
+                    value={
+                      isKnownPreferredCurrency(values.preferredCurrency)
+                        ? ""
+                        : values.preferredCurrency
+                    }
+                    onChange={(e) =>
+                      onChange(
+                        "preferredCurrency",
+                        e.target.value.toUpperCase().replace(/[^A-Z]/g, "")
+                      )
+                    }
+                    maxLength={3}
+                    placeholder="e.g. CAD"
+                    required
+                  />
+                </FrappeField>
+              ) : null}
+
+              <FrappeField
+                label="Destination port / city"
+                className="sm:col-span-2"
+              >
+                <Input
+                  value={values.destinationPort}
+                  onChange={(e) =>
+                    onChange("destinationPort", e.target.value)
+                  }
+                  placeholder="e.g. Yokohama"
+                />
+              </FrappeField>
+            </EntityFormGrid>
+          </EntityFormCard>
+        </>
+      )}
 
       <EntityFormCard
         title="Credit & notes"

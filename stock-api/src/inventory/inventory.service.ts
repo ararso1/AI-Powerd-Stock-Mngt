@@ -8,6 +8,10 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import * as XLSX from 'xlsx';
 import { DataSource, Not, Repository } from 'typeorm';
 import {
+  DeleteActor,
+  DeletePolicyService,
+} from '../common/delete-policy.service';
+import {
   LotEventType,
   LotStatus,
   StockAdjustmentDirection,
@@ -65,6 +69,7 @@ export class InventoryService {
     private readonly dataSource: DataSource,
     private readonly stockService: StockService,
     private readonly lowStockService: LowStockService,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   async findAll(query: InventoryListQueryDto) {
@@ -549,10 +554,14 @@ export class InventoryService {
     });
   }
 
-  async remove(id: string) {
+  async remove(id: string, actor?: DeleteActor) {
     const stock = await this.findOne(id);
-    await this.stockRepo.remove(stock);
-    return { success: true };
+    if (this.deletePolicy.canHardDelete(actor)) {
+      await this.stockRepo.remove(stock);
+      return { success: true, mode: 'hard' as const };
+    }
+    await this.stockRepo.softRemove(stock);
+    return { success: true, mode: 'soft' as const };
   }
 
   async bulkImport(locationId: string, file: UploadedExcelFile) {

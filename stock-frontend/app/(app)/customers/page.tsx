@@ -37,7 +37,13 @@ import {
 import { api } from "@/lib/api";
 import { buildListPath } from "@/lib/list-query";
 import { errorMessage, formatMoney } from "@/lib/format";
+import { useAuth } from "@/lib/auth";
 import { customerMarketLabel, customerTypeLabel } from "@/lib/customers";
+import {
+  deleteActionLabel,
+  deleteConfirmDescription,
+  isSuperAdmin,
+} from "@/lib/permissions";
 import type { Customer, CustomerMarket } from "@/lib/types";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
 import { toast } from "sonner";
@@ -51,13 +57,19 @@ function DeleteCustomerButton({
   customer: Customer;
   onSuccess: () => void;
 }) {
+  const { user } = useAuth();
   const [deleting, setDeleting] = useState(false);
+  const hard = isSuperAdmin(user);
 
   async function handleDelete() {
     setDeleting(true);
     try {
       await api(`/customers/${customer.id}`, { method: "DELETE" });
-      toast.success(`${customer.name} deactivated`);
+      toast.success(
+        hard
+          ? `${customer.name} permanently deleted`
+          : `${customer.name} deactivated`
+      );
       onSuccess();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -82,10 +94,9 @@ function DeleteCustomerButton({
       </AlertDialogTrigger>
       <AlertDialogContent onClick={(e) => e.stopPropagation()}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete customer?</AlertDialogTitle>
+          <AlertDialogTitle>{deleteActionLabel(user)} customer?</AlertDialogTitle>
           <AlertDialogDescription>
-            “{customer.name}” will be marked inactive. Sales and credit history
-            are preserved.
+            “{customer.name}”. {deleteConfirmDescription(user, "This customer")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -94,7 +105,7 @@ function DeleteCustomerButton({
             disabled={deleting}
             onClick={() => void handleDelete()}
           >
-            {deleting ? "Deleting…" : "Delete"}
+            {deleting ? "Deleting…" : deleteActionLabel(user)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

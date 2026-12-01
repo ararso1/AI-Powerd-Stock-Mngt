@@ -16,6 +16,10 @@ import {
 import { ApprovalsService } from '../approvals/approvals.service';
 import { UserLocationAccessService } from '../approvals/user-location-access.service';
 import {
+  DeleteActor,
+  DeletePolicyService,
+} from '../common/delete-policy.service';
+import {
   ApprovalEntityType,
   CoffeeForm,
   ItemType,
@@ -103,6 +107,7 @@ export class ProcessRunsService implements OnModuleInit {
     @Inject(forwardRef(() => ApprovalsService))
     private readonly approvals: ApprovalsService,
     private readonly locationAccess: UserLocationAccessService,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   async onModuleInit() {
@@ -1414,11 +1419,18 @@ export class ProcessRunsService implements OnModuleInit {
     return { rolledBack: true, id };
   }
 
-  /** Delete a run and reverse the stock it moved, including later stages. */
-  async remove(id: string) {
-    const run = await this.findOne(id);
-    await this.eraseRun(run);
-    return { deleted: true, id };
+  /**
+   * Super Admin: permanently erase the run and reverse stock.
+   * Other roles: soft-cancel the run (status CANCELLED).
+   */
+  async remove(id: string, actor?: DeleteActor) {
+    if (this.deletePolicy.canHardDelete(actor)) {
+      const run = await this.findOne(id);
+      await this.eraseRun(run);
+      return { deleted: true, id, mode: 'hard' as const };
+    }
+    const cancelled = await this.cancel(id, actor?.userId ?? undefined);
+    return { ...cancelled, deleted: true, mode: 'soft' as const };
   }
 
   private async eraseRun(run: ProcessRun) {

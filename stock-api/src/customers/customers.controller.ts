@@ -19,6 +19,7 @@ import { memoryStorage } from 'multer';
 import type { Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../common/decorators/current-user.decorator';
+import { deleteActorFromUser } from '../common/delete-policy.service';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { CustomerDocumentKind, CustomerMarket } from '../common/enums';
@@ -88,8 +89,8 @@ export class CustomersController {
 
   @Delete(':id')
   @RequirePermissions('customers.write')
-  remove(@Param('id') id: string) {
-    return this.service.remove(id);
+  remove(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(id, deleteActorFromUser(user));
   }
 
   @Get(':id/documents')

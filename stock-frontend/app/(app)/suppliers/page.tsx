@@ -35,8 +35,14 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { buildListPath } from "@/lib/list-query";
 import { errorMessage } from "@/lib/format";
+import {
+  deleteActionLabel,
+  deleteConfirmDescription,
+  isSuperAdmin,
+} from "@/lib/permissions";
 import { supplierTypeLabel } from "@/lib/suppliers";
 import type { Supplier } from "@/lib/types";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
@@ -50,13 +56,19 @@ function DeleteSupplierButton({
   supplier: Supplier;
   onSuccess: () => void;
 }) {
+  const { user } = useAuth();
   const [deleting, setDeleting] = useState(false);
+  const hard = isSuperAdmin(user);
 
   async function handleDelete() {
     setDeleting(true);
     try {
       await api(`/suppliers/${supplier.id}`, { method: "DELETE" });
-      toast.success(`${supplier.name} deactivated`);
+      toast.success(
+        hard
+          ? `${supplier.name} permanently deleted`
+          : `${supplier.name} deactivated`
+      );
       onSuccess();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -77,7 +89,7 @@ function DeleteSupplierButton({
           title={
             supplier.isActive === false
               ? "Already inactive"
-              : "Deactivate supplier"
+              : deleteActionLabel(user)
           }
           onClick={(e) => e.stopPropagation()}
         >
@@ -86,11 +98,9 @@ function DeleteSupplierButton({
       </AlertDialogTrigger>
       <AlertDialogContent onClick={(e) => e.stopPropagation()}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete supplier?</AlertDialogTitle>
+          <AlertDialogTitle>{deleteActionLabel(user)} supplier?</AlertDialogTitle>
           <AlertDialogDescription>
-            “{supplier.name}” will be marked inactive and hidden from default
-            lists. Purchase history is preserved. You can reactivate from the
-            profile later.
+            “{supplier.name}”. {deleteConfirmDescription(user, "This supplier")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -99,7 +109,7 @@ function DeleteSupplierButton({
             disabled={deleting}
             onClick={() => void handleDelete()}
           >
-            {deleting ? "Deleting…" : "Delete"}
+            {deleting ? "Deleting…" : deleteActionLabel(user)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -33,16 +33,24 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { errorMessage, formatDate } from "@/lib/format";
+import {
+  deleteActionLabel,
+  deleteConfirmDescription,
+  isSuperAdmin,
+} from "@/lib/permissions";
 import { supplierTypeLabel } from "@/lib/suppliers";
 import type { Supplier } from "@/lib/types";
 import { useFetch } from "@/hooks/use-fetch";
 import { toast } from "sonner";
 
 export default function SupplierProfilePage() {
+  const { user } = useAuth();
   const params = useParams();
   const router = useRouter();
   const id = typeof params.id === "string" ? params.id : "";
+  const hard = isSuperAdmin(user);
   const [deleting, setDeleting] = useState(false);
 
   const {
@@ -63,7 +71,9 @@ export default function SupplierProfilePage() {
     setDeleting(true);
     try {
       await api(`/suppliers/${supplier.id}`, { method: "DELETE" });
-      toast.success("Supplier deactivated");
+      toast.success(
+        hard ? "Supplier permanently deleted" : "Supplier deactivated"
+      );
       router.push("/suppliers");
     } catch (err) {
       toast.error(errorMessage(err));
@@ -156,15 +166,17 @@ export default function SupplierProfilePage() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <FrappeButtonSecondary type="button">
-                          Delete
+                          {deleteActionLabel(user)}
                         </FrappeButtonSecondary>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Delete supplier?</AlertDialogTitle>
+                          <AlertDialogTitle>
+                            {deleteActionLabel(user)} supplier?
+                          </AlertDialogTitle>
                           <AlertDialogDescription>
-                            “{supplier.name}” will be marked inactive. Documents
-                            and purchase history remain available.
+                            “{supplier.name}”.{" "}
+                            {deleteConfirmDescription(user, "This supplier")}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -173,7 +185,9 @@ export default function SupplierProfilePage() {
                             disabled={deleting}
                             onClick={() => void handleDelete()}
                           >
-                            {deleting ? "Deleting…" : "Delete"}
+                            {deleting
+                              ? "Deleting…"
+                              : deleteActionLabel(user)}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>

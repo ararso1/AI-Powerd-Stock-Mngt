@@ -28,11 +28,9 @@ import type { Customer, CustomerMarket } from "@/lib/types";
 import { toast } from "sonner";
 
 const LICENSE_TITLE = "Trade license";
-const VERTICAL_AGREEMENT_TITLE = "Vertical agreement";
 
 const emptyDocs = (): CustomerDocDrafts => ({
   license: null,
-  verticalAgreement: null,
 });
 
 export function CustomerForm({
@@ -65,12 +63,6 @@ export function CustomerForm({
         d.kind === "OTHER" &&
         (d.title || "").toLowerCase() === LICENSE_TITLE.toLowerCase()
     ) ?? null;
-  const existingVerticalAgreement =
-    keptDocs.find(
-      (d) =>
-        d.kind === "OTHER" &&
-        (d.title || "").toLowerCase() === VERTICAL_AGREEMENT_TITLE.toLowerCase()
-    ) ?? null;
 
   const cancelHref = customer ? `/customers/${customer.id}` : "/customers";
 
@@ -83,6 +75,9 @@ export function CustomerForm({
 
   function setMarket(market: CustomerMarket) {
     setValues((v) => withCustomerMarket(v, market));
+    if (market === "INTERNATIONAL") {
+      setDocuments(emptyDocs());
+    }
   }
 
   async function syncDocuments(customerId: string) {
@@ -97,23 +92,13 @@ export function CustomerForm({
         )
       );
     }
-    if (documents.license) {
+    if (values.market === "LOCAL" && documents.license) {
       jobs.push(
         uploadCustomerDocument(
           customerId,
           "OTHER",
           documents.license,
           LICENSE_TITLE
-        )
-      );
-    }
-    if (documents.verticalAgreement) {
-      jobs.push(
-        uploadCustomerDocument(
-          customerId,
-          "OTHER",
-          documents.verticalAgreement,
-          VERTICAL_AGREEMENT_TITLE
         )
       );
     }
@@ -147,8 +132,7 @@ export function CustomerForm({
 
       const hasUploads =
         (values.customerType === "AGENT" && agreement.file) ||
-        documents.license ||
-        documents.verticalAgreement ||
+        (values.market === "LOCAL" && documents.license) ||
         removedDocIds.length;
       if (hasUploads) {
         await syncDocuments(saved.id);
@@ -191,7 +175,6 @@ export function CustomerForm({
         onDocumentsChange={setDocuments}
         existingAgreements={existingAgreements}
         existingLicense={existingLicense}
-        existingVerticalAgreement={existingVerticalAgreement}
         onRemoveExistingAgreement={(id) =>
           setRemovedDocIds((ids) => [...ids, id])
         }

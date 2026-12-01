@@ -9,6 +9,9 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import type { JwtPayload } from '../common/decorators/current-user.decorator';
+import { deleteActorFromUser } from '../common/delete-policy.service';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
@@ -47,7 +50,7 @@ export class LocationsController {
 
   @Delete(':id')
   @RequirePermissions('locations.write')
-  remove(@Param('id') id: string) {
-    return this.locationsService.remove(id);
+  remove(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.locationsService.remove(id, deleteActorFromUser(user));
   }
 }

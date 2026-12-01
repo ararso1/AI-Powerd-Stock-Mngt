@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -6,11 +7,16 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
+import {
+  DeleteActor,
+  DeletePolicyService,
+} from '../common/delete-policy.service';
 import { EmploymentStatus } from '../common/enums';
 import {
   applyIlikeSearch,
   paginatedQueryBuilder,
 } from '../common/utils/query.util';
+import { ROLE_NAMES } from '../database/constants/permissions';
 import { User } from '../database/entities/user.entity';
 import { UserLocation } from '../database/entities/user-location.entity';
 import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
@@ -23,6 +29,7 @@ export class UsersService {
     private readonly userRepo: Repository<User>,
     @InjectRepository(UserLocation)
     private readonly userLocationRepo: Repository<UserLocation>,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   async findAll(query: UserListQueryDto) {
@@ -154,13 +161,38 @@ export class UsersService {
     return this.findOne(id);
   }
 
-  async remove(id: string) {
-    const user = await this.userRepo.findOne({ where: { id } });
+  async remove(id: string, actor?: DeleteActor) {
+    const user = await this.userRepo.findOne({
+      where: { id },
+      relations: { role: true },
+    });
     if (!user) throw new NotFoundException('User not found');
+    if (actor?.userId && actor.userId === id) {
+      throw new BadRequestException('You cannot delete your own account');
+    }
+
+    if (this.deletePolicy.canHardDelete(actor)) {
+      await this.userLocationRepo.delete({ userId: id });
+      try {
+        await this.userRepo.remove(user);
+      } catch {
+        throw new ConflictException(
+          'Cannot permanently delete this user while sales, purchases, or other records still reference them. Deactivate the user instead.',
+        );
+      }
+      return { id, deleted: true, mode: 'hard' as const };
+    }
+
+    if (user.role?.name === ROLE_NAMES.SUPER_ADMIN) {
+      throw new BadRequestException(
+        'Only a Super Admin can permanently remove another Super Admin account',
+      );
+    }
+
     user.isActive = false;
     user.employmentStatus = EmploymentStatus.TERMINATED;
     await this.userRepo.save(user);
-    return this.findOne(id);
+    return { ...(await this.findOne(id)), mode: 'soft' as const };
   }
 
   private async assertUniqueEmployeeCode(

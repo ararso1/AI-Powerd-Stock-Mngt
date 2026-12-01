@@ -1,10 +1,15 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
+import {
+  DeleteActor,
+  DeletePolicyService,
+} from '../common/delete-policy.service';
 import {
   BankAccountType,
   BankTransactionType,
@@ -38,6 +43,7 @@ export class BanksService {
     @InjectRepository(BankTransaction)
     private readonly txRepo: Repository<BankTransaction>,
     private readonly ledger: BankLedgerService,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   computeLiquidityTotals(accounts: BankAccount[]): LiquidityTotals {
@@ -125,17 +131,29 @@ export class BanksService {
   }
 
   /**
-   * Soft-deletes a bank account (isActive=false). Ledger history and FKs from
-   * sales/purchases/expenses are preserved; the account drops out of payment pickers.
+   * Soft-deletes a bank account (isActive=false) for normal roles.
+   * Super Admin hard-deletes when the ledger has no rows left.
    */
-  async removeAccount(id: string) {
+  async removeAccount(id: string, actor?: DeleteActor) {
     const account = await this.findAccount(id);
+    if (this.deletePolicy.canHardDelete(actor)) {
+      const txCount = await this.txRepo.count({
+        where: { bankAccountId: id },
+      });
+      if (txCount > 0) {
+        throw new ConflictException(
+          'Cannot permanently delete a bank account with ledger history. Deactivate it instead, or clear transactions first.',
+        );
+      }
+      await this.accountRepo.remove(account);
+      return { id, deleted: true, mode: 'hard' as const };
+    }
     if (!account.isActive) {
-      return { id: account.id, deleted: true };
+      return { id: account.id, deleted: true, mode: 'soft' as const };
     }
     account.isActive = false;
     await this.accountRepo.save(account);
-    return { id: account.id, deleted: true };
+    return { id: account.id, deleted: true, mode: 'soft' as const };
   }
 
   /**

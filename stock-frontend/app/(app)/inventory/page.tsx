@@ -40,6 +40,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { buildInventoryListPath, buildLowStockListPath } from "@/lib/list-query";
 import {
   isLowStockRow,
@@ -47,6 +48,12 @@ import {
   reorderPointBodyValue,
 } from "@/lib/inventory-stock";
 import { formatMoney, formatQty, errorMessage } from "@/lib/format";
+import {
+  deleteActionLabel,
+  deleteConfirmDescription,
+  hasPermission,
+  isSuperAdmin,
+} from "@/lib/permissions";
 import type {
   CoffeeForm,
   InventoryListTotals,
@@ -78,8 +85,6 @@ import { ExportInventoryButton } from "@/components/inventory/export-inventory-b
 import { InventoryAdjustmentsPanel } from "@/components/inventory/inventory-adjustments-panel";
 import { InventoryMovementsPanel } from "@/components/inventory/inventory-movements-panel";
 import { StockAdjustDialog } from "@/components/inventory/stock-adjust-dialog";
-import { useAuth } from "@/lib/auth";
-import { hasPermission } from "@/lib/permissions";
 import { toast } from "sonner";
 import { PlusIcon, UploadIcon, PencilIcon, Trash2Icon } from "lucide-react";
 
@@ -900,13 +905,17 @@ function DeleteStockButton({
   id: string;
   onSuccess: () => void;
 }) {
+  const { user } = useAuth();
   const [deleting, setDeleting] = useState(false);
+  const hard = isSuperAdmin(user);
 
   async function handleDelete() {
     setDeleting(true);
     try {
       await api(`/inventory/${id}`, { method: "DELETE" });
-      toast.success("Deleted");
+      toast.success(
+        hard ? "Stock record permanently deleted" : "Stock record deactivated"
+      );
       onSuccess();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -920,19 +929,22 @@ function DeleteStockButton({
       <AlertDialogTrigger asChild>
         <Button size="icon" variant="ghost">
           <Trash2Icon className="size-4 text-destructive" />
+          <span className="sr-only">{deleteActionLabel(user)}</span>
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete stock record?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {deleteActionLabel(user)} stock record?
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            This removes the stock entry for this location.
+            {deleteConfirmDescription(user, "This stock entry")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction onClick={handleDelete} disabled={deleting}>
-            Delete
+            {deleting ? "Deleting…" : deleteActionLabel(user)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

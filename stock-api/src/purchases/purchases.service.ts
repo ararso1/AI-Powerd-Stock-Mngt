@@ -1,15 +1,20 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   NotFoundException,
   forwardRef,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { purchaseApprovalSteps } from '../approvals/approval-policies';
 import { ApprovalsService } from '../approvals/approvals.service';
 import { UserLocationAccessService } from '../approvals/user-location-access.service';
+import {
+  DeletePolicyService,
+  type DeleteActor,
+} from '../common/delete-policy.service';
 import {
   ApprovalEntityType,
   BankTransactionType,
@@ -68,6 +73,7 @@ export class PurchasesService {
     @Inject(forwardRef(() => ApprovalsService))
     private readonly approvals: ApprovalsService,
     private readonly locationAccess: UserLocationAccessService,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   async findAll(query: PurchaseListQueryDto) {
@@ -717,63 +723,100 @@ export class PurchasesService {
     return this.findOne(id);
   }
 
-  async void(id: string, userId?: string) {
+  /**
+   * Super Admin: reverse stock/ledger then permanently delete the purchase.
+   * Other roles: soft-void (status VOIDED) within the 7-day window.
+   */
+  async void(id: string, actor?: DeleteActor) {
+    const userId = actor?.userId ?? undefined;
+    const hard = this.deletePolicy.canHardDelete(actor);
+
     await this.dataSource.transaction(async (manager) => {
       const purchaseRepo = manager.getRepository(Purchase);
       const creditRepo = manager.getRepository(SupplierCredit);
+      const txRepo = manager.getRepository(BankTransaction);
 
       const purchase = await purchaseRepo.findOne({
         where: { id },
         relations: { lines: true, credit: true },
       });
       if (!purchase) throw new NotFoundException('Purchase not found');
-      if (purchase.status === DocumentStatus.VOIDED) {
+      if (purchase.status === DocumentStatus.VOIDED && !hard) {
         throw new BadRequestException('Purchase already voided');
       }
-      const createdAt = new Date(purchase.createdAt).getTime();
-      const voidWindowMs = 7 * 24 * 60 * 60 * 1000;
-      if (
-        Number.isNaN(createdAt) ||
-        Date.now() - createdAt > voidWindowMs
-      ) {
-        throw new BadRequestException(
-          'A purchase can only be voided within 7 days of creation',
-        );
-      }
 
-      if (purchase.credit) {
-        const locked = await this.hasSubsequentCreditPayments(
-          purchase.credit.id,
-          manager,
-        );
-        if (locked) {
+      if (!hard) {
+        const createdAt = new Date(purchase.createdAt).getTime();
+        const voidWindowMs = 7 * 24 * 60 * 60 * 1000;
+        if (
+          Number.isNaN(createdAt) ||
+          Date.now() - createdAt > voidWindowMs
+        ) {
           throw new BadRequestException(
-            'Cannot void purchase with additional supplier credit payments applied',
+            'A purchase can only be voided within 7 days of creation',
           );
         }
-        await creditRepo.remove(purchase.credit);
       }
 
-      await this.processRuns.releasePurchaseWorkflow(
-        manager,
-        purchase.id,
-        userId,
-      );
-      await this.reverseReceiveLines(
-        manager,
-        purchase,
-        userId,
-        'Purchase void',
-      );
+      if (purchase.status !== DocumentStatus.VOIDED) {
+        if (purchase.credit) {
+          const locked = await this.hasSubsequentCreditPayments(
+            purchase.credit.id,
+            manager,
+          );
+          if (locked) {
+            throw new BadRequestException(
+              'Cannot void purchase with additional supplier credit payments applied',
+            );
+          }
+          await creditRepo.remove(purchase.credit);
+        }
 
-      if (this.paysViaBank(purchase.paymentMethod) && purchase.bankAccountId) {
-        await this.bankLedger.reverseByReference(
-          'purchase',
-          purchase.id,
-          `Void purchase ${purchase.id}`,
-          userId,
+        await this.processRuns.releasePurchaseWorkflow(
           manager,
+          purchase.id,
+          userId,
         );
+        await this.reverseReceiveLines(
+          manager,
+          purchase,
+          userId,
+          hard ? 'Purchase permanent delete' : 'Purchase void',
+        );
+
+        if (this.paysViaBank(purchase.paymentMethod) && purchase.bankAccountId) {
+          await this.bankLedger.reverseByReference(
+            'purchase',
+            purchase.id,
+            hard
+              ? `Delete purchase ${purchase.id}`
+              : `Void purchase ${purchase.id}`,
+            userId,
+            manager,
+          );
+        }
+      }
+
+      if (hard) {
+        const ledgerRows = await txRepo.find({
+          where: {
+            refId: purchase.id,
+            refType: In([
+              'purchase',
+              'purchase_reversal',
+              'supplier_credit_payment',
+            ]),
+          },
+        });
+        if (ledgerRows.length) await txRepo.remove(ledgerRows);
+        try {
+          await purchaseRepo.remove(purchase);
+        } catch {
+          throw new ConflictException(
+            'Cannot permanently delete this purchase while other records still reference it. Void it instead, or clear linked history first.',
+          );
+        }
+        return;
       }
 
       purchase.status = DocumentStatus.VOIDED;
@@ -781,6 +824,9 @@ export class PurchasesService {
       await purchaseRepo.save(purchase);
     });
 
+    if (hard) {
+      return { id, deleted: true, mode: 'hard' as const };
+    }
     return this.findOne(id);
   }
 

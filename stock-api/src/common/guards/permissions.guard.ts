@@ -43,6 +43,11 @@ export class PermissionsGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     request.permissions = [...codes];
+    request.roleName = dbUser.role.name;
+    if (request.user) {
+      request.user.roleName = dbUser.role.name;
+      request.user.permissions = [...codes];
+    }
     return true;
   }
 }

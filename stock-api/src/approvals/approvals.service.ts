@@ -122,7 +122,9 @@ export class ApprovalsService {
     });
     if (!user?.role) return { data: [] };
 
-    const isAdmin = user.role.name === ROLE_NAMES.ADMIN;
+    const isAdmin =
+      user.role.name === ROLE_NAMES.ADMIN ||
+      user.role.name === ROLE_NAMES.SUPER_ADMIN;
     const roleName = user.role.name;
     const permCodes = new Set(
       (user.role.permissions ?? []).map((p) => p.code),
@@ -197,7 +199,9 @@ export class ApprovalsService {
     });
     if (!user?.role) throw new ForbiddenException('No role assigned');
 
-    const isAdmin = user.role.name === ROLE_NAMES.ADMIN;
+    const isAdmin =
+      user.role.name === ROLE_NAMES.ADMIN ||
+      user.role.name === ROLE_NAMES.SUPER_ADMIN;
     const permCodes = new Set(
       (user.role.permissions ?? []).map((p) => p.code),
     );
@@ -354,6 +358,7 @@ export class ApprovalsService {
       await this.locationAccess.findActiveUsersByRoleNames(pendingRoles);
     // Always include Admins for visibility
     const admins = await this.locationAccess.findActiveUsersByRoleNames([
+      ROLE_NAMES.SUPER_ADMIN,
       ROLE_NAMES.ADMIN,
     ]);
     const recipientIds = [

@@ -38,6 +38,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import {
+  deleteActionLabel,
+  deleteConfirmDescription,
+  isSuperAdmin,
+} from "@/lib/permissions";
 import { buildListPath, type ListQueryParams } from "@/lib/list-query";
 import { errorMessage } from "@/lib/format";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
@@ -317,14 +323,20 @@ function DeleteButton<T extends { id: string; name: string; isActive?: boolean }
   row: T;
   onSuccess: () => void;
 }) {
+  const { user } = useAuth();
   const [deleting, setDeleting] = useState(false);
   const singular = title.endsWith("s") ? title.slice(0, -1) : title;
+  const hard = isSuperAdmin(user);
 
   async function handleDelete() {
     setDeleting(true);
     try {
       await api(`${endpoint}/${row.id}`, { method: "DELETE" });
-      toast.success(`${row.name} deactivated`);
+      toast.success(
+        hard
+          ? `${row.name} permanently deleted`
+          : `${row.name} deactivated`
+      );
       onSuccess();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -345,15 +357,17 @@ function DeleteButton<T extends { id: string; name: string; isActive?: boolean }
           onClick={(e) => e.stopPropagation()}
         >
           <Trash2Icon className="size-4" />
-          <span className="sr-only">Delete</span>
+          <span className="sr-only">{deleteActionLabel(user)}</span>
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent onClick={(e) => e.stopPropagation()}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete {singular.toLowerCase()}?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {deleteActionLabel(user)} {singular.toLowerCase()}?
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            “{row.name}” will be marked inactive and hidden from the default
-            list. You can show it again with Include inactive.
+            “{row.name}”.{" "}
+            {deleteConfirmDescription(user, `This ${singular.toLowerCase()}`)}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -362,7 +376,7 @@ function DeleteButton<T extends { id: string; name: string; isActive?: boolean }
             disabled={deleting}
             onClick={() => void handleDelete()}
           >
-            {deleting ? "Deleting…" : "Delete"}
+            {deleting ? "Deleting…" : deleteActionLabel(user)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

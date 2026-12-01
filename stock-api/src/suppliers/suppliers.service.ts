@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   StreamableFile,
@@ -15,6 +16,10 @@ import {
 import * as path from 'path';
 import { randomUUID } from 'crypto';
 import { DataSource, EntityManager, Repository } from 'typeorm';
+import {
+  DeleteActor,
+  DeletePolicyService,
+} from '../common/delete-policy.service';
 import { SupplierDocumentKind, SupplierType } from '../common/enums';
 import { SupplierBankAccount } from '../database/entities/supplier-bank-account.entity';
 import { SupplierDocument } from '../database/entities/supplier-document.entity';
@@ -60,6 +65,7 @@ export class SuppliersService {
     @InjectRepository(SupplierDocument)
     private readonly docRepo: Repository<SupplierDocument>,
     private readonly dataSource: DataSource,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   findAll(query: {
@@ -202,12 +208,35 @@ export class SuppliersService {
     return this.findOne(id);
   }
 
-  async remove(id: string) {
+  async remove(id: string, actor?: DeleteActor) {
     const s = await this.repo.findOne({ where: { id } });
     if (!s) throw new NotFoundException('Supplier not found');
+
+    if (this.deletePolicy.canHardDelete(actor)) {
+      const docs = await this.docRepo.find({ where: { supplierId: id } });
+      for (const doc of docs) {
+        if (doc.storageKey) {
+          const fullPath = path.join(UPLOAD_ROOT, doc.storageKey);
+          if (existsSync(fullPath)) unlinkSync(fullPath);
+        }
+      }
+      if (docs.length) await this.docRepo.remove(docs);
+      await this.dataSource.getRepository(SupplierBankAccount).delete({
+        supplierId: id,
+      });
+      try {
+        await this.repo.remove(s);
+      } catch {
+        throw new ConflictException(
+          'Cannot permanently delete this supplier while purchases or credit history still references it. Clear linked records first, or deactivate instead.',
+        );
+      }
+      return { id, deleted: true, mode: 'hard' as const };
+    }
+
     s.isActive = false;
     await this.repo.save(s);
-    return { id: s.id, deleted: true };
+    return { id: s.id, deleted: true, mode: 'soft' as const };
   }
 
   async uploadDocument(

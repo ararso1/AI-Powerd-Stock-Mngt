@@ -33,9 +33,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { apiList } from "@/lib/list-response";
 import { errorMessage, formatMoney } from "@/lib/format";
 import { buildUsersListPath } from "@/lib/list-query";
+import { deleteActionLabel, isSuperAdmin } from "@/lib/permissions";
 import type {
   EmploymentStatus,
   EmploymentType,
@@ -598,12 +600,16 @@ function DeleteUserButton({
   user: UserAdmin;
   onSuccess: () => void;
 }) {
+  const { user: actor } = useAuth();
   const [deleting, setDeleting] = useState(false);
+  const hard = isSuperAdmin(actor);
 
   async function handleDelete() {
     if (
       !confirm(
-        `Deactivate "${user.fullName}" (${user.email})? They will no longer be able to log in.`
+        hard
+          ? `Permanently delete "${user.fullName}" (${user.email})? This cannot be undone.`
+          : `Deactivate "${user.fullName}" (${user.email})? They will no longer be able to log in.`
       )
     ) {
       return;
@@ -611,7 +617,9 @@ function DeleteUserButton({
     setDeleting(true);
     try {
       await api(`/users/${user.id}`, { method: "DELETE" });
-      toast.success("Employee deactivated");
+      toast.success(
+        hard ? "Employee permanently deleted" : "Employee deactivated"
+      );
       onSuccess();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -630,7 +638,7 @@ function DeleteUserButton({
       onClick={handleDelete}
     >
       <Trash2Icon className="size-4" />
-      <span className="sr-only">Deactivate</span>
+      <span className="sr-only">{deleteActionLabel(actor)}</span>
     </Button>
   );
 }

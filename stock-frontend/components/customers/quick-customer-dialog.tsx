@@ -27,11 +27,9 @@ import type { Customer, CustomerMarket } from "@/lib/types";
 import { toast } from "sonner";
 
 const LICENSE_TITLE = "Trade license";
-const VERTICAL_AGREEMENT_TITLE = "Vertical agreement";
 
 const emptyDocs = (): CustomerDocDrafts => ({
   license: null,
-  verticalAgreement: null,
 });
 
 export function QuickCustomerDialog({
@@ -99,23 +97,13 @@ export function QuickCustomerDialog({
           )
         );
       }
-      if (documents.license) {
+      if (values.market === "LOCAL" && documents.license) {
         uploads.push(
           uploadCustomerDocument(
             customer.id,
             "OTHER",
             documents.license,
             LICENSE_TITLE
-          )
-        );
-      }
-      if (documents.verticalAgreement) {
-        uploads.push(
-          uploadCustomerDocument(
-            customer.id,
-            "OTHER",
-            documents.verticalAgreement,
-            VERTICAL_AGREEMENT_TITLE
           )
         );
       }
@@ -167,9 +155,12 @@ export function QuickCustomerDialog({
         <CustomerFormFields
           values={values}
           onChange={setField}
-          onMarketChange={(market) =>
-            setValues((v) => withCustomerMarket(v, market))
-          }
+          onMarketChange={(market) => {
+            setValues((v) => withCustomerMarket(v, market));
+            if (market === "INTERNATIONAL") {
+              setDocuments(emptyDocs());
+            }
+          }}
           agreement={agreement}
           onAgreementChange={setAgreement}
           documents={documents}

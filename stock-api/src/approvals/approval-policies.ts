@@ -1,4 +1,5 @@
 import { ROLE_NAMES } from '../database/constants/permissions';
+import { isElevatedAdmin } from '../common/utils/role-access.util';
 
 export type ApprovalStepDef = {
   requiredRoleName: string;
@@ -11,7 +12,7 @@ export function purchaseApprovalSteps(
   initiatorRoleName: string | null | undefined,
 ): ApprovalStepDef[] {
   const role = initiatorRoleName ?? '';
-  if (role === ROLE_NAMES.ADMIN) return [];
+  if (isElevatedAdmin(role)) return [];
 
   if (role === ROLE_NAMES.OPERATIONS_MANAGER) {
     return [
@@ -62,7 +63,7 @@ export function purchaseApprovalSteps(
 export function saleApprovalSteps(
   initiatorRoleName: string | null | undefined,
 ): ApprovalStepDef[] {
-  if (initiatorRoleName === ROLE_NAMES.ADMIN) return [];
+  if (isElevatedAdmin(initiatorRoleName)) return [];
   return [
     {
       requiredRoleName: ROLE_NAMES.HEAD_STOREKEEPER,
@@ -81,7 +82,7 @@ export function saleApprovalSteps(
 export function cleaningApprovalSteps(
   initiatorRoleName: string | null | undefined,
 ): ApprovalStepDef[] {
-  if (initiatorRoleName === ROLE_NAMES.ADMIN) return [];
+  if (isElevatedAdmin(initiatorRoleName)) return [];
   return [
     {
       requiredRoleName: ROLE_NAMES.OPERATIONS_MANAGER,

@@ -47,6 +47,11 @@ const DEMO_USERS: Array<{
   locationKey?: string;
 }> = [
   {
+    email: 'superadmin@efnanbusinessplc.com',
+    fullName: 'Super Admin',
+    roleName: 'Super Admin',
+  },
+  {
     email: 'admin@efnanbusinessplc.com',
     fullName: 'Ahmad Jemal',
     roleName: 'Admin',

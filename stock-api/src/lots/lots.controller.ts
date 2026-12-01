@@ -17,6 +17,7 @@ import { memoryStorage } from 'multer';
 import type { Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../common/decorators/current-user.decorator';
+import { deleteActorFromUser } from '../common/delete-policy.service';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
@@ -164,6 +165,6 @@ export class LotsController {
   @Delete(':id')
   @RequirePermissions('lot.write')
   void(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
-    return this.service.void(id, user.sub);
+    return this.service.void(id, deleteActorFromUser(user));
   }
 }

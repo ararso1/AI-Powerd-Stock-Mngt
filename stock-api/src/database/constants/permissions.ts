@@ -155,10 +155,16 @@ export const PERMISSION_DEFINITIONS = [
     name: 'Approve process runs (e.g. cleaning)',
     module: 'process',
   },
+  {
+    code: 'data.hard_delete',
+    name: 'Permanently delete records (Super Admin)',
+    module: 'system',
+  },
 ] as const;
 
 /** Named role constants used by approval workflows and seed users. */
 export const ROLE_NAMES = {
+  SUPER_ADMIN: 'Super Admin',
   ADMIN: 'Admin',
   OPERATIONS_MANAGER: 'Operations Manager',
   HEAD_STOREKEEPER: 'Head Storekeeper',
@@ -171,7 +177,10 @@ export const ROLE_NAMES = {
 } as const;
 
 export const DEFAULT_ROLE_PERMISSIONS: Record<string, string[]> = {
-  Admin: PERMISSION_DEFINITIONS.map((p) => p.code),
+  'Super Admin': PERMISSION_DEFINITIONS.map((p) => p.code),
+  Admin: PERMISSION_DEFINITIONS.map((p) => p.code).filter(
+    (code) => code !== 'data.hard_delete',
+  ),
   'Operations Manager': [
     'dashboard.read',
     'approvals.read',

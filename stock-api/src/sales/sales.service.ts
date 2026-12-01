@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -7,10 +8,14 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { saleApprovalSteps } from '../approvals/approval-policies';
 import { ApprovalsService } from '../approvals/approvals.service';
 import { UserLocationAccessService } from '../approvals/user-location-access.service';
+import {
+  DeletePolicyService,
+  type DeleteActor,
+} from '../common/delete-policy.service';
 import {
   ApprovalEntityType,
   BankAccountType,
@@ -95,6 +100,7 @@ export class SalesService {
     @Inject(forwardRef(() => ApprovalsService))
     private readonly approvals: ApprovalsService,
     private readonly locationAccess: UserLocationAccessService,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   async findAll(query: SalesListQueryDto) {
@@ -1034,48 +1040,86 @@ export class SalesService {
     return sale;
   }
 
-  async void(id: string, userId?: string) {
+  /**
+   * Super Admin: reverse stock/ledger then permanently delete the sale.
+   * Other roles: soft-void (status VOIDED).
+   */
+  async void(id: string, actor?: DeleteActor) {
+    const userId = actor?.userId ?? undefined;
+    const hard = this.deletePolicy.canHardDelete(actor);
+
     await this.dataSource.transaction(async (manager) => {
       const saleRepo = manager.getRepository(Sale);
       const creditRepo = manager.getRepository(CustomerCredit);
+      const returnRepo = manager.getRepository(SaleReturn);
+      const txRepo = manager.getRepository(BankTransaction);
 
       const sale = await saleRepo.findOne({
         where: { id },
         relations: { lines: true, credit: true },
       });
       if (!sale) throw new NotFoundException('Sale not found');
-      if (sale.status === DocumentStatus.VOIDED) {
+      if (sale.status === DocumentStatus.VOIDED && !hard) {
         throw new BadRequestException('Sale already voided');
       }
 
-      if (sale.credit) {
-        if (await this.creditIsLocked(sale, manager)) {
-          throw new BadRequestException(
-            'Cannot void sale with customer credit payments applied',
+      if (hard) {
+        const returnCount = await returnRepo.count({ where: { saleId: id } });
+        if (returnCount > 0) {
+          throw new ConflictException(
+            'Cannot permanently delete a sale that has returns. Void it instead, or remove returns first.',
           );
         }
-        await creditRepo.remove(sale.credit);
       }
 
-      for (const line of sale.lines) {
-        await this.stockService.adjust(
-          {
-            locationId: sale.locationId,
-            itemId: line.itemId,
-            quantityDelta: parseFloat(line.quantity),
+      if (sale.status !== DocumentStatus.VOIDED) {
+        if (sale.credit) {
+          if (await this.creditIsLocked(sale, manager)) {
+            throw new BadRequestException(
+              'Cannot void sale with customer credit payments applied',
+            );
+          }
+          await creditRepo.remove(sale.credit);
+        }
+
+        for (const line of sale.lines) {
+          await this.stockService.adjust(
+            {
+              locationId: sale.locationId,
+              itemId: line.itemId,
+              quantityDelta: parseFloat(line.quantity),
+            },
+            manager,
+          );
+        }
+
+        if (this.paysViaBank(sale.paymentMethod) && sale.bankAccountId) {
+          await this.bankLedger.reverseByReference(
+            'sale',
+            sale.id,
+            hard ? `Delete sale ${sale.id}` : `Void sale ${sale.id}`,
+            userId,
+            manager,
+          );
+        }
+      }
+
+      if (hard) {
+        const ledgerRows = await txRepo.find({
+          where: {
+            refId: sale.id,
+            refType: In(['sale', 'sale_reversal', 'customer_credit_payment']),
           },
-          manager,
-        );
-      }
-
-      if (this.paysViaBank(sale.paymentMethod) && sale.bankAccountId) {
-        await this.bankLedger.reverseByReference(
-          'sale',
-          sale.id,
-          `Void sale ${sale.id}`,
-          userId,
-          manager,
-        );
+        });
+        if (ledgerRows.length) await txRepo.remove(ledgerRows);
+        try {
+          await saleRepo.remove(sale);
+        } catch {
+          throw new ConflictException(
+            'Cannot permanently delete this sale while other records still reference it. Void it instead, or clear linked history first.',
+          );
+        }
+        return;
       }
 
       sale.status = DocumentStatus.VOIDED;
@@ -1083,6 +1127,9 @@ export class SalesService {
       await saleRepo.save(sale);
     });
 
+    if (hard) {
+      return { id, deleted: true, mode: 'hard' as const };
+    }
     return this.findOne(id);
   }
 

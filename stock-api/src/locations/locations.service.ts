@@ -1,6 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import {
+  DeleteActor,
+  DeletePolicyService,
+} from '../common/delete-policy.service';
 import { LocationType } from '../common/enums';
 import {
   applyIlikeSearch,
@@ -15,6 +23,7 @@ export class LocationsService {
   constructor(
     @InjectRepository(Location)
     private readonly locationRepo: Repository<Location>,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   findAll(query: LocationListQueryDto) {
@@ -49,9 +58,20 @@ export class LocationsService {
     return this.locationRepo.save(loc);
   }
 
-  async remove(id: string) {
+  async remove(id: string, actor?: DeleteActor) {
     const loc = await this.findOne(id);
+    if (this.deletePolicy.canHardDelete(actor)) {
+      try {
+        await this.locationRepo.remove(loc);
+      } catch {
+        throw new ConflictException(
+          'Cannot permanently delete this location while stock or documents still reference it. Clear linked records first, or deactivate instead.',
+        );
+      }
+      return { id, deleted: true, mode: 'hard' as const };
+    }
     loc.isActive = false;
-    return this.locationRepo.save(loc);
+    await this.locationRepo.save(loc);
+    return { id: loc.id, deleted: true, mode: 'soft' as const };
   }
 }

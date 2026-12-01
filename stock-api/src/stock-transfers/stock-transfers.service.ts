@@ -1,10 +1,15 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
+import {
+  DeletePolicyService,
+  type DeleteActor,
+} from '../common/delete-policy.service';
 import { LotEventType, LotStatus, TransferStatus } from '../common/enums';
 import {
   applyDateRangeToQb,
@@ -39,6 +44,7 @@ export class StockTransfersService {
     private readonly stockService: StockService,
     private readonly notifications: NotificationsService,
     private readonly lowStockService: LowStockService,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   findAll(query: StockTransferListQueryDto) {
@@ -203,13 +209,21 @@ export class StockTransfersService {
     return transfer;
   }
 
-  async void(id: string) {
+  /**
+   * Super Admin: reverse stock then permanently delete the transfer.
+   * Other roles: soft-cancel (status CANCELLED).
+   */
+  async void(id: string, actor?: DeleteActor) {
+    const hard = this.deletePolicy.canHardDelete(actor);
     const transfer = await this.transferRepo.findOne({
       where: { id },
       relations: { lines: true },
     });
     if (!transfer) throw new NotFoundException('Stock transfer not found');
-    if (transfer.status !== TransferStatus.COMPLETED) {
+    if (
+      transfer.status !== TransferStatus.COMPLETED &&
+      !(hard && transfer.status === TransferStatus.CANCELLED)
+    ) {
       throw new BadRequestException('Only completed transfers can be voided');
     }
 
@@ -218,40 +232,63 @@ export class StockTransfersService {
       const lotRepo = manager.getRepository(Lot);
       const eventRepo = manager.getRepository(LotEvent);
 
-      for (const line of transfer.lines) {
-        const lotId = line.lotId ?? null;
-        await this.stockService.transfer(
-          transfer.toLocationId,
-          transfer.fromLocationId,
-          line.itemId,
-          parseFloat(line.quantity),
-          manager,
-          lotId,
-        );
-        if (lotId) {
-          const lot = await lotRepo.findOne({ where: { id: lotId } });
-          if (lot) {
-            lot.locationId = transfer.fromLocationId;
-            await lotRepo.save(lot);
-            await eventRepo.save(
-              eventRepo.create({
-                lotId,
-                eventType: LotEventType.TRANSFERRED,
-                quantity: line.quantity,
-                fromLocationId: transfer.toLocationId,
-                toLocationId: transfer.fromLocationId,
-                notes: `Void reverse of transfer ${transfer.id.slice(0, 8)}`,
-                createdById: null,
-                metadata: { transferId: transfer.id, void: true },
-              }),
-            );
+      if (transfer.status === TransferStatus.COMPLETED) {
+        for (const line of transfer.lines) {
+          const lotId = line.lotId ?? null;
+          await this.stockService.transfer(
+            transfer.toLocationId,
+            transfer.fromLocationId,
+            line.itemId,
+            parseFloat(line.quantity),
+            manager,
+            lotId,
+          );
+          if (lotId) {
+            const lot = await lotRepo.findOne({ where: { id: lotId } });
+            if (lot) {
+              lot.locationId = transfer.fromLocationId;
+              await lotRepo.save(lot);
+              await eventRepo.save(
+                eventRepo.create({
+                  lotId,
+                  eventType: LotEventType.TRANSFERRED,
+                  quantity: line.quantity,
+                  fromLocationId: transfer.toLocationId,
+                  toLocationId: transfer.fromLocationId,
+                  notes: hard
+                    ? `Delete reverse of transfer ${transfer.id.slice(0, 8)}`
+                    : `Void reverse of transfer ${transfer.id.slice(0, 8)}`,
+                  createdById: actor?.userId ?? null,
+                  metadata: {
+                    transferId: transfer.id,
+                    void: true,
+                    hardDelete: hard,
+                  },
+                }),
+              );
+            }
           }
         }
       }
+
+      if (hard) {
+        try {
+          await transferRepo.remove(transfer);
+        } catch {
+          throw new ConflictException(
+            'Cannot permanently delete this transfer while other records still reference it. Cancel it instead.',
+          );
+        }
+        return;
+      }
+
       transfer.status = TransferStatus.CANCELLED;
       await transferRepo.save(transfer);
     });
 
+    if (hard) {
+      return { id, deleted: true, mode: 'hard' as const };
+    }
     return this.findOne(id);
   }
 }

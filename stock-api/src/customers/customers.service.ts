@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   StreamableFile,
@@ -15,6 +16,10 @@ import {
 import * as path from 'path';
 import { randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
+import {
+  DeleteActor,
+  DeletePolicyService,
+} from '../common/delete-policy.service';
 import { CustomerDocumentKind, CustomerMarket, CustomerType } from '../common/enums';
 import { CreditsService } from '../credits/credits.service';
 import { CustomerDocument } from '../database/entities/customer-document.entity';
@@ -45,6 +50,7 @@ export class CustomersService {
     @InjectRepository(CustomerDocument)
     private readonly docRepo: Repository<CustomerDocument>,
     private readonly credits: CreditsService,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   findAll(query: {
@@ -228,12 +234,32 @@ export class CustomersService {
     }
   }
 
-  async remove(id: string) {
+  async remove(id: string, actor?: DeleteActor) {
     const c = await this.repo.findOne({ where: { id } });
     if (!c) throw new NotFoundException('Customer not found');
+
+    if (this.deletePolicy.canHardDelete(actor)) {
+      const docs = await this.docRepo.find({ where: { customerId: id } });
+      for (const doc of docs) {
+        if (doc.storageKey) {
+          const fullPath = path.join(UPLOAD_ROOT, doc.storageKey);
+          if (existsSync(fullPath)) unlinkSync(fullPath);
+        }
+      }
+      if (docs.length) await this.docRepo.remove(docs);
+      try {
+        await this.repo.remove(c);
+      } catch {
+        throw new ConflictException(
+          'Cannot permanently delete this customer while sales or credit history still references it. Void or clear linked records first, or deactivate instead.',
+        );
+      }
+      return { id, deleted: true, mode: 'hard' as const };
+    }
+
     c.isActive = false;
     await this.repo.save(c);
-    return { id: c.id, deleted: true };
+    return { id: c.id, deleted: true, mode: 'soft' as const };
   }
 
   async uploadDocument(

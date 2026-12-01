@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { JwtPayload } from '../common/decorators/current-user.decorator';
+import { deleteActorFromUser } from '../common/delete-policy.service';
 import { StockTransferListQueryDto } from './dto/stock-transfer-list-query.dto';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
@@ -42,7 +43,7 @@ export class StockTransfersController {
 
   @Delete(':id')
   @RequirePermissions('stock_transfer.write')
-  void(@Param('id') id: string) {
-    return this.service.void(id);
+  void(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.void(id, deleteActorFromUser(user));
   }
 }

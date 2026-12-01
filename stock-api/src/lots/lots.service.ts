@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   StreamableFile,
@@ -9,6 +10,10 @@ import { createReadStream, existsSync, mkdirSync, writeFileSync } from 'fs';
 import * as path from 'path';
 import { randomUUID } from 'crypto';
 import { DataSource, Repository } from 'typeorm';
+import {
+  DeletePolicyService,
+  type DeleteActor,
+} from '../common/delete-policy.service';
 import {
   applyDateRangeToQb,
   applyIlikeSearch,
@@ -55,6 +60,7 @@ export class LotsService {
     private readonly itemRepo: Repository<Item>,
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   findAll(query: LotListQueryDto) {
@@ -419,8 +425,26 @@ export class LotsService {
     return this.findOne(targetId);
   }
 
-  async void(id: string, userId?: string) {
+  /**
+   * Super Admin: permanently remove the lot (and cascaded events) when unused.
+   * Other roles: soft-void (status VOIDED).
+   */
+  async void(id: string, actor?: DeleteActor) {
+    const userId = actor?.userId ?? undefined;
+    const hard = this.deletePolicy.canHardDelete(actor);
     const lot = await this.findOne(id);
+
+    if (hard) {
+      try {
+        await this.lotRepo.remove(lot);
+      } catch {
+        throw new ConflictException(
+          'Cannot permanently delete this lot while purchases, sales, stock, or process runs still reference it. Void it instead.',
+        );
+      }
+      return { id, deleted: true, mode: 'hard' as const };
+    }
+
     if (lot.status === LotStatus.VOIDED) {
       throw new BadRequestException('Lot is already voided');
     }

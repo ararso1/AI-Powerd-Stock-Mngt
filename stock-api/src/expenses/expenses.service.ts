@@ -8,6 +8,10 @@ import { createReadStream, existsSync, mkdirSync, unlinkSync, writeFileSync } fr
 import { randomUUID } from 'crypto';
 import path from 'path';
 import { DataSource, Repository } from 'typeorm';
+import {
+  DeleteActor,
+  DeletePolicyService,
+} from '../common/delete-policy.service';
 import { BankTransactionType, PaymentMethod } from '../common/enums';
 import {
   applyDateRangeToQb,
@@ -53,6 +57,7 @@ export class ExpensesService {
     private readonly dataSource: DataSource,
     private readonly bankLedger: BankLedgerService,
     private readonly banksService: BanksService,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   findCategories() {
@@ -277,7 +282,11 @@ export class ExpensesService {
     });
   }
 
-  async remove(id: string, userId?: string) {
+  async remove(id: string, userId?: string, actor?: DeleteActor) {
+    const hard = this.deletePolicy.canHardDelete(
+      actor ?? { userId, roleName: null, permissions: null },
+    );
+
     await this.dataSource.transaction(async (manager) => {
       const expenseRepo = manager.getRepository(Expense);
       const expense = await expenseRepo.findOne({ where: { id } });
@@ -291,15 +300,18 @@ export class ExpensesService {
         manager,
       );
 
-      if (expense.receiptStorageKey) {
-        const fullPath = path.join(UPLOAD_ROOT, expense.receiptStorageKey);
-        if (existsSync(fullPath)) unlinkSync(fullPath);
+      if (hard) {
+        if (expense.receiptStorageKey) {
+          const fullPath = path.join(UPLOAD_ROOT, expense.receiptStorageKey);
+          if (existsSync(fullPath)) unlinkSync(fullPath);
+        }
+        await expenseRepo.remove(expense);
+      } else {
+        await expenseRepo.softRemove(expense);
       }
-
-      await expenseRepo.remove(expense);
     });
 
-    return { success: true };
+    return { success: true, mode: hard ? ('hard' as const) : ('soft' as const) };
   }
 
   private prepareReceipt(file?: ExpenseReceiptFile) {

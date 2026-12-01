@@ -41,7 +41,12 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { buildProcessRunsListPath } from "@/lib/list-query";
 import { errorMessage, formatDate, formatQty } from "@/lib/format";
-import { hasPermission } from "@/lib/permissions";
+import {
+  deleteActionLabel,
+  deleteConfirmDescription,
+  hasPermission,
+  isSuperAdmin,
+} from "@/lib/permissions";
 import {
   PROCESS_STAGE_OPTIONS,
   PROCESS_STATUS_OPTIONS,
@@ -341,14 +346,20 @@ function DeleteRunButton({
   run: ProcessRun;
   onDeleted: () => void;
 }) {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const hard = isSuperAdmin(user);
 
   async function remove() {
     setBusy(true);
     try {
       await api(`/process-runs/${run.id}`, { method: "DELETE" });
-      toast.success(`${run.runNumber} deleted`);
+      toast.success(
+        hard
+          ? `${run.runNumber} permanently deleted`
+          : `${run.runNumber} cancelled`
+      );
       setOpen(false);
       onDeleted();
     } catch (err) {
@@ -368,15 +379,21 @@ function DeleteRunButton({
         onClick={() => setOpen(true)}
       >
         <Trash2Icon className="size-4" />
-        <span className="sr-only">Delete {run.runNumber}</span>
+        <span className="sr-only">
+          {deleteActionLabel(user)} {run.runNumber}
+        </span>
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {run.runNumber}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {deleteActionLabel(user)} {run.runNumber}?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Coffee taken for this run goes back to stock. Lots this run
-              created are removed when nothing has been sold from them.
+              {hard
+                ? "Coffee taken for this run goes back to stock. The run and created lots are permanently removed when unused."
+                : "This run will be cancelled. Coffee returns to stock; history is preserved."}{" "}
+              {deleteConfirmDescription(user, "This process run")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -387,7 +404,7 @@ function DeleteRunButton({
               disabled={busy}
               onClick={() => void remove()}
             >
-              Delete
+              {busy ? "Working…" : deleteActionLabel(user)}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

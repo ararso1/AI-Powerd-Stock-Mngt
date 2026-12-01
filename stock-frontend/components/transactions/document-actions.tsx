@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button";
 import { FrappeButtonLink } from "@/components/frappe";
 import { PermissionGate } from "@/components/permission-gate";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { errorMessage } from "@/lib/format";
+import {
+  isSuperAdmin,
+  voidActionLabel,
+  voidConfirmDescription,
+} from "@/lib/permissions";
 import { canVoidPurchase } from "@/lib/purchases";
 import { toast } from "sonner";
 
@@ -21,23 +27,22 @@ export function PurchaseDocumentActions({
   createdAt?: string | null;
   canEdit?: boolean;
 }) {
+  const { user } = useAuth();
   const router = useRouter();
   const [voiding, setVoiding] = useState(false);
+  const hard = isSuperAdmin(user);
   const isVoided = status === "VOIDED";
-  const canVoid = canVoidPurchase(createdAt);
+  const canVoid = hard || canVoidPurchase(createdAt);
+  const action = voidActionLabel(user);
 
   async function handleVoid() {
-    if (
-      !confirm(
-        "Void this purchase? Stock and bank entries will be reversed. This cannot be undone."
-      )
-    ) {
+    if (!confirm(voidConfirmDescription(user, "This purchase"))) {
       return;
     }
     setVoiding(true);
     try {
       await api(`/purchases/${purchaseId}`, { method: "DELETE" });
-      toast.success("Purchase voided");
+      toast.success(hard ? "Purchase permanently deleted" : "Purchase voided");
       router.push("/purchases");
       router.refresh();
     } catch (err) {
@@ -47,12 +52,12 @@ export function PurchaseDocumentActions({
     }
   }
 
-  if (isVoided) return null;
+  if (isVoided && !hard) return null;
 
   return (
     <PermissionGate permission="purchase.write">
       <div className="flex flex-wrap items-center gap-2">
-        {canEdit ? (
+        {canEdit && !isVoided ? (
           <FrappeButtonLink href={`/purchases/${purchaseId}/edit`}>
             Edit
           </FrappeButtonLink>
@@ -66,7 +71,7 @@ export function PurchaseDocumentActions({
             disabled={voiding}
             onClick={handleVoid}
           >
-            {voiding ? "Voiding…" : "Void"}
+            {voiding ? "Working…" : action}
           </Button>
         ) : null}
       </div>
@@ -83,22 +88,21 @@ export function SaleDocumentActions({
   status?: string;
   canEdit?: boolean;
 }) {
+  const { user } = useAuth();
   const router = useRouter();
   const [voiding, setVoiding] = useState(false);
+  const hard = isSuperAdmin(user);
   const isVoided = status === "VOIDED";
+  const action = voidActionLabel(user);
 
   async function handleVoid() {
-    if (
-      !confirm(
-        "Void this sale? Stock and bank entries will be reversed. This cannot be undone."
-      )
-    ) {
+    if (!confirm(voidConfirmDescription(user, "This sale"))) {
       return;
     }
     setVoiding(true);
     try {
       await api(`/sales/${saleId}`, { method: "DELETE" });
-      toast.success("Sale voided");
+      toast.success(hard ? "Sale permanently deleted" : "Sale voided");
       router.push("/sales");
       router.refresh();
     } catch (err) {
@@ -108,12 +112,12 @@ export function SaleDocumentActions({
     }
   }
 
-  if (isVoided) return null;
+  if (isVoided && !hard) return null;
 
   return (
     <PermissionGate permission="sales.write">
       <div className="flex flex-wrap items-center gap-2">
-        {canEdit ? (
+        {canEdit && !isVoided ? (
           <FrappeButtonLink href={`/sales/${saleId}/edit`}>Edit</FrappeButtonLink>
         ) : null}
         <Button
@@ -124,7 +128,7 @@ export function SaleDocumentActions({
           disabled={voiding}
           onClick={handleVoid}
         >
-          {voiding ? "Voiding…" : "Void"}
+          {voiding ? "Working…" : action}
         </Button>
       </div>
     </PermissionGate>

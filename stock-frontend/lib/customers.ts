@@ -202,6 +202,8 @@ export function withCustomerMarket(
       market === "INTERNATIONAL"
         ? values.preferredIncoterm.trim() || "FOB"
         : values.preferredIncoterm,
+    // TIN applies to local customers only.
+    tinNumber: market === "LOCAL" ? values.tinNumber : "",
   };
 }
 
@@ -313,7 +315,8 @@ export function buildCustomerCreateBody(values: CustomerFormValues) {
     tradeLicenseNumber: opt(values.tradeLicenseNumber),
     buyerCode: opt(values.buyerCode),
     organizationName: opt(values.organizationName),
-    tinNumber: opt(values.tinNumber),
+    tinNumber:
+      values.market === "LOCAL" ? opt(values.tinNumber) : undefined,
     notes: opt(values.notes),
     creditLimit: limit !== "" ? Number(limit) : undefined,
   };
@@ -343,7 +346,8 @@ export function buildCustomerUpdateBody(values: CustomerFormValues) {
     tradeLicenseNumber: clearable(values.tradeLicenseNumber),
     buyerCode: clearable(values.buyerCode),
     organizationName: clearable(values.organizationName),
-    tinNumber: clearable(values.tinNumber),
+    tinNumber:
+      values.market === "LOCAL" ? clearable(values.tinNumber) : null,
     notes: clearable(values.notes),
     creditLimit: limit === "" ? null : Number(limit),
     isActive: values.isActive,

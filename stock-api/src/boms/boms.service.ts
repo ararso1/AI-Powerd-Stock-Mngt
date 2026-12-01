@@ -1,10 +1,15 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import {
+  DeleteActor,
+  DeletePolicyService,
+} from '../common/delete-policy.service';
 import {
   applyIlikeSearch,
   paginatedQueryBuilder,
@@ -26,6 +31,7 @@ export class BomsService {
     private readonly bomRepo: Repository<Bom>,
     @InjectRepository(Item)
     private readonly itemRepo: Repository<Item>,
+    private readonly deletePolicy: DeletePolicyService,
   ) {}
 
   findAll(query: BomListQueryDto) {
@@ -121,11 +127,24 @@ export class BomsService {
     return this.findOne(id);
   }
 
-  async remove(id: string) {
+  async remove(id: string, actor?: DeleteActor) {
     const bom = await this.findOne(id);
+    if (this.deletePolicy.canHardDelete(actor)) {
+      try {
+        await this.bomRepo
+          .manager.getRepository(BomLine)
+          .delete({ bomId: id });
+        await this.bomRepo.remove(bom);
+      } catch {
+        throw new ConflictException(
+          'Cannot permanently delete this BOM while production orders still reference it. Deactivate it instead.',
+        );
+      }
+      return { success: true, mode: 'hard' as const };
+    }
     bom.isActive = false;
     await this.bomRepo.save(bom);
-    return { success: true };
+    return { success: true, mode: 'soft' as const };
   }
 
   private async assertFinishedItem(finishedItemId: string) {

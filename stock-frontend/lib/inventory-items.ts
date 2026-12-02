@@ -1,27 +1,100 @@
 import {
   packagedCoffeeMeta,
+  packagedCoffeeSaleLabel,
   packsToKg,
   stockAvailablePacks,
+  type PackagedCoffeeKind,
 } from "@/lib/coffee-pack";
 import { formatQty } from "@/lib/format";
-import type { Item, StockRecord } from "@/lib/types";
+import type { Item, Location, LocationType, StockRecord } from "@/lib/types";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Locations that feed the New Sale product picker. */
+export const SALE_STORE_LOCATION_TYPES: LocationType[] = [
+  "SHOWROOM",
+  "EXPORT_STAGING",
+  "WAREHOUSE",
+];
+
+export function saleStoreLabel(location: {
+  name: string;
+  type: LocationType;
+}): string {
+  if (location.type === "SHOWROOM") return `Sales Store · ${location.name}`;
+  if (location.type === "EXPORT_STAGING") {
+    return `Export-Ready Store · ${location.name}`;
+  }
+  if (location.type === "WAREHOUSE") {
+    return `Rejected Store · ${location.name}`;
+  }
+  return location.name;
+}
+
+export function isSaleStoreLocation(location: {
+  type: LocationType;
+  name?: string | null;
+  isActive?: boolean;
+}): boolean {
+  if (location.isActive === false) return false;
+  if (location.type === "SHOWROOM" || location.type === "EXPORT_STAGING") {
+    return true;
+  }
+  // Reject lots remain at the process warehouse ("Rejected Store").
+  if (location.type === "WAREHOUSE") return true;
+  return /reject/i.test(location.name ?? "");
+}
+
+export function filterSaleStoreLocations(locations: Location[]): Location[] {
+  return locations
+    .filter(isSaleStoreLocation)
+    .sort((a, b) => {
+      const rank = (type: LocationType) =>
+        type === "SHOWROOM" ? 0 : type === "EXPORT_STAGING" ? 1 : 2;
+      return rank(a.type) - rank(b.type) || a.name.localeCompare(b.name);
+    });
+}
+
+export function defaultSaleStoreLocationId(
+  locations: Location[],
+  channel: "LOCAL" | "EXPORT"
+): string {
+  const eligible = filterSaleStoreLocations(locations);
+  if (channel === "EXPORT") {
+    return (
+      eligible.find((l) => l.type === "EXPORT_STAGING")?.id ??
+      eligible[0]?.id ??
+      ""
+    );
+  }
+  return (
+    eligible.find((l) => l.type === "SHOWROOM")?.id ?? eligible[0]?.id ?? ""
+  );
+}
+
+export function salePackGroupKey(
+  kind: PackagedCoffeeKind,
+  packSizeKg: number,
+  locationId: string
+) {
+  return `pack:${kind}:${packSizeKg}:${locationId}`;
+}
 
 export function saleGroupKey(itemId: string) {
   return `item:${itemId}`;
 }
 
 export function isSaleGroupKey(value: string | null | undefined) {
-  return Boolean(value?.startsWith("item:"));
+  return Boolean(value?.startsWith("item:") || value?.startsWith("pack:"));
 }
 
 export type SaleStockOption = {
-  /** Stock row id, or `item:<itemId>` for consolidated packaged coffee. */
+  /** Stock row id, or consolidated `pack:` / `item:` group key. */
   id: string;
   itemId: string;
   lotId: string | null;
+  locationId: string;
   label: string;
   packSizeKg: number | null;
   availablePacks: number;
@@ -37,17 +110,30 @@ function lotCreatedAt(row: StockRecord) {
   return Number.isFinite(time) ? time : Number.MAX_SAFE_INTEGER;
 }
 
-function formatSaleAvailLabel(packs: number, kg: number, packSizeKg: number | null) {
-  if (packSizeKg && packSizeKg > 0) {
-    const unit = packs === 1 ? "pack" : "packs";
-    return `${formatQty(packs)} ${unit} · ${formatQty(kg)} kg`;
+function formatLooseSaleLabel(name: string, packs: number, kg: number) {
+  return `${name} · ${formatQty(kg)} kg`;
+}
+
+function preferredPackItemId(rows: StockRecord[]): string {
+  const catalogOrder = [
+    "COF-ROAST-1KG",
+    "COF-ROAST-500",
+    "COF-GROUND-1KG",
+    "COF-GROUND-500",
+  ];
+  for (const sku of catalogOrder) {
+    const match = rows.find(
+      (row) => row.item?.sku?.trim().toUpperCase() === sku
+    );
+    if (match?.itemId) return match.itemId;
   }
-  return `${formatQty(kg)} kg`;
+  return rows[0]?.itemId ?? "";
 }
 
 /**
- * Sales picker options: packaged roast/ground coffee is consolidated by
- * product (item / pack size). Other sellable stock stays one row per lot.
+ * Sales picker options: packaged coffee is aggregated by coffee type + pack
+ * size (+ store). Newly processed packs add into the same sales item.
+ * Reject / bulk coffee stays one row per lot.
  */
 export function saleStockOptions(stock: StockRecord[]): SaleStockOption[] {
   const available = stock.filter((row) => stockAvailablePacks(row) > 0.0005);
@@ -61,10 +147,11 @@ export function saleStockOptions(stock: StockRecord[]): SaleStockOption[] {
       form: row.lot?.form,
       processMethod: row.lot?.processMethod,
     });
-    if (meta && row.itemId) {
-      const list = packagedGroups.get(row.itemId) ?? [];
+    if (meta && row.itemId && row.locationId) {
+      const key = salePackGroupKey(meta.kind, meta.packSizeKg, row.locationId);
+      const list = packagedGroups.get(key) ?? [];
       list.push(row);
-      packagedGroups.set(row.itemId, list);
+      packagedGroups.set(key, list);
     } else {
       singles.push(row);
     }
@@ -72,7 +159,7 @@ export function saleStockOptions(stock: StockRecord[]): SaleStockOption[] {
 
   const options: SaleStockOption[] = [];
 
-  for (const [itemId, rows] of packagedGroups) {
+  for (const [groupKey, rows] of packagedGroups) {
     const sorted = [...rows].sort((a, b) => lotCreatedAt(a) - lotCreatedAt(b));
     const sample = sorted[0]!;
     const meta = packagedCoffeeMeta({
@@ -83,11 +170,13 @@ export function saleStockOptions(stock: StockRecord[]): SaleStockOption[] {
     })!;
     const packs = sorted.reduce((sum, row) => sum + stockAvailablePacks(row), 0);
     const kg = packsToKg(packs, meta.packSizeKg);
+    const itemId = preferredPackItemId(sorted);
     options.push({
-      id: saleGroupKey(itemId),
+      id: groupKey,
       itemId,
       lotId: null,
-      label: `${meta.displayName} · ${formatSaleAvailLabel(packs, kg, meta.packSizeKg)}`,
+      locationId: sample.locationId,
+      label: packagedCoffeeSaleLabel(meta.kind, meta.packSizeKg, packs),
       packSizeKg: meta.packSizeKg,
       availablePacks: packs,
       availableKg: kg,
@@ -115,7 +204,8 @@ export function saleStockOptions(stock: StockRecord[]): SaleStockOption[] {
       id: row.id,
       itemId: row.itemId,
       lotId: row.lotId ?? null,
-      label: `${name} · ${formatSaleAvailLabel(packs, kg, null)}`,
+      locationId: row.locationId,
+      label: formatLooseSaleLabel(name, packs, kg),
       packSizeKg: null,
       availablePacks: packs,
       availableKg: kg,

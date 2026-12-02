@@ -25,9 +25,22 @@ export function formatPackSizeLabel(sizeKg: number): string {
 }
 
 export function coffeeNameForKind(kind: PackagedCoffeeKind): string {
-  if (kind === "GROUND") return "Ground coffee";
-  if (kind === "ROAST") return "Roast coffee";
-  return "Packaged coffee";
+  if (kind === "GROUND") return "Ground Coffee";
+  if (kind === "ROAST") return "Roasted Coffee";
+  return "Packaged Coffee";
+}
+
+/** Sales picker label, e.g. "Roasted Coffee – 1 kg - 500 packs". */
+export function packagedCoffeeSaleLabel(
+  kind: PackagedCoffeeKind,
+  packSizeKg: number,
+  packs: number
+): string {
+  const unit = packs === 1 ? "pack" : "packs";
+  const count = Number.isInteger(packs)
+    ? String(packs)
+    : packs.toFixed(3).replace(/\.?0+$/, "");
+  return `${coffeeNameForKind(kind)} – ${formatPackSizeLabel(packSizeKg)} - ${count} ${unit}`;
 }
 
 export function packagedCoffeeDisplayName(

@@ -34,18 +34,19 @@ import {
   bankAccountValidationError,
   useAutoPaymentAccount,
 } from "@/hooks/use-payment-bank-account";
-import { fetchInventoryForLocation } from "@/lib/inventory-fetch";
+import { fetchSaleStoreInventory } from "@/lib/inventory-fetch";
 import { packagedCoffeeMeta } from "@/lib/coffee-pack";
 import {
   allocateSaleQuantity,
+  defaultSaleStoreLocationId,
+  filterSaleStoreLocations,
   isCoffeeSku,
-  isExportSaleStock,
   isSaleGroupKey,
-  isSaleStock,
   parseDocumentLines,
   productItemId,
   resolveItem,
   saleGroupKey,
+  saleStoreLabel,
   saleStockOptions,
   type DocumentLineBody,
   type SaleStockOption,
@@ -305,6 +306,10 @@ export function SaleForm({ sale }: { sale?: Sale }) {
     (u) => u.isActive !== false
   );
   const { data: locations, loading: locationsLoading } = useLocations();
+  const saleLocations = useMemo(
+    () => filterSaleStoreLocations(locations ?? []),
+    [locations]
+  );
   const paymentAccountType = bankAccountTypeForPayment(
     paymentMethod,
     paymentTender
@@ -338,22 +343,24 @@ export function SaleForm({ sale }: { sale?: Sale }) {
 
   const isExport = channel === "EXPORT";
 
+  useEffect(() => {
+    if (isEdit || !saleLocations.length) return;
+    const stillValid = saleLocations.some((l) => l.id === locationId);
+    if (locationId && stillValid) return;
+    const next = defaultSaleStoreLocationId(saleLocations, channel);
+    if (next) setLocationId(next);
+  }, [saleLocations, channel, isEdit, locationId]);
+
   const { data: stock, loading: stockLoading } = useFetch(
     () =>
-      locationId && !isExport
-        ? fetchInventoryForLocation(
-            locationId,
-            debouncedItemQuery || undefined,
-            { forSale: true }
+      saleLocations.length
+        ? fetchSaleStoreInventory(
+            saleLocations,
+            channel,
+            debouncedItemQuery || undefined
           )
-        : locationId && isExport
-          ? fetchInventoryForLocation(
-              locationId,
-              debouncedItemQuery || undefined,
-              { forExportSale: true }
-            )
-          : Promise.resolve([]),
-    [locationId, debouncedItemQuery, isExport]
+        : Promise.resolve([]),
+    [saleLocations, debouncedItemQuery, channel]
   );
 
   const {
@@ -405,9 +412,8 @@ export function SaleForm({ sale }: { sale?: Sale }) {
       });
   }, [exportStore, debouncedItemQuery, locationId]);
 
-  const stockItems = (stock ?? []).filter((row) =>
-    isExport ? isExportSaleStock(row) : isSaleStock(row)
-  );
+  const stockItems = stock ?? [];
+  /** All packs from Sales / Export-Ready / Rejected stores; selecting a product locks the sale location. */
   const localStockOptions = saleStockOptions(stockItems);
   const exportStockOptions = exportReadyLots.map((lot) => {
     const contract = (lot.contracts ?? []).find((c) =>
@@ -519,9 +525,7 @@ export function SaleForm({ sale }: { sale?: Sale }) {
   function onLocationChange(id: string) {
     setLocationId(id);
     setItemQuery("");
-    if (isExport) {
-      setLines([{ itemId: "", quantity: "1", unitPrice: "" }]);
-    }
+    setLines([{ itemId: "", quantity: "1", unitPrice: "" }]);
   }
 
   function onChannelChange(next: SaleChannel) {
@@ -529,12 +533,10 @@ export function SaleForm({ sale }: { sale?: Sale }) {
     setItemQuery("");
     setLines([{ itemId: "", quantity: "1", unitPrice: "" }]);
     setExportContractId("");
+    const nextLocation = defaultSaleStoreLocationId(saleLocations, next);
+    if (nextLocation) setLocationId(nextLocation);
     if (next === "EXPORT") {
       setCurrencyCode((prev) => (prev === "ETB" ? "USD" : prev));
-      const staging = (locations ?? []).find(
-        (l) => l.type === "EXPORT_STAGING" && l.isActive !== false
-      );
-      if (staging) setLocationId(staging.id);
     } else {
       setCurrencyCode((prev) => (prev === "USD" ? "ETB" : prev));
       setFxRate("");
@@ -619,7 +621,8 @@ export function SaleForm({ sale }: { sale?: Sale }) {
         form: sample?.lot?.form,
         processMethod: sample?.lot?.processMethod,
       })?.displayName ?? item.description;
-    updateLine(i, {
+    const next: LineRow = {
+      ...lines[i],
       stockId: option.id,
       itemId: option.itemId,
       lotId: option.isGrouped ? null : option.lotId,
@@ -628,7 +631,20 @@ export function SaleForm({ sale }: { sale?: Sale }) {
       purchasePrice: sample?.purchasePrice,
       item: { ...item, description: shortName },
       packSizeKg: option.packSizeKg,
-    });
+    };
+    const locationChanged =
+      Boolean(option.locationId) && option.locationId !== locationId;
+    if (locationChanged) setLocationId(option.locationId);
+    setLines((prev) =>
+      prev.map((line, idx) => {
+        if (idx === i) return next;
+        // One sale posts to a single store — clear lines from another store.
+        if (locationChanged) {
+          return { itemId: "", quantity: "1", unitPrice: "" };
+        }
+        return line;
+      })
+    );
   }
 
   /** Expand consolidated packaged lines into lot-linked API lines (FIFO). */
@@ -656,15 +672,21 @@ export function SaleForm({ sale }: { sale?: Sale }) {
       if (grouped) {
         const option = localStockOptions.find(
           (o) =>
-            o.itemId === line.itemId &&
-            (o.id === line.groupKey ||
-              o.id === line.stockId ||
-              o.id === saleGroupKey(line.itemId))
+            o.id === line.groupKey ||
+            o.id === line.stockId ||
+            (o.itemId === line.itemId &&
+              o.packSizeKg === line.packSizeKg &&
+              (!locationId || o.locationId === locationId)) ||
+            o.id === saleGroupKey(line.itemId)
         );
         const rows =
           option?.stockRows ??
           stockItems
-            .filter((s) => s.itemId === line.itemId)
+            .filter(
+              (s) =>
+                s.itemId === line.itemId &&
+                (!locationId || s.locationId === locationId)
+            )
             .sort(
               (a, b) =>
                 new Date(a.lot?.createdAt ?? 0).getTime() -
@@ -932,19 +954,15 @@ export function SaleForm({ sale }: { sale?: Sale }) {
 
   const readyForSaleDescription = isExport
     ? itemsLoading
-      ? "Loading export store…"
+      ? "Loading export-ready store…"
       : stockOptions.length > 0
         ? `${stockOptions.length} lot${stockOptions.length === 1 ? "" : "s"} ready to sell`
-        : locationId
-          ? "No export lots ready here — finish docs or pick another location"
-          : "Pick a location, then choose a ready export lot"
-    : !locationId
-      ? "Choose a warehouse to load stock ready for sale"
-      : stockLoading
-        ? "Loading ready stock…"
-        : stockOptions.length > 0
-          ? `${stockOptions.length} product${stockOptions.length === 1 ? "" : "s"} available (same pack sizes are combined)`
-          : "No packaged coffee ready for sale at this location";
+        : "No export lots ready — finish docs or check Export-Ready Store"
+    : stockLoading
+      ? "Loading Sales / Rejected store stock…"
+      : stockOptions.length > 0
+        ? `${stockOptions.length} product${stockOptions.length === 1 ? "" : "s"} (same coffee type and pack size are combined)`
+        : "No coffee ready in Sales Store or Rejected Store";
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-6xl space-y-1">
@@ -985,17 +1003,17 @@ export function SaleForm({ sale }: { sale?: Sale }) {
                 stackedActions
               />
               <EntitySelectField
-                label="Location"
+                label="Store"
                 required={!notesOnly}
                 value={locationId}
                 onValueChange={onLocationChange}
-                options={(locations ?? []).map((l) => ({
+                options={saleLocations.map((l) => ({
                   id: l.id,
-                  label: `${l.name} (${l.type})`,
+                  label: saleStoreLabel(l),
                 }))}
                 listHref="/locations"
                 listLabel="All locations"
-                emptyMessage="No locations available. Add one under Locations."
+                emptyMessage="Add a Sales Store (showroom), Export-Ready Store, or warehouse for rejected stock."
                 disabled={notesOnly}
                 stackedActions
               />
@@ -1079,15 +1097,11 @@ export function SaleForm({ sale }: { sale?: Sale }) {
                   </p>
                 ) : null}
 
-                {!locationId && !isExport ? (
-                  <p className="rounded-lg border border-dashed border-[var(--frappe-border)] px-4 py-8 text-center text-sm text-[var(--frappe-text-muted)]">
-                    Select a location to see items ready for sale.
-                  </p>
-                ) : !itemsLoading && stockOptions.length === 0 ? (
+                {!itemsLoading && stockOptions.length === 0 ? (
                   <p className="rounded-lg border border-dashed border-[var(--frappe-border)] px-4 py-8 text-center text-sm text-[var(--frappe-text-muted)]">
                     {isExport
-                      ? "Nothing ready in the export store for this filter."
-                      : "No sale-ready stock here. Process coffee first, then return to sell."}
+                      ? "Nothing ready in the Export-Ready Store for this filter."
+                      : "No sale-ready stock in Sales Store or Rejected Store. Pack coffee into the Sales Store first, then return to sell."}
                   </p>
                 ) : (
                   <FrappeGridTable
@@ -1170,14 +1184,14 @@ export function SaleForm({ sale }: { sale?: Sale }) {
                                 applyLocalStockOption(i, option);
                               }}
                               options={lineSelectOptions(line)}
-                              disabled={isExport ? false : !locationId}
+                              disabled={notesOnly}
                               loading={itemsLoading}
                               filterLocally={false}
                               onQueryChange={setItemQuery}
                               placeholder={
                                 isExport
                                   ? "Search ready export lot…"
-                                  : "Search roast or ground packs…"
+                                  : "Search Roasted / Ground packs…"
                               }
                               emptyMessage={
                                 isExport

@@ -8,7 +8,7 @@ export default function NewSalePage() {
   return (
     <AppShell
       title="New sale"
-      subtitle="Sell stock that is ready at the warehouse"
+      subtitle="Sell packaged coffee from Sales Store, Export-Ready Store, or Rejected Store"
       variant="form"
       breadcrumbs={[
         { label: "Stock", href: "/dashboard" },

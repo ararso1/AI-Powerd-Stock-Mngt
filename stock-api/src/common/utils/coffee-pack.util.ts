@@ -10,9 +10,9 @@ export function formatPackSizeLabel(sizeKg: number): string {
 }
 
 export function coffeeNameForKind(kind: PackagedCoffeeKind): string {
-  if (kind === 'GROUND') return 'Ground coffee';
-  if (kind === 'ROAST') return 'Roast coffee';
-  return 'Packaged coffee';
+  if (kind === 'GROUND') return 'Ground Coffee';
+  if (kind === 'ROAST') return 'Roasted Coffee';
+  return 'Packaged Coffee';
 }
 
 export function packagedCoffeeDisplayName(

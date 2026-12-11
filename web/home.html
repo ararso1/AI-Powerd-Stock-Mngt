@@ -1,0 +1,3441 @@
+<!-- ============================================================
+     EFNAN BUSINESS PLC
+     MULTILINGUAL PROFESSIONAL HOMEPAGE — VERSION 4
+     7 LANGUAGES
+     English / Afaan Oromoo / Amharic / Arabic / Hindi / Chinese / French
+
+     IMPORTANT:
+     - Global Header + Footer NOT INCLUDED
+     - Works with existing Efnan Global Header
+     - Listens to: efنانLanguageChanged
+============================================================ -->
+
+<section id="efnan-home-v4">
+
+    <style>
+    #efnan-home-v4{
+      --green:#123B2A;
+      --deep:#082318;
+      --gold:#B8893C;
+      --gold-light:#D5B56A;
+      --cream:#F8F4ED;
+      --soft:#F5F7F5;
+      --white:#fff;
+      --text:#26342D;
+      --muted:#69756F;
+      --line:#E1E7E3;
+    
+      width:100%;
+      margin:0;
+      padding:0;
+      color:var(--text);
+      background:#fff;
+      font-family:Inter,Arial,Helvetica,sans-serif;
+      line-height:1.7;
+      overflow:hidden;
+    }
+    
+    #efnan-home-v4 *,
+    #efnan-home-v4 *::before,
+    #efnan-home-v4 *::after{
+      box-sizing:border-box;
+    }
+    
+    #efnan-home-v4 img{
+      display:block;
+      max-width:100%;
+    }
+    
+    #efnan-home-v4 a{
+      text-decoration:none;
+    }
+    
+    #efnan-home-v4 .ef-container{
+      width:min(1180px,92%);
+      margin:auto;
+    }
+    
+    #efnan-home-v4 .ef-section{
+      padding:95px 0;
+    }
+    
+    #efnan-home-v4 .ef-eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:9px;
+      color:var(--gold);
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      margin-bottom:16px;
+    }
+    
+    #efnan-home-v4 .ef-eyebrow::before{
+      content:"";
+      width:30px;
+      height:2px;
+      background:var(--gold);
+    }
+    
+    #efnan-home-v4 h1,
+    #efnan-home-v4 h2,
+    #efnan-home-v4 h3{
+      margin:0;
+      line-height:1.15;
+      color:var(--deep);
+    }
+    
+    #efnan-home-v4 p{
+      margin:0;
+    }
+    
+    #efnan-home-v4 .ef-section-head{
+      max-width:780px;
+      margin-bottom:48px;
+    }
+    
+    #efnan-home-v4 .ef-center{
+      margin-left:auto;
+      margin-right:auto;
+      text-align:center;
+    }
+    
+    #efnan-home-v4 .ef-center .ef-eyebrow{
+      justify-content:center;
+    }
+    
+    #efnan-home-v4 .ef-title{
+      font-size:clamp(32px,4vw,52px);
+      letter-spacing:-1.5px;
+      font-weight:850;
+      margin-bottom:18px;
+    }
+    
+    #efnan-home-v4 .ef-description{
+      color:var(--muted);
+      font-size:17px;
+    }
+    
+    
+    /* ============================================================
+       HERO
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-hero{
+      position:relative;
+      min-height:720px;
+      display:flex;
+      align-items:center;
+      background:#082318;
+      isolation:isolate;
+    }
+    
+    /* HERO SLIDESHOW — changes every 5 seconds */
+    #efnan-home-v4 .ef-hero-slideshow{
+      position:absolute;
+      inset:0;
+      z-index:0;
+      overflow:hidden;
+      pointer-events:none;
+    }
+    #efnan-home-v4 .ef-hero-slide{
+      position:absolute;
+      inset:0;
+      opacity:0;
+      transform:scale(1.035) translateX(2%);
+      transition:opacity 1s ease,transform 5s ease;
+    }
+    #efnan-home-v4 .ef-hero-slide.is-active{
+      opacity:1;
+      transform:scale(1) translateX(0);
+    }
+    #efnan-home-v4 .ef-hero-slide img,
+    #efnan-home-v4 .ef-hero-slide video{
+      display:block;
+      width:100%;
+      height:100%;
+      max-width:none;
+      object-fit:cover;
+    }
+    #efnan-home-v4 .ef-hero-slideshow::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(90deg,rgba(8,35,24,.97) 0%,rgba(8,35,24,.88) 47%,rgba(8,35,24,.42) 100%);
+    }
+    
+    #efnan-home-v4 .ef-hero-content{
+      position:relative;
+      z-index:2;
+      max-width:790px;
+      padding:95px 0 155px;
+    }
+    
+    #efnan-home-v4 .ef-kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:9px 16px;
+      border:1px solid rgba(213,181,106,.45);
+      background:rgba(255,255,255,.07);
+      border-radius:50px;
+      color:#fff;
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:1.4px;
+      text-transform:uppercase;
+      margin-bottom:25px;
+    }
+    
+    #efnan-home-v4 .ef-hero h1{
+      color:#fff;
+      font-size:clamp(44px,6.2vw,82px);
+      letter-spacing:-3px;
+      font-weight:850;
+      margin-bottom:25px;
+    }
+    
+    #efnan-home-v4 .ef-hero h1 span{
+      color:var(--gold-light);
+    }
+    
+    #efnan-home-v4 .ef-hero-text{
+      max-width:710px;
+      color:rgba(255,255,255,.85);
+      font-size:19px;
+      line-height:1.8;
+      margin-bottom:34px;
+    }
+    
+    #efnan-home-v4 .ef-buttons{
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+    }
+    
+    #efnan-home-v4 .ef-btn{
+      min-height:52px;
+      padding:0 25px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:5px;
+      font-size:14px;
+      font-weight:800;
+      transition:.25s ease;
+    }
+    
+    #efnan-home-v4 .ef-btn-primary{
+      background:var(--gold);
+      color:#fff;
+    }
+    
+    #efnan-home-v4 .ef-btn-primary:hover{
+      background:#9d752e;
+      transform:translateY(-2px);
+    }
+    
+    #efnan-home-v4 .ef-btn-light{
+      color:#fff;
+      border:1px solid rgba(255,255,255,.45);
+      background:rgba(255,255,255,.05);
+    }
+    
+    #efnan-home-v4 .ef-btn-light:hover{
+      background:#fff;
+      color:var(--deep);
+      transform:translateY(-2px);
+    }
+    
+    
+    /* ============================================================
+       HERO STATS
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-hero-bottom{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      background:rgba(8,35,24,.84);
+      backdrop-filter:blur(10px);
+      border-top:1px solid rgba(255,255,255,.12);
+    }
+    
+    #efnan-home-v4 .ef-stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+    }
+    
+    #efnan-home-v4 .ef-stat{
+      padding:21px 20px;
+      border-right:1px solid rgba(255,255,255,.12);
+    }
+    
+    #efnan-home-v4 .ef-stat:last-child{
+      border-right:0;
+    }
+    
+    #efnan-home-v4 .ef-stat strong{
+      display:block;
+      color:#fff;
+      font-size:15px;
+    }
+    
+    #efnan-home-v4 .ef-stat span{
+      color:rgba(255,255,255,.64);
+      font-size:12px;
+    }
+    
+    
+    /* ============================================================
+       ABOUT
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-about{
+      background:#fff;
+    }
+    
+    #efnan-home-v4 .ef-about-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:70px;
+      align-items:center;
+    }
+    
+    #efnan-home-v4 .ef-about-image{
+      position:relative;
+      overflow:hidden;
+      border-radius:10px;
+    }
+    
+    #efnan-home-v4 .ef-about-image img{
+      width:100%;
+      min-height:500px;
+      object-fit:cover;
+      transition:transform .6s ease;
+    }
+    
+    #efnan-home-v4 .ef-about-image:hover img{
+      transform:scale(1.05);
+    }
+    
+    #efnan-home-v4 .ef-badge{
+      position:absolute;
+      left:24px;
+      bottom:24px;
+      padding:17px 20px;
+      background:#fff;
+      border-left:4px solid var(--gold);
+      box-shadow:0 15px 40px rgba(0,0,0,.12);
+    }
+    
+    #efnan-home-v4 .ef-badge strong{
+      display:block;
+      color:var(--deep);
+    }
+    
+    #efnan-home-v4 .ef-badge span{
+      color:var(--muted);
+      font-size:12px;
+    }
+    
+    #efnan-home-v4 .ef-about-copy h2{
+      font-size:clamp(35px,4vw,52px);
+      margin-bottom:22px;
+    }
+    
+    #efnan-home-v4 .ef-about-copy p{
+      color:var(--muted);
+      font-size:16px;
+      margin-bottom:18px;
+    }
+    
+    #efnan-home-v4 .ef-checks{
+      list-style:none;
+      margin:28px 0;
+      padding:0;
+      display:grid;
+      gap:12px;
+    }
+    
+    #efnan-home-v4 .ef-checks li{
+      position:relative;
+      padding-left:28px;
+      font-weight:600;
+    }
+    
+    #efnan-home-v4 .ef-checks li::before{
+      content:"✓";
+      position:absolute;
+      left:0;
+      color:var(--gold);
+      font-weight:900;
+    }
+    
+    
+    /* ============================================================
+       BUSINESS AREAS
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-business{
+      background:var(--soft);
+    }
+    
+    #efnan-home-v4 .ef-business-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:20px;
+    }
+    
+    #efnan-home-v4 .ef-card{
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      height:100%;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:10px;
+      overflow:hidden;
+      transition:transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+      will-change:transform;
+    }
+    
+    #efnan-home-v4 .ef-card:hover{
+      transform:translateY(-10px);
+      border-color:rgba(184,137,60,.55);
+      box-shadow:0 24px 50px rgba(8,35,24,.14);
+    }
+    
+    #efnan-home-v4 .ef-card:focus-within{
+      border-color:rgba(184,137,60,.7);
+      box-shadow:0 18px 40px rgba(8,35,24,.12);
+    }
+    
+    #efnan-home-v4 .ef-card-image{
+      position:relative;
+      height:220px;
+      overflow:hidden;
+    }
+    
+    #efnan-home-v4 .ef-card-image::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg,transparent 55%,rgba(8,35,24,.28) 100%);
+      opacity:0;
+      transition:opacity .35s ease;
+      pointer-events:none;
+    }
+    
+    #efnan-home-v4 .ef-card:hover .ef-card-image::after{
+      opacity:1;
+    }
+    
+    #efnan-home-v4 .ef-card-image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      transition:transform .65s ease;
+    }
+    
+    #efnan-home-v4 .ef-card:hover .ef-card-image img{
+      transform:scale(1.08);
+    }
+    
+    #efnan-home-v4 .ef-card-body{
+      display:flex;
+      flex-direction:column;
+      flex:1;
+      padding:26px;
+    }
+    
+    #efnan-home-v4 .ef-number{
+      color:var(--gold);
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:1px;
+      margin-bottom:10px;
+    }
+    
+    #efnan-home-v4 .ef-card h3{
+      font-size:24px;
+      margin-bottom:10px;
+      transition:color .3s ease;
+    }
+    
+    #efnan-home-v4 .ef-card:hover h3{
+      color:var(--green);
+    }
+    
+    #efnan-home-v4 .ef-card p{
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:18px;
+      flex:1;
+    }
+    
+    #efnan-home-v4 .ef-link{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      margin-top:auto;
+      color:var(--green);
+      font-size:13px;
+      font-weight:800;
+      transition:color .3s ease, letter-spacing .3s ease, gap .3s ease;
+    }
+    
+    #efnan-home-v4 .ef-card:hover .ef-link{
+      color:var(--gold);
+      letter-spacing:.3px;
+      gap:10px;
+    }
+    
+    
+    /* ============================================================
+       COFFEE
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-coffee{
+      background:var(--deep);
+    }
+    
+    #efnan-home-v4 .ef-coffee-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:70px;
+      align-items:stretch;
+    }
+    
+    #efnan-home-v4 .ef-coffee-image{
+      height:100%;
+      min-height:100%;
+    }
+    
+    #efnan-home-v4 .ef-coffee-image img{
+      width:100%;
+      height:100%;
+      min-height:100%;
+      object-fit:cover;
+    }
+    
+    #efnan-home-v4 .ef-coffee-image{
+      overflow:hidden;
+      border-radius:10px;
+    }
+    
+    #efnan-home-v4 .ef-coffee-image img{
+      width:100%;
+      height:100%;
+      min-height:560px;
+      object-fit:cover;
+      transition:transform .6s ease;
+    }
+    
+    #efnan-home-v4 .ef-coffee-image:hover img{
+      transform:scale(1.05);
+    }
+    
+    #efnan-home-v4 .ef-coffee-copy .ef-eyebrow{
+      color:var(--gold-light);
+    }
+    
+    #efnan-home-v4 .ef-coffee-copy h2{
+      color:#fff;
+      font-size:clamp(35px,4vw,55px);
+      margin-bottom:22px;
+    }
+    
+    #efnan-home-v4 .ef-coffee-copy p{
+      color:rgba(255,255,255,.73);
+      font-size:16px;
+      margin-bottom:18px;
+    }
+    
+    #efnan-home-v4 .ef-coffee-points{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:15px;
+      margin:30px 0;
+    }
+    
+    #efnan-home-v4 .ef-point{
+      padding:19px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+      border-radius:6px;
+    }
+    
+    #efnan-home-v4 .ef-point strong{
+      display:block;
+      color:#fff;
+      margin-bottom:4px;
+    }
+    
+    #efnan-home-v4 .ef-point span{
+      color:rgba(255,255,255,.61);
+      font-size:13px;
+    }
+    
+    
+    
+    /* ============================================================
+       PRODUCT & BUSINESS GALLERY — ADDED
+    ============================================================ */
+    #efnan-home-v4 .ef-gallery{
+      background:var(--cream);
+    }
+    #efnan-home-v4 .ef-gallery-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:18px;
+    }
+    #efnan-home-v4 .ef-gallery-card{
+      position:relative;
+      min-width:0;
+      overflow:hidden;
+      border-radius:10px;
+      background:#fff;
+      border:1px solid var(--line);
+      box-shadow:0 8px 24px rgba(8,35,24,.06);
+    }
+    #efnan-home-v4 .ef-gallery-card img{
+      width:100%;
+      height:210px;
+      object-fit:cover;
+      transition:transform .45s ease;
+    }
+    #efnan-home-v4 .ef-gallery-card:hover img{
+      transform:scale(1.06);
+    }
+    #efnan-home-v4 .ef-gallery-caption{
+      padding:13px 15px 15px;
+      color:var(--green);
+      font-size:13px;
+      line-height:1.45;
+      font-weight:750;
+    }
+    #efnan-home-v4 .ef-gallery-card:nth-child(n+9){
+      display:none;
+    }
+    #efnan-home-v4 .ef-gallery.is-expanded .ef-gallery-card:nth-child(n+9){
+      display:block;
+    }
+    #efnan-home-v4 .ef-gallery-more-wrap{
+      display:flex;
+      justify-content:center;
+      margin-top:32px;
+    }
+    #efnan-home-v4 .ef-gallery-more{
+      appearance:none;
+      border:0;
+      border-radius:5px;
+      padding:14px 28px;
+      background:var(--green);
+      color:#fff;
+      font:800 14px/1.2 Inter,Arial,Helvetica,sans-serif;
+      cursor:pointer;
+      transition:background .25s ease,transform .25s ease;
+    }
+    #efnan-home-v4 .ef-gallery-more:hover{
+      background:var(--gold);
+      transform:translateY(-2px);
+    }
+    #efnan-home-v4 .ef-gallery-more:focus-visible{
+      outline:3px solid var(--gold-light);
+      outline-offset:3px;
+    }
+    @media(max-width:900px){
+      #efnan-home-v4 .ef-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+    }
+    @media(max-width:600px){
+      #efnan-home-v4 .ef-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+      #efnan-home-v4 .ef-gallery-card img{height:155px;}
+      #efnan-home-v4 .ef-gallery-caption{padding:10px 11px;font-size:12px;}
+    }
+    
+    /* ============================================================
+       DETAILED BUSINESS
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-details{
+      background:#fff;
+    }
+    
+    #efnan-home-v4 .ef-detail-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:24px;
+    }
+    
+    #efnan-home-v4 .ef-detail-card{
+      padding:34px;
+      border:1px solid var(--line);
+      border-radius:8px;
+      transition:.3s ease;
+    }
+    
+    #efnan-home-v4 .ef-detail-card:hover{
+      transform:translateY(-5px);
+      box-shadow:0 15px 35px rgba(8,35,24,.08);
+    }
+    
+    #efnan-home-v4 .ef-detail-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      margin-bottom:18px;
+    }
+    
+    #efnan-home-v4 .ef-detail-card h3{
+      font-size:25px;
+    }
+    
+    #efnan-home-v4 .ef-detail-icon{
+      width:48px;
+      height:48px;
+      display:grid;
+      place-items:center;
+      flex:0 0 48px;
+      border-radius:50%;
+      background:var(--cream);
+      color:var(--gold);
+      font-weight:900;
+    }
+    
+    #efnan-home-v4 .ef-detail-card p{
+      color:var(--muted);
+      font-size:15px;
+    }
+    
+    #efnan-home-v4 .ef-list{
+      list-style:none;
+      margin:20px 0 0;
+      padding:0;
+    }
+    
+    #efnan-home-v4 .ef-list li{
+      padding:8px 0;
+      border-top:1px solid var(--line);
+      font-size:14px;
+    }
+    
+    
+    /* ============================================================
+       WHY EFNAN
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-why{
+      background:var(--cream);
+    }
+    
+    #efnan-home-v4 .ef-why-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:70px;
+      align-items:center;
+    }
+    
+    #efnan-home-v4 .ef-why-copy h2{
+      font-size:clamp(35px,4vw,52px);
+      margin-bottom:20px;
+    }
+    
+    #efnan-home-v4 .ef-why-copy > p{
+      color:var(--muted);
+      font-size:16px;
+    }
+    
+    #efnan-home-v4 .ef-advantages{
+      margin-top:30px;
+      display:grid;
+      gap:17px;
+    }
+    
+    #efnan-home-v4 .ef-advantage{
+      display:flex;
+      gap:16px;
+    }
+    
+    #efnan-home-v4 .ef-adv-number{
+      flex:0 0 42px;
+      height:42px;
+      display:grid;
+      place-items:center;
+      border:1px solid var(--gold);
+      border-radius:50%;
+      color:var(--gold);
+      font-weight:800;
+    }
+    
+    #efnan-home-v4 .ef-advantage h3{
+      font-size:17px;
+      margin-bottom:3px;
+    }
+    
+    #efnan-home-v4 .ef-advantage p{
+      color:var(--muted);
+      font-size:13px;
+    }
+    
+    #efnan-home-v4 .ef-why-image{
+      border-radius:10px;
+      overflow:hidden;
+    }
+    
+    #efnan-home-v4 .ef-why-image img{
+      width:100%;
+      height:520px;
+      object-fit:cover;
+      transition:transform .6s ease;
+    }
+    
+    #efnan-home-v4 .ef-why-image:hover img{
+      transform:scale(1.05);
+    }
+    
+    
+    /* ============================================================
+       PROCESS
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-process{
+      background:#fff;
+    }
+    
+    #efnan-home-v4 .ef-process-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      border:1px solid var(--line);
+      overflow:visible;
+    }
+    
+    #efnan-home-v4 .ef-process-card{
+      padding:35px 28px;
+      border-right:1px solid var(--line);
+      background:#fff;
+      transition:transform .35s ease, box-shadow .35s ease, background-color .35s ease, border-color .35s ease;
+      cursor:default;
+    }
+    
+    #efnan-home-v4 .ef-process-card:hover{
+      transform:translateY(-8px);
+      background:var(--cream);
+      box-shadow:0 18px 40px rgba(8,35,24,.12);
+      border-color:rgba(184,137,60,.35);
+      z-index:1;
+      position:relative;
+    }
+    
+    #efnan-home-v4 .ef-process-card:hover .ef-process-number{
+      color:var(--gold);
+    }
+    
+    #efnan-home-v4 .ef-process-card:hover h3{
+      color:var(--green);
+    }
+    
+    #efnan-home-v4 .ef-process-card:last-child{
+      border-right:0;
+    }
+    
+    #efnan-home-v4 .ef-process-number{
+      font-size:42px;
+      font-weight:900;
+      color:rgba(184,137,60,.25);
+      margin-bottom:18px;
+      transition:color .3s ease;
+    }
+    
+    #efnan-home-v4 .ef-process-card h3{
+      font-size:20px;
+      margin-bottom:9px;
+      transition:color .3s ease;
+    }
+    
+    #efnan-home-v4 .ef-process-card p{
+      color:var(--muted);
+      font-size:13px;
+    }
+    
+    
+    /* ============================================================
+       GLOBAL
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-global{
+      padding:110px 0;
+      background:
+        linear-gradient(
+          rgba(8,35,24,.88),
+          rgba(8,35,24,.94)
+        ),
+        url("https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COF1-2.jpg")
+        center/cover no-repeat;
+    }
+    
+    #efnan-home-v4 .ef-global-content{
+      max-width:820px;
+      margin:auto;
+      text-align:center;
+    }
+    
+    #efnan-home-v4 .ef-global .ef-eyebrow{
+      justify-content:center;
+    }
+    
+    #efnan-home-v4 .ef-global h2{
+      color:#fff;
+      font-size:clamp(35px,5vw,60px);
+      margin-bottom:20px;
+    }
+    
+    #efnan-home-v4 .ef-global p{
+      color:rgba(255,255,255,.75);
+      font-size:17px;
+      margin-bottom:30px;
+    }
+    
+    #efnan-home-v4 .ef-tags{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:10px;
+    }
+    
+    #efnan-home-v4 .ef-tags span{
+      padding:9px 16px;
+      border:1px solid rgba(255,255,255,.22);
+      border-radius:50px;
+      color:#fff;
+      font-size:12px;
+    }
+    
+    
+    /* ============================================================
+       FAQ
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-faq{
+      background:var(--soft);
+    }
+    
+    #efnan-home-v4 .ef-faq-list{
+      max-width:850px;
+      margin:auto;
+      display:grid;
+      gap:12px;
+    }
+    
+    #efnan-home-v4 details{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:6px;
+    }
+    
+    #efnan-home-v4 summary{
+      cursor:pointer;
+      list-style:none;
+      padding:20px 50px 20px 24px;
+      font-weight:800;
+      position:relative;
+    }
+    
+    #efnan-home-v4 summary::-webkit-details-marker{
+      display:none;
+    }
+    
+    #efnan-home-v4 summary::after{
+      content:"+";
+      position:absolute;
+      right:22px;
+      top:16px;
+      color:var(--gold);
+      font-size:22px;
+    }
+    
+    #efnan-home-v4 details[open] summary::after{
+      content:"−";
+    }
+    
+    #efnan-home-v4 details p{
+      padding:0 24px 22px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    
+    
+    /* ============================================================
+       CTA
+    ============================================================ */
+    
+    #efnan-home-v4 .ef-cta{
+      padding:80px 0;
+      background:var(--gold);
+    }
+    
+    #efnan-home-v4 .ef-cta-inner{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:35px;
+    }
+    
+    #efnan-home-v4 .ef-cta h2{
+      color:#fff;
+      font-size:clamp(30px,4vw,48px);
+      margin-bottom:10px;
+    }
+    
+    #efnan-home-v4 .ef-cta p{
+      max-width:700px;
+      color:rgba(255,255,255,.82);
+    }
+    
+    #efnan-home-v4 .ef-cta .ef-btn{
+      background:var(--deep);
+      color:#fff;
+      white-space:nowrap;
+    }
+    
+    #efnan-home-v4 .ef-cta .ef-btn:hover{
+      background:#fff;
+      color:var(--deep);
+    }
+    
+    
+    /* ============================================================
+       RTL
+    ============================================================ */
+    
+    html[dir="rtl"] #efnan-home-v4{
+      direction:rtl;
+    }
+    
+    html[dir="rtl"] #efnan-home-v4 .ef-checks li{
+      padding-left:0;
+      padding-right:28px;
+    }
+    
+    html[dir="rtl"] #efnan-home-v4 .ef-checks li::before{
+      left:auto;
+      right:0;
+    }
+    
+    html[dir="rtl"] #efnan-home-v4 .ef-badge{
+      left:auto;
+      right:24px;
+      border-left:0;
+      border-right:4px solid var(--gold);
+    }
+    
+    html[dir="rtl"] #efnan-home-v4 .ef-eyebrow::before{
+      order:2;
+    }
+    
+    
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    
+    @media(max-width:1000px){
+    
+      #efnan-home-v4 .ef-business-grid{
+        grid-template-columns:repeat(2,1fr);
+      }
+    
+      #efnan-home-v4 .ef-process-grid{
+        grid-template-columns:repeat(2,1fr);
+      }
+    
+      #efnan-home-v4 .ef-process-card:nth-child(2){
+        border-right:0;
+      }
+    
+      #efnan-home-v4 .ef-process-card:nth-child(-n+2){
+        border-bottom:1px solid var(--line);
+      }
+    }
+    
+    @media(max-width:820px){
+    
+      #efnan-home-v4 .ef-section{
+        padding:72px 0;
+      }
+    
+      #efnan-home-v4 .ef-about-grid,
+      #efnan-home-v4 .ef-coffee-grid,
+      #efnan-home-v4 .ef-why-grid{
+        grid-template-columns:1fr;
+        gap:42px;
+      }
+    
+      #efnan-home-v4 .ef-hero{
+        min-height:700px;
+      }
+    
+      #efnan-home-v4 .ef-stats{
+        grid-template-columns:repeat(2,1fr);
+      }
+    
+      #efnan-home-v4 .ef-stat{
+        border-bottom:1px solid rgba(255,255,255,.12);
+      }
+    
+      #efnan-home-v4 .ef-cta-inner{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+    }
+    
+    @media(max-width:600px){
+    
+      #efnan-home-v4 .ef-container{
+        width:92%;
+      }
+    
+      #efnan-home-v4 .ef-section{
+        padding:58px 0;
+      }
+    
+      #efnan-home-v4 .ef-hero{
+        min-height:730px;
+        background:#082318;
+      }
+    
+      #efnan-home-v4 .ef-hero-content{
+        padding:65px 0 155px;
+      }
+    
+      #efnan-home-v4 .ef-hero h1{
+        font-size:43px;
+        letter-spacing:-1.8px;
+      }
+    
+      #efnan-home-v4 .ef-hero-text{
+        font-size:16px;
+      }
+    
+      #efnan-home-v4 .ef-buttons{
+        flex-direction:column;
+      }
+    
+      #efnan-home-v4 .ef-btn{
+        width:100%;
+      }
+    
+      #efnan-home-v4 .ef-business-grid,
+      #efnan-home-v4 .ef-detail-grid{
+        grid-template-columns:1fr;
+      }
+    
+      #efnan-home-v4 .ef-process-grid{
+        grid-template-columns:1fr;
+      }
+    
+      #efnan-home-v4 .ef-process-card,
+      #efnan-home-v4 .ef-process-card:nth-child(2){
+        border-right:0;
+        border-bottom:1px solid var(--line);
+      }
+    
+      #efnan-home-v4 .ef-process-card:last-child{
+        border-bottom:0;
+      }
+    
+      #efnan-home-v4 .ef-coffee-points{
+        grid-template-columns:1fr;
+      }
+    
+      #efnan-home-v4 .ef-coffee-image img,
+      #efnan-home-v4 .ef-why-image img{
+        height:420px;
+      }
+    
+      #efnan-home-v4 .ef-about-image img{
+        min-height:400px;
+      }
+    
+      #efnan-home-v4 .ef-title{
+        font-size:34px;
+      }
+    
+      #efnan-home-v4 .ef-global{
+        padding:75px 0;
+      }
+    
+      #efnan-home-v4 .ef-cta{
+        padding:60px 0;
+      }
+    }
+    </style>
+    
+    
+    <!-- ============================================================
+         HERO
+    ============================================================ -->
+    
+    <section class="ef-hero">
+    
+      <div class="ef-hero-slideshow" aria-hidden="true">
+        <div class="ef-hero-slide is-active">
+          <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/wolaiyta-bunnaa-1.jpg" alt="" fetchpriority="high">
+        </div>
+        <div class="ef-hero-slide">
+          <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-dima.jpg" alt="" loading="lazy">
+        </div>
+        <div class="ef-hero-slide">
+          <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-funaanuu.jpg" alt="" loading="lazy">
+        </div>
+        <div class="ef-hero-slide">
+          <video muted="" playsinline="" loop="" preload="none" tabindex="-1">
+            <source src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Washed-Coffee-Season-Arrived.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="ef-hero-slide">
+          <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Processing-facility-2.jpg" alt="" loading="lazy">
+        </div>
+        <div class="ef-hero-slide">
+          <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COFFEE-1.jpg" alt="" loading="lazy">
+        </div>
+      </div>
+    
+      <div class="ef-container">
+    
+        <div class="ef-hero-content">
+    
+          <div class="ef-kicker" data-i18n="heroKicker">
+            Ethiopia — The Birthplace of Coffee
+          </div>
+    
+          <h1>
+            <span data-i18n="heroTitle1">Connecting Ethiopian</span>
+            <span data-i18n="heroTitle2">Coffee</span>
+            <span data-i18n="heroTitle3">With The World.</span>
+          </h1>
+    
+          <p class="ef-hero-text" data-i18n="heroText">
+            Efnan Business PLC is a diversified Ethiopian company with coffee
+            at its core. We source, process, trade and export Ethiopian coffee —
+            while building complementary businesses in import, real estate and
+            manufacturing for local and international partners.
+          </p>
+    
+          <div class="ef-buttons">
+    
+            <a href="/coffee/" class="ef-btn ef-btn-primary" data-i18n="exploreCoffee">
+              Explore Our Coffee
+            </a>
+    
+            <a href="/contact-us/" class="ef-btn ef-btn-light" data-i18n="talkEfnan">
+              Partner With Efnan
+            </a>
+    
+          </div>
+    
+        </div>
+    
+      </div>
+    
+    
+      <div class="ef-hero-bottom">
+    
+        <div class="ef-container">
+    
+          <div class="ef-stats">
+    
+            <div class="ef-stat">
+              <strong data-i18n="statCoffee">Coffee</strong>
+              <span data-i18n="statCoffeeSub">Sourcing · Trade · Export</span>
+            </div>
+    
+            <div class="ef-stat">
+              <strong data-i18n="statRealEstate">Real Estate</strong>
+              <span data-i18n="statRealEstateSub">Development &amp; Investment</span>
+            </div>
+    
+            <div class="ef-stat">
+              <strong data-i18n="statImport">Import</strong>
+              <span data-i18n="statImportSub">Food &amp; Electric Vehicles</span>
+            </div>
+    
+            <div class="ef-stat">
+              <strong data-i18n="statManufacturing">Manufacturing</strong>
+              <span data-i18n="statManufacturingSub">Industrial Operations</span>
+            </div>
+    
+          </div>
+    
+        </div>
+    
+      </div>
+    
+    </section>
+    
+    
+    <!-- ============================================================
+         ABOUT
+    ============================================================ -->
+    
+    <section class="ef-section ef-about">
+    
+      <div class="ef-container">
+    
+        <div class="ef-about-grid">
+    
+          <div class="ef-about-image">
+    
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/09/cropped-cropped-efnan-business-plc-logo.png" alt="Efnan Business PLC" loading="lazy">
+    
+            <div class="ef-badge">
+              <strong data-i18n="badgeTitle">
+                Efnan Business PLC
+              </strong>
+    
+              <span data-i18n="badgeText">
+                Connecting Ethiopian Coffee With Global Markets
+              </span>
+            </div>
+    
+          </div>
+    
+    
+          <div class="ef-about-copy">
+    
+            <div class="ef-eyebrow" data-i18n="aboutEyebrow">
+              About Efnan
+            </div>
+    
+            <h2 data-i18n="aboutTitle">
+              Coffee At Our Core. Opportunity Beyond It.
+            </h2>
+    
+            <p data-i18n="aboutText1">
+              Efnan Business PLC is a diversified Ethiopian company. Coffee is
+              our core business — connecting Ethiopia, the birthplace of coffee,
+              with buyers and partners worldwide.
+            </p>
+    
+            <p data-i18n="aboutText2">
+              We also grow import, real estate and manufacturing to serve local
+              and international markets.
+            </p>
+    
+            <ul class="ef-checks">
+              <li data-i18n="aboutPoint1">Coffee-led, diversified growth</li>
+              <li data-i18n="aboutPoint2">Ethiopian origins, global reach</li>
+              <li data-i18n="aboutPoint3">Trusted commercial partnerships</li>
+              <li data-i18n="aboutPoint4">Long-term, sustainable development</li>
+            </ul>
+    
+            <a href="/about-us/" class="ef-btn ef-btn-primary" data-i18n="learnMore">
+              Discover Who We Are
+            </a>
+    
+          </div>
+    
+        </div>
+    
+      </div>
+    
+    </section>
+    
+    
+    <!-- ============================================================
+         BUSINESS AREAS
+    ============================================================ -->
+    
+    <section class="ef-section ef-business">
+    
+      <div class="ef-container">
+    
+        <div class="ef-section-head ef-center">
+    
+          <div class="ef-eyebrow" data-i18n="businessEyebrow">
+            Our Business Sectors
+          </div>
+    
+          <h2 class="ef-title" data-i18n="businessTitle">
+            Four Strategic Sectors. One Clear Ambition.
+          </h2>
+    
+          <p class="ef-description" data-i18n="businessDescription">
+            We operate across coffee, import, real estate and manufacturing —
+            with Ethiopian coffee as our core strength and a clear ambition to
+            create value for partners at home and abroad.
+          </p>
+    
+        </div>
+    
+    
+        <div class="ef-business-grid">
+    
+    
+          <article class="ef-card">
+    
+            <div class="ef-card-image">
+              <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Buna-yerga-caffee.jpg" alt="Ethiopian coffee" loading="lazy">
+            </div>
+    
+            <div class="ef-card-body">
+    
+              <div class="ef-number" data-i18n="coffeeNumber">
+                01 — CORE BUSINESS
+              </div>
+    
+              <h3 data-i18n="coffeeTitle">
+                Coffee
+              </h3>
+    
+              <p data-i18n="coffeeText">
+                Sourcing, processing, trading and exporting Ethiopian coffee
+                to local and international markets.
+              </p>
+    
+              <a href="/coffee/" class="ef-link" data-i18n="coffeeLink">
+                Explore Coffee →
+              </a>
+    
+            </div>
+    
+          </article>
+    
+    
+          <article class="ef-card">
+    
+            <div class="ef-card-image">
+              <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/realestte.jpg" alt="Real estate" loading="lazy">
+            </div>
+    
+            <div class="ef-card-body">
+    
+              <div class="ef-number" data-i18n="realEstateNumber">
+                02 — PROPERTY
+              </div>
+    
+              <h3 data-i18n="realEstateTitle">
+                Real Estate
+              </h3>
+    
+              <p data-i18n="realEstateText">
+                Property development and investment activities focused on
+                creating lasting commercial value.
+              </p>
+    
+              <a href="/real-estate/" class="ef-link" data-i18n="realEstateLink">
+                Explore Real Estate →
+              </a>
+    
+            </div>
+    
+          </article>
+    
+    
+          <article class="ef-card">
+    
+            <div class="ef-card-image">
+              <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/edible-oils.jpg" alt="Import and logistics" loading="lazy">
+            </div>
+    
+            <div class="ef-card-body">
+    
+              <div class="ef-number" data-i18n="importNumber">
+                03 — TRADE
+              </div>
+    
+              <h3 data-i18n="importTitle">
+                Import
+              </h3>
+    
+              <p data-i18n="importText">
+                Essential food commodities and electric vehicles —
+                including electric motors — supplied to meet growing
+                market demand.
+              </p>
+    
+              <a href="/import/" class="ef-link" data-i18n="importLink">
+                Explore Import →
+              </a>
+    
+            </div>
+    
+          </article>
+    
+    
+          <article class="ef-card">
+    
+            <div class="ef-card-image">
+              <img src="https://images.unsplash.com/photo-1565610222536-ef125c59da2e?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Manufacturing" loading="lazy">
+            </div>
+    
+            <div class="ef-card-body">
+    
+              <div class="ef-number" data-i18n="manufacturingNumber">
+                04 — INDUSTRY
+              </div>
+    
+              <h3 data-i18n="manufacturingTitle">
+                Manufacturing
+              </h3>
+    
+              <p data-i18n="manufacturingText">
+                Industrial and manufacturing operations that strengthen
+                productive capacity and value-added growth.
+              </p>
+    
+              <a href="/manufacturing/" class="ef-link" data-i18n="manufacturingLink">
+                Explore Manufacturing →
+              </a>
+    
+            </div>
+    
+          </article>
+    
+        </div>
+    
+      </div>
+    
+    </section>
+    
+    
+    <!-- ============================================================
+         COFFEE CORE BUSINESS
+    ============================================================ -->
+    
+    <section class="ef-section ef-coffee">
+    
+      <div class="ef-container">
+    
+        <div class="ef-coffee-grid">
+    
+          <div class="ef-coffee-image">
+    
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-C2.jpg" alt="Ethiopian coffee" loading="lazy">
+    
+          </div>
+    
+    
+          <div class="ef-coffee-copy">
+    
+            <div class="ef-eyebrow" data-i18n="coffeeEyebrow">
+              Our Core Business
+            </div>
+    
+            <h2 data-i18n="coffeeMainTitle">
+              From Origin To Global Markets
+            </h2>
+    
+            <p data-i18n="coffeeMainText1">
+              Ethiopia is the birthplace of coffee — and coffee is at the heart
+              of Efnan. We source, process, trade and export distinctive
+              Ethiopian origins to buyers worldwide.
+            </p>
+    
+            <p data-i18n="coffeeMainText2">
+              Reliable quality. Lasting partnerships. Local and international reach.
+            </p>
+    
+    
+            <div class="ef-coffee-points">
+    
+              <div class="ef-point">
+                <strong data-i18n="coffeePoint1Title">Origin Heritage</strong>
+                <span data-i18n="coffeePoint1Text">
+                  Ethiopia’s renowned coffee-producing regions.
+                </span>
+              </div>
+    
+              <div class="ef-point">
+                <strong data-i18n="coffeePoint2Title">Quality &amp; Processing</strong>
+                <span data-i18n="coffeePoint2Text">
+                  Consistent, buyer-ready preparation.
+                </span>
+              </div>
+    
+              <div class="ef-point">
+                <strong data-i18n="coffeePoint3Title">Local &amp; Export Trade</strong>
+                <span data-i18n="coffeePoint3Text">
+                  Domestic markets and export readiness.
+                </span>
+              </div>
+    
+              <div class="ef-point">
+                <strong data-i18n="coffeePoint4Title">Global Partnerships</strong>
+                <span data-i18n="coffeePoint4Text">
+                  Dependable relationships with international buyers.
+                </span>
+              </div>
+    
+            </div>
+    
+            <a href="/coffee/" class="ef-btn ef-btn-primary" data-i18n="discoverCoffee">
+              Discover Our Coffee Business
+            </a>
+    
+          </div>
+    
+        </div>
+    
+      </div>
+    
+    </section>
+    
+    
+    
+    <!-- ============================================================
+         PRODUCT & BUSINESS GALLERY — ADDED
+    ============================================================ -->
+    <section class="ef-section ef-gallery" id="efnan-product-gallery">
+      <div class="ef-container">
+        <div class="ef-section-head ef-center">
+          <div class="ef-eyebrow">Our Products &amp; Activities</div>
+          <h2 class="ef-title">A Glimpse Into Our Business</h2>
+          <p class="ef-description">Ethiopian coffee origins and export preparation, alongside import commodities and real estate activity.</p>
+        </div>
+        <div class="ef-gallery-grid">
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/basmati-rice.jpg" alt="Basmati rice" loading="lazy">
+            <div class="ef-gallery-caption">Basmati rice</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/rice.jpg" alt="Rice" loading="lazy">
+            <div class="ef-gallery-caption">Rice</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/rice-de.jpg" alt="Rice product" loading="lazy">
+            <div class="ef-gallery-caption">Rice product</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/edible-oils.jpg" alt="Edible oils" loading="lazy">
+            <div class="ef-gallery-caption">Edible oils</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/edible-oil.jpg" alt="Edible oil" loading="lazy">
+            <div class="ef-gallery-caption">Edible oil</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/realestte.jpg" alt="Real estate" loading="lazy">
+            <div class="ef-gallery-caption">Real estate</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/NATURAL-SIDAMA-GR.-1-·-BOMBE-1.jpg" alt="Natural Sidama Grade 1 · Bombe" loading="lazy">
+            <div class="ef-gallery-caption">Natural Sidama Grade 1 · Bombe</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/qulqullina-buna-2.jpg" alt="Buna qulqullaa'aa jiru" loading="lazy">
+            <div class="ef-gallery-caption">Buna qulqullaa'aa jiru</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Jimma-Coffee-1.jpg" alt="Jimma coffee" loading="lazy">
+            <div class="ef-gallery-caption">Jimma coffee</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Illustrative-roasted-coffee-beans-1.jpg" alt="Roasted coffee beans" loading="lazy">
+            <div class="ef-gallery-caption">Roasted coffee beans</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/harrar-green-coffees-1.jpg" alt="Harrar green coffee" loading="lazy">
+            <div class="ef-gallery-caption">Harrar green coffee</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/harrar-coffee-processing-1.jpg" alt="Harrar coffee processing" loading="lazy">
+            <div class="ef-gallery-caption">Harrar coffee processing</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COF1-2.jpg" alt="Coffee processing for export" loading="lazy">
+            <div class="ef-gallery-caption">Coffee processing for export</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Ethiopian-Wolayta-Coffee-–-Region-Overview-1.jpg" alt="Ethiopian Wolayta coffee" loading="lazy">
+            <div class="ef-gallery-caption">Ethiopian Wolayta coffee</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Ethio-coffee-1.jpg" alt="Quality coffee from Harrar" loading="lazy">
+            <div class="ef-gallery-caption">Quality coffee from Harrar</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-TREE-1.jpg" alt="Coffee tree" loading="lazy">
+            <div class="ef-gallery-caption">Coffee tree</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-L2-1.jpg" alt="Coffee prepared for local market" loading="lazy">
+            <div class="ef-gallery-caption">Coffee prepared for local market</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/wolaiyta-bunnaa-1.jpg" alt="Wolayta coffee farm" loading="lazy">
+            <div class="ef-gallery-caption">Wolayta coffee farm</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/NATURAL-SIDAMA-GR.-1-·-BOMBE.jpg" alt="Natural Sidama Grade 1 · Bombe" loading="lazy">
+            <div class="ef-gallery-caption">Natural Sidama Grade 1 · Bombe</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Illustrative-roasted-coffee-beans.jpg" alt="Roasted coffee beans" loading="lazy">
+            <div class="ef-gallery-caption">Roasted coffee beans</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/harrar-green-coffees.jpg" alt="Harrar green coffees" loading="lazy">
+            <div class="ef-gallery-caption">Harrar green coffees</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COFFEE-1.jpg" alt="Harrar export coffee" loading="lazy">
+            <div class="ef-gallery-caption">Harrar export coffee</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-L1.jpg" alt="Local coffee collection" loading="lazy">
+            <div class="ef-gallery-caption">Local coffee collection</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-C2.jpg" alt="Coffee prepared for export in machine" loading="lazy">
+            <div class="ef-gallery-caption">Coffee prepared for export in machine</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Buna-yerga-caffee.jpg" alt="Yerga coffee collection on the farm" loading="lazy">
+            <div class="ef-gallery-caption">Yerga coffee collection on the farm</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-qoorfamaa-jiru.jpg" alt="Coffee drying locally" loading="lazy">
+            <div class="ef-gallery-caption">Coffee drying locally</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-qashiira.jpg" alt="Coffee drying for export" loading="lazy">
+            <div class="ef-gallery-caption">Coffee drying for export</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-fuu.jpg" alt="Wollega coffee collection on the farm" loading="lazy">
+            <div class="ef-gallery-caption">Wollega coffee collection on the farm</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-funaanuu.jpg" alt="Coffee collection" loading="lazy">
+            <div class="ef-gallery-caption">Coffee collection</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-dima.jpg" alt="Harrar coffee on the farm" loading="lazy">
+            <div class="ef-gallery-caption">Harrar coffee on the farm</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-danfe.jpg" alt="Coffee in the local market" loading="lazy">
+            <div class="ef-gallery-caption">Coffee in the local market</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-akawame.jpg" alt="Coffee ceremony preparation" loading="lazy">
+            <div class="ef-gallery-caption">Coffee ceremony preparation</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-L2.jpg" alt="Coffee prepared for local market" loading="lazy">
+            <div class="ef-gallery-caption">Coffee prepared for local market</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COFFEE-QUALITY.jpg" alt="Export coffee quality" loading="lazy">
+            <div class="ef-gallery-caption">Export coffee quality</div>
+          </article>
+          <article class="ef-gallery-card">
+            <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COF1.jpg" alt="Coffee export processing" loading="lazy">
+            <div class="ef-gallery-caption">Coffee export processing</div>
+          </article>
+        </div>
+        <div class="ef-gallery-more-wrap">
+          <button class="ef-gallery-more" type="button" aria-expanded="false" aria-controls="efnan-product-gallery">
+            SEE MORE
+          </button>
+        </div>
+      </div>
+    </section>
+    
+    <script>
+    (function(){
+    (function(){
+      var hero = document.querySelector("#efnan-home-v4 .ef-hero");
+      if(!hero || hero.dataset.heroSlideshowReady === "true") return;
+      hero.dataset.heroSlideshowReady = "true";
+      var slides = Array.prototype.slice.call(hero.querySelectorAll(".ef-hero-slide"));
+      if(slides.length < 2) return;
+      var current = 0;
+      function showSlide(next){
+        slides[current].classList.remove("is-active");
+        var oldVideo = slides[current].querySelector("video");
+        if(oldVideo) oldVideo.pause();
+        current = next;
+        slides[current].classList.add("is-active");
+        var newVideo = slides[current].querySelector("video");
+        if(newVideo){
+          var playPromise = newVideo.play();
+          if(playPromise && playPromise.catch) playPromise.catch(function(){});
+        }
+      }
+      window.setInterval(function(){
+        showSlide((current + 1) % slides.length);
+      }, 5000);
+    })();
+    
+      var gallery = document.getElementById("efnan-product-gallery");
+      if(!gallery || gallery.dataset.seeMoreReady === "true") return;
+      gallery.dataset.seeMoreReady = "true";
+      var button = gallery.querySelector(".ef-gallery-more");
+      if(!button) return;
+      button.addEventListener("click", function(){
+        var expanded = gallery.classList.toggle("is-expanded");
+        button.setAttribute("aria-expanded", expanded ? "true" : "false");
+        button.textContent = expanded ? "SEE LESS" : "SEE MORE";
+      });
+    })();
+    </script>
+    
+    <!-- ============================================================
+         BUSINESS DETAILS
+    ============================================================ -->
+    
+    <section class="ef-section ef-details">
+    
+      <div class="ef-container">
+    
+        <div class="ef-section-head">
+    
+          <div class="ef-eyebrow" data-i18n="whatWeDoEyebrow">
+            What We Do
+          </div>
+    
+          <h2 class="ef-title" data-i18n="whatWeDoTitle">
+            Practical Capabilities Across Four Business Sectors
+          </h2>
+    
+          <p class="ef-description" data-i18n="whatWeDoText">
+            From coffee trade and import supply to property development and
+            manufacturing, our activities are built around real market needs.
+          </p>
+    
+        </div>
+    
+    
+        <div class="ef-detail-grid">
+    
+    
+          <article class="ef-detail-card">
+    
+            <div class="ef-detail-top">
+    
+              <h3 data-i18n="detailCoffeeTitle">
+                Coffee Business
+              </h3>
+    
+              <div class="ef-detail-icon">01</div>
+    
+            </div>
+    
+            <p data-i18n="detailCoffeeText">
+              Our core focus: connecting Ethiopian coffee from origin to
+              market through sourcing, processing, trading and export.
+            </p>
+    
+            <ul class="ef-list">
+              <li data-i18n="detailCoffee1">Coffee sourcing</li>
+              <li data-i18n="detailCoffee2">Processing &amp; preparation</li>
+              <li data-i18n="detailCoffee3">Trading &amp; market access</li>
+              <li data-i18n="detailCoffee4">Export to international buyers</li>
+            </ul>
+    
+          </article>
+    
+    
+          <article class="ef-detail-card">
+    
+            <div class="ef-detail-top">
+    
+              <h3 data-i18n="detailRealEstateTitle">
+                Real Estate
+              </h3>
+    
+              <div class="ef-detail-icon">02</div>
+    
+            </div>
+    
+            <p data-i18n="detailRealEstateText">
+              Property development and related investment activities that
+              support long-term commercial value.
+            </p>
+    
+            <ul class="ef-list">
+              <li data-i18n="detailRealEstate1">Property development</li>
+              <li data-i18n="detailRealEstate2">Investment opportunities</li>
+              <li data-i18n="detailRealEstate3">Commercial property</li>
+              <li data-i18n="detailRealEstate4">Strategic partnerships</li>
+            </ul>
+    
+          </article>
+    
+    
+          <article class="ef-detail-card">
+    
+            <div class="ef-detail-top">
+    
+              <h3 data-i18n="detailImportTitle">
+                Import Business
+              </h3>
+    
+              <div class="ef-detail-icon">03</div>
+    
+            </div>
+    
+            <p data-i18n="detailImportText">
+              We import essential food commodities and electric vehicles —
+              including electric motors — to serve evolving market demand.
+            </p>
+    
+            <ul class="ef-list">
+              <li data-i18n="detailImport1">Essential food commodities</li>
+              <li data-i18n="detailImport2">Sugar, edible oil &amp; rice</li>
+              <li data-i18n="detailImport3">Electric vehicles</li>
+              <li data-i18n="detailImport4">Electric motors &amp; related supply</li>
+            </ul>
+    
+          </article>
+    
+    
+          <article class="ef-detail-card">
+    
+            <div class="ef-detail-top">
+    
+              <h3 data-i18n="detailManufacturingTitle">
+                Manufacturing
+              </h3>
+    
+              <div class="ef-detail-icon">04</div>
+    
+            </div>
+    
+            <p data-i18n="detailManufacturingText">
+              Industrial and manufacturing operations that expand productive
+              capacity and support value-added growth.
+            </p>
+    
+            <ul class="ef-list">
+              <li data-i18n="detailManufacturing1">Industrial operations</li>
+              <li data-i18n="detailManufacturing2">Value-added production</li>
+              <li data-i18n="detailManufacturing3">Capacity development</li>
+              <li data-i18n="detailManufacturing4">Commercial partnerships</li>
+            </ul>
+    
+          </article>
+    
+        </div>
+    
+      </div>
+    
+    </section>
+    
+    
+    <!-- ============================================================
+         HOW WE WORK
+    ============================================================ -->
+    
+    <section class="ef-section ef-process">
+    
+      <div class="ef-container">
+    
+        <div class="ef-section-head ef-center">
+    
+          <div class="ef-eyebrow" data-i18n="processEyebrow">
+            How We Work
+          </div>
+    
+          <h2 class="ef-title" data-i18n="processTitle">
+            From First Conversation To Lasting Partnership
+          </h2>
+    
+          <p class="ef-description" data-i18n="processText">
+            Clear communication, market understanding and practical commercial
+            cooperation guide every relationship we build.
+          </p>
+    
+        </div>
+    
+    
+        <div class="ef-process-grid">
+    
+          <div class="ef-process-card">
+    
+            <div class="ef-process-number">01</div>
+    
+            <h3 data-i18n="process1Title">
+              Understand
+            </h3>
+    
+            <p data-i18n="process1Text">
+              We clarify market needs, product requirements and partner
+              objectives before we move forward.
+            </p>
+    
+          </div>
+    
+    
+          <div class="ef-process-card">
+    
+            <div class="ef-process-number">02</div>
+    
+            <h3 data-i18n="process2Title">
+              Connect
+            </h3>
+    
+            <p data-i18n="process2Text">
+              We connect suppliers, buyers, investors and partners across
+              local and international markets.
+            </p>
+    
+          </div>
+    
+    
+          <div class="ef-process-card">
+    
+            <div class="ef-process-number">03</div>
+    
+            <h3 data-i18n="process3Title">
+              Deliver
+            </h3>
+    
+            <p data-i18n="process3Text">
+              We structure practical arrangements for trade, supply,
+              projects and commercial cooperation.
+            </p>
+    
+          </div>
+    
+    
+          <div class="ef-process-card">
+    
+            <div class="ef-process-number">04</div>
+    
+            <h3 data-i18n="process4Title">
+              Grow
+            </h3>
+    
+            <p data-i18n="process4Text">
+              We invest in sustainable relationships and long-term business
+              development with every partner.
+            </p>
+    
+          </div>
+    
+        </div>
+    
+      </div>
+    
+    </section>
+    
+    
+    <!-- ============================================================
+         GLOBAL CONNECTION
+    ============================================================ -->
+    
+    <section class="ef-global">
+    
+      <div class="ef-container">
+    
+        <div class="ef-global-content">
+    
+          <div class="ef-eyebrow" data-i18n="globalEyebrow">
+            Global Ambition
+          </div>
+    
+          <h2 data-i18n="globalTitle">
+            Connecting Ethiopian Coffee — And Opportunity — With The World
+          </h2>
+    
+          <p data-i18n="globalText">
+            From the birthplace of coffee to international markets, we build
+            reliable commercial relationships that connect Ethiopian products,
+            capabilities and partners with global demand.
+          </p>
+    
+          <div class="ef-tags">
+            <span data-i18n="tagEthiopia">Ethiopia</span>
+            <span data-i18n="tagAfrica">Africa</span>
+            <span data-i18n="tagTrade">International Trade</span>
+            <span data-i18n="tagCoffee">Coffee</span>
+            <span data-i18n="tagImport">Import</span>
+            <span data-i18n="tagRealEstate">Real Estate</span>
+            <span data-i18n="tagManufacturing">Manufacturing</span>
+          </div>
+    
+        </div>
+    
+      </div>
+    
+    </section>
+    
+    
+    <!-- ============================================================
+         FAQ
+    ============================================================ -->
+    
+    <section class="ef-section ef-faq">
+    
+      <div class="ef-container">
+    
+        <div class="ef-section-head ef-center">
+    
+          <div class="ef-eyebrow" data-i18n="faqEyebrow">
+            Frequently Asked Questions
+          </div>
+    
+          <h2 class="ef-title" data-i18n="faqTitle">
+            Answers For Partners And Buyers
+          </h2>
+    
+        </div>
+    
+    
+        <div class="ef-faq-list">
+    
+          <details>
+            <summary data-i18n="faq1Question">
+              What is Efnan Business PLC?
+            </summary>
+    
+            <p data-i18n="faq1Answer">
+              Efnan Business PLC is a diversified Ethiopian company with a
+              strong focus on coffee, alongside import, real estate and
+              manufacturing — connecting Ethiopia with local and
+              international business opportunities.
+            </p>
+          </details>
+    
+    
+          <details>
+            <summary data-i18n="faq2Question">
+              What is Efnan's core business?
+            </summary>
+    
+            <p data-i18n="faq2Answer">
+              Coffee is our core business. We focus on sourcing, processing,
+              trading and exporting Ethiopian coffee to local and
+              international markets.
+            </p>
+          </details>
+    
+    
+          <details>
+            <summary data-i18n="faq3Question">
+              What does Efnan import?
+            </summary>
+    
+            <p data-i18n="faq3Answer">
+              Our import business covers essential food commodities such as
+              sugar, edible oil and rice, as well as electric vehicles —
+              including electric motors — according to market requirements.
+            </p>
+          </details>
+    
+    
+          <details>
+            <summary data-i18n="faq4Question">
+              Does Efnan work with international partners?
+            </summary>
+    
+            <p data-i18n="faq4Answer">
+              Yes. We welcome commercial relationships with buyers, suppliers,
+              investors and partners across Ethiopia and international markets.
+            </p>
+          </details>
+    
+    
+          <details>
+            <summary data-i18n="faq5Question">
+              How can I contact Efnan Business PLC?
+            </summary>
+    
+            <p data-i18n="faq5Answer">
+              You can contact Efnan Business PLC through the
+              Contact page to discuss products, partnerships,
+              sourcing, investment or other business opportunities.
+            </p>
+          </details>
+    
+        </div>
+    
+      </div>
+    
+    </section>
+    
+    
+    <!-- ============================================================
+         FINAL CTA
+    ============================================================ -->
+    
+    <section class="ef-cta">
+    
+      <div class="ef-container">
+    
+        <div class="ef-cta-inner">
+    
+          <div>
+    
+            <h2 data-i18n="ctaTitle">
+              Let's Build The Next Opportunity Together.
+            </h2>
+    
+            <p data-i18n="ctaText">
+              Looking for Ethiopian coffee, import supply, real estate
+              collaboration or manufacturing partnerships? We are ready to
+              discuss your needs.
+            </p>
+    
+          </div>
+    
+          <a href="/contact-us/" class="ef-btn" data-i18n="ctaButton">
+            Contact Efnan Business PLC
+          </a>
+    
+        </div>
+    
+      </div>
+    
+    </section>
+    
+    
+    <!-- ============================================================
+         MULTILINGUAL ENGINE
+    ============================================================ -->
+    
+    <script>
+    (function(){
+    
+    "use strict";
+    
+    var root = document.getElementById("efnan-home-v4");
+    
+    if(!root){
+      return;
+    }
+    
+    if(root.dataset.languageReady === "true"){
+      return;
+    }
+    
+    root.dataset.languageReady = "true";
+    
+    
+    /* ============================================================
+       TRANSLATIONS
+    ============================================================ */
+    
+    var translations = {
+    
+    en:{
+    
+    heroKicker:"Ethiopia — The Birthplace of Coffee",
+    heroTitle1:"Connecting Ethiopian",
+    heroTitle2:"Coffee",
+    heroTitle3:"With The World.",
+    heroText:"Efnan Business PLC is a diversified Ethiopian company with coffee at its core. We source, process, trade and export Ethiopian coffee — while building complementary businesses in import, real estate and manufacturing for local and international partners.",
+    exploreCoffee:"Explore Our Coffee",
+    talkEfnan:"Partner With Efnan",
+    
+    statCoffee:"Coffee",
+    statCoffeeSub:"Sourcing · Trade · Export",
+    statRealEstate:"Real Estate",
+    statRealEstateSub:"Development & Investment",
+    statImport:"Import",
+    statImportSub:"Food & Electric Vehicles",
+    statManufacturing:"Manufacturing",
+    statManufacturingSub:"Industrial Operations",
+    
+    badgeTitle:"Efnan Business PLC",
+    badgeText:"Connecting Ethiopian Coffee With Global Markets",
+    
+    aboutEyebrow:"About Efnan",
+    aboutTitle:"Coffee At Our Core. Opportunity Beyond It.",
+    aboutText1:"Efnan Business PLC is a diversified Ethiopian company. Coffee is our core business — connecting Ethiopia, the birthplace of coffee, with buyers and partners worldwide.",
+    aboutText2:"We also grow import, real estate and manufacturing to serve local and international markets.",
+    aboutPoint1:"Coffee-led, diversified growth",
+    aboutPoint2:"Ethiopian origins, global reach",
+    aboutPoint3:"Trusted commercial partnerships",
+    aboutPoint4:"Long-term, sustainable development",
+    learnMore:"Discover Who We Are",
+    
+    businessEyebrow:"Our Business Sectors",
+    businessTitle:"Four Strategic Sectors. One Clear Ambition.",
+    businessDescription:"We operate across coffee, import, real estate and manufacturing — with Ethiopian coffee as our core strength and a clear ambition to create value for partners at home and abroad.",
+    
+    coffeeNumber:"01 — CORE BUSINESS",
+    coffeeTitle:"Coffee",
+    coffeeText:"Sourcing, processing, trading and exporting Ethiopian coffee to local and international markets.",
+    coffeeLink:"Explore Coffee →",
+    
+    realEstateNumber:"02 — PROPERTY",
+    realEstateTitle:"Real Estate",
+    realEstateText:"Property development and investment activities focused on creating lasting commercial value.",
+    realEstateLink:"Explore Real Estate →",
+    
+    importNumber:"03 — TRADE",
+    importTitle:"Import",
+    importText:"Essential food commodities and electric vehicles — including electric motors — supplied to meet growing market demand.",
+    importLink:"Explore Import →",
+    
+    manufacturingNumber:"04 — INDUSTRY",
+    manufacturingTitle:"Manufacturing",
+    manufacturingText:"Industrial and manufacturing operations that strengthen productive capacity and value-added growth.",
+    manufacturingLink:"Explore Manufacturing →",
+    
+    coffeeEyebrow:"Our Core Business",
+    coffeeMainTitle:"From Origin To Global Markets",
+    coffeeMainText1:"Ethiopia is the birthplace of coffee — and coffee is at the heart of Efnan. We source, process, trade and export distinctive Ethiopian origins to buyers worldwide.",
+    coffeeMainText2:"Reliable quality. Lasting partnerships. Local and international reach.",
+    coffeePoint1Title:"Origin Heritage",
+    coffeePoint1Text:"Ethiopia’s renowned coffee-producing regions.",
+    coffeePoint2Title:"Quality & Processing",
+    coffeePoint2Text:"Consistent, buyer-ready preparation.",
+    coffeePoint3Title:"Local & Export Trade",
+    coffeePoint3Text:"Domestic markets and export readiness.",
+    coffeePoint4Title:"Global Partnerships",
+    coffeePoint4Text:"Dependable relationships with international buyers.",
+    discoverCoffee:"Discover Our Coffee Business",
+    
+    whatWeDoEyebrow:"What We Do",
+    whatWeDoTitle:"Practical Capabilities Across Four Business Sectors",
+    whatWeDoText:"From coffee trade and import supply to property development and manufacturing, our activities are built around real market needs.",
+    
+    detailCoffeeTitle:"Coffee Business",
+    detailCoffeeText:"Our core focus: connecting Ethiopian coffee from origin to market through sourcing, processing, trading and export.",
+    detailCoffee1:"Coffee sourcing",
+    detailCoffee2:"Processing & preparation",
+    detailCoffee3:"Trading & market access",
+    detailCoffee4:"Export to international buyers",
+    
+    detailRealEstateTitle:"Real Estate",
+    detailRealEstateText:"Property development and related investment activities that support long-term commercial value.",
+    detailRealEstate1:"Property development",
+    detailRealEstate2:"Investment opportunities",
+    detailRealEstate3:"Commercial property",
+    detailRealEstate4:"Strategic partnerships",
+    
+    detailImportTitle:"Import Business",
+    detailImportText:"We import essential food commodities and electric vehicles — including electric motors — to serve evolving market demand.",
+    detailImport1:"Essential food commodities",
+    detailImport2:"Sugar, edible oil & rice",
+    detailImport3:"Electric vehicles",
+    detailImport4:"Electric motors & related supply",
+    
+    detailManufacturingTitle:"Manufacturing",
+    detailManufacturingText:"Industrial and manufacturing operations that expand productive capacity and support value-added growth.",
+    detailManufacturing1:"Industrial operations",
+    detailManufacturing2:"Value-added production",
+    detailManufacturing3:"Capacity development",
+    detailManufacturing4:"Commercial partnerships",
+    
+    whyEyebrow:"Why Efnan",
+    whyTitle:"Building Relationships That Create Long-Term Value",
+    whyText:"Efnan Business PLC develops practical commercial relationships based on transparency, market understanding, dependable communication and long-term cooperation.",
+    why1Title:"Local Market Understanding",
+    why1Text:"Deep familiarity with Ethiopia’s business environment and market opportunities.",
+    why2Title:"International Connections",
+    why2Text:"Linking Ethiopian coffee and commercial opportunities with global partners.",
+    why3Title:"Business Diversification",
+    why3Text:"Four complementary sectors spanning coffee, import, property and manufacturing.",
+    why4Title:"Long-Term Approach",
+    why4Text:"We prioritise sustainable relationships and responsible business development.",
+    
+    processEyebrow:"How We Work",
+    processTitle:"From First Conversation To Lasting Partnership",
+    processText:"Clear communication, market understanding and practical commercial cooperation guide every relationship we build.",
+    process1Title:"Understand",
+    process1Text:"We clarify market needs, product requirements and partner objectives before we move forward.",
+    process2Title:"Connect",
+    process2Text:"We connect suppliers, buyers, investors and partners across local and international markets.",
+    process3Title:"Deliver",
+    process3Text:"We structure practical arrangements for trade, supply, projects and commercial cooperation.",
+    process4Title:"Grow",
+    process4Text:"We invest in sustainable relationships and long-term business development with every partner.",
+    
+    globalEyebrow:"Global Ambition",
+    globalTitle:"Connecting Ethiopian Coffee — And Opportunity — With The World",
+    globalText:"From the birthplace of coffee to international markets, we build reliable commercial relationships that connect Ethiopian products, capabilities and partners with global demand.",
+    tagEthiopia:"Ethiopia",
+    tagAfrica:"Africa",
+    tagTrade:"International Trade",
+    tagCoffee:"Coffee",
+    tagImport:"Import",
+    tagRealEstate:"Real Estate",
+    tagManufacturing:"Manufacturing",
+    
+    faqEyebrow:"Frequently Asked Questions",
+    faqTitle:"Answers For Partners And Buyers",
+    faq1Question:"What is Efnan Business PLC?",
+    faq1Answer:"Efnan Business PLC is a diversified Ethiopian company with a strong focus on coffee, alongside import, real estate and manufacturing — connecting Ethiopia with local and international business opportunities.",
+    faq2Question:"What is Efnan's core business?",
+    faq2Answer:"Coffee is our core business. We focus on sourcing, processing, trading and exporting Ethiopian coffee to local and international markets.",
+    faq3Question:"What does Efnan import?",
+    faq3Answer:"Our import business covers essential food commodities such as sugar, edible oil and rice, as well as electric vehicles — including electric motors — according to market requirements.",
+    faq4Question:"Does Efnan work with international partners?",
+    faq4Answer:"Yes. We welcome commercial relationships with buyers, suppliers, investors and partners across Ethiopia and international markets.",
+    faq5Question:"How can I contact Efnan Business PLC?",
+    faq5Answer:"Visit the Contact page to discuss coffee supply, import opportunities, real estate, manufacturing or other partnerships.",
+    
+    ctaTitle:"Let's Build The Next Opportunity Together.",
+    ctaText:"Looking for Ethiopian coffee, import supply, real estate collaboration or manufacturing partnerships? We are ready to discuss your needs.",
+    ctaButton:"Contact Efnan Business PLC"
+    
+    },
+    
+    
+    om:{
+    
+    heroKicker:"Itoophiyaa Irraa Gara Addunyaa",
+    heroTitle1:"Walitti Hidhamiinsa",
+    heroTitle2:"Daldalaa",
+    heroTitle3:"Daangaa Darbee.",
+    heroText:"Efnan Business PLC dhaabbata daldalaa Itoophiyaa keessatti hojii buna, qabeenya manneenii, galtee fi oomishaa irratti xiyyeeffatuudha. Dandeettii biyya keessaa carraawwan Itoophiyaa fi gabaa addunyaa waliin walitti hidha.",
+    exploreCoffee:"Daldala Buna Keenya Ilaali",
+    talkEfnan:"Efnan Waliin Haasa'i",
+    
+    statCoffee:"Buna",
+    statCoffeeSub:"Hojii Ijoo",
+    statRealEstate:"Qabeenya Manneenii",
+    statRealEstateSub:"Qabeenya fi Misooma",
+    statImport:"Galtee",
+    statImportSub:"Nyaata fi Konkolaataa Elektiriikii",
+    statManufacturing:"Oomisha",
+    statManufacturingSub:"Daldala Gatii Dabalataa",
+    
+    badgeTitle:"Efnan Business PLC",
+    badgeText:"Itoophiyaa Carraawwan Addunyaa Waliin Walitti Hidhuu",
+    
+    aboutEyebrow:"Waa'ee Efnan",
+    aboutTitle:"Dhaabbata Daldalaa Carraa Irratti Hundaa'e",
+    aboutText1:"Efnan Business PLC dhaabbata Itoophiyaa keessatti hojiiwwan daldalaa dameewwan tarsiimoo adda addaa irratti hojjetu yoo ta'u, guddina itti fufiinsa qabu, hariiroo amanamaa fi gatii yeroo dheeraa uumuu irratti xiyyeeffata.",
+    aboutText2:"Hojiiwwan keenya qabeenya Itoophiyaa, carraa gabaa fi dandeettii hojii uumuu maamiltoota, michoota daldalaa fi carraawwan gabaa biyya keessaa fi addunyaa waliin walitti qabu.",
+    aboutPoint1:"Carraawwan daldalaa qabatamaa irratti xiyyeeffachuu",
+    aboutPoint2:"Gabaa biyya keessaa fi addunyaa walitti hidhuu",
+    aboutPoint3:"Hariiroo daldalaa amanamaa ijaaruu",
+    aboutPoint4:"Guddina yeroo dheeraa itti fufiinsa qabu deeggaruu",
+    learnMore:"Waa'ee Efnan Dabalataan Baradhu",
+    
+    businessEyebrow:"Bal'inawwan Hojii Keenya",
+    businessTitle:"Hojiiwwan Garaagaraa Kaayyoo Daldalaa Ifa Ta'een",
+    businessDescription:"Efnan Business PLC dameewwan tarsiimoo afur irratti hojjetaa jira. Buna Itoophiyaa akka hojii ijoo qabatee, hojiiwwan biroo guddina daldalaa bal'aaf carraa uumu.",
+    
+    coffeeNumber:"01 — HOJII IJOO",
+    coffeeTitle:"Buna",
+    coffeeText:"Buna Itoophiyaa maddisiisuu, daldaluu fi al-ergii, buna qulqullina qabu gabaa biyya keessaa fi addunyaa waliin walitti hidhuu.",
+    coffeeLink:"Daldala Buna Ilaali →",
+    
+    realEstateNumber:"02 — QABEENYA",
+    realEstateTitle:"Qabeenya Manneenii",
+    realEstateText:"Qabeenya, misooma fi carraawwan manneenii gatii yeroo dheeraa fi carraa invastimantii irratti xiyyeeffatan.",
+    realEstateLink:"Qabeenya Manneenii Ilaali →",
+    
+    importNumber:"03 — DALDALA",
+    importTitle:"Galtee",
+    importText:"Nyaata bu'uraa fi konkolaataa elektiriikii — motoora elektiriikii dabalatee — gabaa guddichaa tajaajiluuf galchuun.",
+    importLink:"Galtee Ilaali →",
+    
+    manufacturingNumber:"04 — INDUSTRII",
+    manufacturingTitle:"Oomisha",
+    manufacturingText:"Dandeettii oomishaa fi guddina daldalaa itti fufiinsa qabu deeggaruuf carraawwan oomishaa fi gatii dabalataa.",
+    manufacturingLink:"Oomisha Ilaali →",
+    
+    coffeeEyebrow:"Hojii Keenya Ijoo",
+    coffeeMainTitle:"Buna Itoophiyaa Maddarraa Gara Gabaa",
+    coffeeMainText1:"Bunni onnee hojii Efnan Business PLC ti. Itoophiyaan seenaa buna addunyaa irratti beekamtu qabdi; nutis buna Itoophiyaa bitoota, michoota fi gabaa waliin hariiroo daldalaa itti gaafatamummaa qabuun walitti hidhuu irratti xiyyeeffanna.",
+    coffeeMainText2:"Silsilaa daldala buna keessatti maddisiisuu, hariiroo daldalaa, qulqullina fi carraa al-ergii irratti gatii uumuu kaayyeffanna.",
+    coffeePoint1Title:"Madda Itoophiyaa",
+    coffeePoint1Text:"Naannolee buna oomishan Itoophiyaa waliin walitti dhufeenya uumuu.",
+    coffeePoint2Title:"Carraa Gabaa",
+    coffeePoint2Text:"Dhiyeessitootaa fi bitoota walitti hidhuu.",
+    coffeePoint3Title:"Qulqullina",
+    coffeePoint3Text:"Daldala buna qulqullina irratti xiyyeeffatu deeggaruu.",
+    coffeePoint4Title:"Ga'uu Addunyaa",
+    coffeePoint4Text:"Daldala idil-addunyaa keessatti carraa uumuu.",
+    discoverCoffee:"Daldala Buna Keenya Baradhu",
+    
+    whatWeDoEyebrow:"Maal Hojjenna",
+    whatWeDoTitle:"Hojiiwwan Daldalaa Fedhii Gabaa Qabatamaa",
+    whatWeDoText:"Dameewwan hojii keenya daldala, qabeenya, oomisha fi walitti dhufeenya gabaa addunyaa keessatti carraawwan jiran irratti hundaa'u.",
+    
+    detailCoffeeTitle:"Daldala Buna",
+    detailCoffeeText:"Hojii keenya ijoo buna Itoophiyaa fi carraawwan silsilaa daldalaa fi al-ergii buna irratti xiyyeeffata.",
+    detailCoffee1:"Buna maddisiisuu",
+    detailCoffee2:"Buna daldaluu",
+    detailCoffee3:"Walitti dhufeenya gabaa",
+    detailCoffee4:"Carraa al-ergii",
+    
+    detailRealEstateTitle:"Qabeenya Manneenii",
+    detailRealEstateText:"Qabeenya fi carraawwan manneenii guddina daldalaa fi gatii yeroo dheeraa uuman qoranna.",
+    detailRealEstate1:"Carraawwan qabeenyaa",
+    detailRealEstate2:"Pirojektoota misoomaa",
+    detailRealEstate3:"Qabeenya daldalaa",
+    detailRealEstate4:"Hariiroo qabeenya manneenii",
+    
+    detailImportTitle:"Daldala Galtee",
+    detailImportText:"Nyaata bu'uraa fi konkolaataa elektiriikii — motoora elektiriikii dabalatee — gabaa tajaajiluuf galchina.",
+    detailImport1:"Nyaata bu'uraa",
+    detailImport2:"Shukkaara, zayitaa fi ruuzii",
+    detailImport3:"Konkolaataa elektiriikii",
+    detailImport4:"Motoora elektiriikii fi dhiyeessii walqabate",
+    
+    detailManufacturingTitle:"Oomisha",
+    detailManufacturingText:"Oomishni damee barbaachisaa dandeettii oomishaa fi hojiiwwan gatii dabalataa guddisuuf gargaarudha.",
+    detailManufacturing1:"Carraawwan oomishaa",
+    detailManufacturing2:"Oomisha gatii dabalataa",
+    detailManufacturing3:"Hariiroo daldalaa",
+    detailManufacturing4:"Guddina daldalaa",
+    
+    whyEyebrow:"Maaliif Efnan",
+    whyTitle:"Hariiroo Gatii Yeroo Dheeraa Uumu Ijaaruu",
+    whyText:"Efnan Business PLC iftoomina, hubannoo gabaa, qunnamtii amanamaa fi tumsa yeroo dheeraa irratti hundaa'uun hariiroo daldalaa qabatamaa ijaaruu kaayyeffata.",
+    why1Title:"Hubannoo Gabaa Biyya Keessaa",
+    why1Text:"Naannoo daldalaa Itoophiyaa fi carraawwan gabaa hubachuu.",
+    why2Title:"Walitti Dhufeenya Addunyaa",
+    why2Text:"Carraawwan Itoophiyaa hariiroo daldalaa idil-addunyaa waliin walitti hidhuu.",
+    why3Title:"Hojiiwwan Garaagaraa",
+    why3Text:"Dameewwan daldalaa, qabeenyaa fi oomishaa keessatti carraa uumuu.",
+    why4Title:"Ilaalcha Yeroo Dheeraa",
+    why4Text:"Hariiroo itti fufiinsa qabu fi guddina daldalaa itti gaafatamummaa qabu irratti xiyyeeffachuu.",
+    
+    processEyebrow:"Akkaataa Hojii Keenya",
+    processTitle:"Carraa Irraa Gara Hariiroo Daldalaa",
+    processText:"Carraawwan daldalaa qunnamtii ifaa, hubannoo gabaa fi tumsa daldalaa qabatamaa irratti hundaa'uun ilaalla.",
+    process1Title:"Hubachuu",
+    process1Text:"Fedhii gabaa, carraa fi kaayyoo michoota daldalaa adda baasna.",
+    process2Title:"Walitti Hidhuu",
+    process2Text:"Dhiyeessitoota, maamiltoota, invastaroota fi michoota daldalaa walitti fidna.",
+    process3Title:"Guddifachuu",
+    process3Text:"Daldala, pirojektii, dhiyeessii fi tumsa daldalaa irratti furmaata qabatamaa qoranna.",
+    process4Title:"Guddisuu",
+    process4Text:"Hariiroo itti fufiinsa qabu fi guddina daldalaa yeroo dheeraa irratti xiyyeeffanna.",
+    
+    globalEyebrow:"Walitti Dhufeenya Addunyaa",
+    globalTitle:"Itoophiyaa Carraawwan Addunyaa Waliin Walitti Hidhuu",
+    globalText:"Mul'anni keenya daldaltoota, oomishaalee fi qabeenya Itoophiyaa gabaa idil-addunyaa waliin walitti hidhuu fi hariiroo daldalaa amanamaa ijaaruu dha.",
+    tagEthiopia:"Itoophiyaa",
+    tagAfrica:"Afrikaa",
+    tagTrade:"Daldala Idil-Addunyaa",
+    tagCoffee:"Buna",
+    tagImport:"Galtee",
+    tagRealEstate:"Qabeenya Manneenii",
+    tagManufacturing:"Oomisha",
+    
+    faqEyebrow:"Gaaffilee Yeroo Baay'ee Gaafataman",
+    faqTitle:"Waa'ee Efnan Business PLC Dabalataan Baradhu",
+    faq1Question:"Efnan Business PLC maali?",
+    faq1Answer:"Efnan Business PLC dhaabbata daldalaa Itoophiyaa keessatti buna, qabeenya manneenii, galtee fi oomisha irratti hojjetu, Itoophiyaa carraawwan daldalaa biyya keessaa fi addunyaa waliin walitti hidhuu irratti xiyyeeffatudha.",
+    faq2Question:"Hojii ijoo Efnan maali?",
+    faq2Answer:"Bunni hojii ijoo Efnan Business PLC yoo ta'u, maddisiisuu, daldaluu fi al-ergii buna Itoophiyaa irratti xiyyeeffata.",
+    faq3Question:"Efnan maal galcha?",
+    faq3Answer:"Galteen keenya nyaata bu'uraa (shukkaara, zayitaa, ruuzii) fi konkolaataa elektiriikii — motoora elektiriikii dabalatee — akka gaaffii gabaaatti of keessaa qaba.",
+    faq4Question:"Efnan michoota idil-addunyaa waliin hojjetaa?",
+    faq4Answer:"Efnan Business PLC maamiltoota, dhiyeessitoota, invastaroota fi michoota daldalaa Itoophiyaa fi gabaa idil-addunyaa waliin walitti dhufeenya uumuu irratti hojjechaa jira.",
+    faq5Question:"Akkamitti Efnan qunnamuu danda'a?",
+    faq5Answer:"Oomisha, partnership, sourcing, investment ykn carraa daldalaa biroo irratti mari'achuuf fuula Contact irraa Efnan Business PLC qunnamuu dandeessa.",
+    
+    ctaTitle:"Mee Carraa Itti Aanu Waliin Haa Ijaarru.",
+    ctaText:"Buna Itoophiyaa, carraa galtee, partnership qabeenya manneenii ykn walitti dhufeenya oomishaa barbaaddan yoo ta'e, fedhii daldalaa keessan irratti mari'achuuf qophiidha.",
+    ctaButton:"Efnan Business PLC Qunnamaa"
+    
+    },
+    
+    
+    am:{
+    
+    heroKicker:"ከኢትዮጵያ ወደ ዓለም",
+    heroTitle1:"የንግድ",
+    heroTitle2:"ግንኙነቶችን",
+    heroTitle3:"ከድንበር በላይ መገንባት።",
+    heroText:"Efnan Business PLC በቡና፣ ሪል እስቴት፣ ማስመጣት እና ማምረት ላይ የሚያተኩር የኢትዮጵያ የንግድ ድርጅት ነው። የአገር ውስጥ አቅምን ከኢትዮጵያ እና ከዓለም ገበያዎች ጋር እናገናኛለን።",
+    exploreCoffee:"የቡና ንግዳችንን ይመልከቱ",
+    talkEfnan:"Efnanን ያነጋግሩ",
+    
+    statCoffee:"ቡና",
+    statCoffeeSub:"ዋና የንግድ ዘርፍ",
+    statRealEstate:"ሪል እስቴት",
+    statRealEstateSub:"ንብረት እና ልማት",
+    statImport:"ማስመጣት",
+    statImportSub:"ምግብ እና ኤሌክትሪክ ተሽከርካሪዎች",
+    statManufacturing:"ማምረት",
+    statManufacturingSub:"የተጨማሪ እሴት ንግድ",
+    
+    badgeTitle:"Efnan Business PLC",
+    badgeText:"ኢትዮጵያን ከዓለም አቀፍ ዕድሎች ጋር ማገናኘት",
+    
+    aboutEyebrow:"ስለ Efnan",
+    aboutTitle:"በዕድል ዙሪያ የተገነባ የንግድ መድረክ",
+    aboutText1:"Efnan Business PLC በስትራቴጂካዊ ዘርፎች የንግድ ሥራዎችን የሚያካሂድ የኢትዮጵያ ኩባንያ ሲሆን በዘላቂ ዕድገት፣ በታማኝ ሽርክና እና በረጅም ጊዜ የእሴት ፈጠራ ላይ ያተኩራል።",
+    aboutText2:"ሥራዎቻችን የኢትዮጵያን ሀብት፣ የገበያ ዕድሎችን እና የሥራ ፈጠራ አቅምን ከደንበኞች፣ አጋሮች እና ከአገር ውስጥና ዓለም አቀፍ ገበያዎች ጋር ያገናኛሉ።",
+    aboutPoint1:"ተግባራዊ የንግድ ዕድሎች ላይ ማተኮር",
+    aboutPoint2:"የአገር ውስጥና ዓለም አቀፍ ገበያዎችን ማገናኘት",
+    aboutPoint3:"ታማኝ የንግድ ግንኙነቶችን መገንባት",
+    aboutPoint4:"ዘላቂ የረጅም ጊዜ ዕድገትን መደገፍ",
+    learnMore:"ስለ Efnan ተጨማሪ ይወቁ",
+    
+    businessEyebrow:"የንግድ ዘርፎቻችን",
+    businessTitle:"ግልጽ የንግድ ትኩረት ያላቸው የተለያዩ ሥራዎች",
+    businessDescription:"Efnan Business PLC በአራት ዋና የንግድ ዘርፎች ይሰራል። የኢትዮጵያ ቡና ዋና የንግድ ሥራችን ሲሆን ሌሎች ዘርፎች ለሰፊ የንግድ ዕድገት ዕድሎችን ይፈጥራሉ።",
+    
+    coffeeNumber:"01 — ዋና የንግድ ዘርፍ",
+    coffeeTitle:"ቡና",
+    coffeeText:"የኢትዮጵያ ቡናን በማሰባሰብ፣ በመነገድ እና ወደ ውጭ በመላክ ጥራት ያለውን ቡና ከአገር ውስጥና ዓለም አቀፍ ገበያዎች ጋር እናገናኛለን።",
+    coffeeLink:"የቡና ሥራችንን ይመልከቱ →",
+    
+    realEstateNumber:"02 — ንብረት",
+    realEstateTitle:"ሪል እስቴት",
+    realEstateText:"የረጅም ጊዜ እሴትን እና ተግባራዊ የኢንቨስትመንት ዕድሎችን የሚያተኩሩ የንብረት እና የልማት ዕድሎች።",
+    realEstateLink:"ሪል እስቴትን ይመልከቱ →",
+    
+    importNumber:"03 — ንግድ",
+    importTitle:"ማስመጣት",
+    importText:"አስፈላጊ የምግብ እቃዎችን እና ኤሌክትሪክ ተሽከርካሪዎችን — ኤሌክትሪክ ሞተሮችን ጨምሮ — የገበያ ፍላጎትን ለማሟላት እናስገባለን።",
+    importLink:"የማስመጣት ሥራን ይመልከቱ →",
+    
+    manufacturingNumber:"04 — ኢንዱስትሪ",
+    manufacturingTitle:"ማምረት",
+    manufacturingText:"የምርት አቅምን እና ዘላቂ የንግድ ዕድገትን ለመደገፍ የማምረት እና የተጨማሪ እሴት ዕድሎች።",
+    manufacturingLink:"ማምረትን ይመልከቱ →",
+    
+    coffeeEyebrow:"ዋና የንግድ ሥራችን",
+    coffeeMainTitle:"የኢትዮጵያ ቡና ከምንጩ እስከ ገበያ",
+    coffeeMainText1:"ቡና የEfnan Business PLC ዋና የንግድ ሥራ ነው። ኢትዮጵያ በቡናዋ በዓለም የምትታወቅ ሲሆን የኢትዮጵያን ቡና ከገዢዎች፣ አጋሮች እና ገበያዎች ጋር በኃላፊነት በተገነባ የንግድ ግንኙነት ማገናኘት ላይ እናተኩራለን።",
+    coffeeMainText2:"በቡና የንግድ ሰንሰለት ውስጥ በማሰባሰብ፣ በንግድ ግንኙነት፣ በጥራት እና በወጪ ንግድ ዕድሎች እሴት ለመፍጠር እንሰራለን።",
+    coffeePoint1Title:"የኢትዮጵያ ምንጭ",
+    coffeePoint1Text:"ከኢትዮጵያ የቡና አምራች ክልሎች ጋር ግንኙነት መፍጠር።",
+    coffeePoint2Title:"የገበያ ተደራሽነት",
+    coffeePoint2Text:"አቅራቢዎችን እና ገዢዎችን ማገናኘት።",
+    coffeePoint3Title:"የጥራት ትኩረት",
+    coffeePoint3Text:"ጥራትን የሚያስቀድም የቡና ንግድን መደገፍ።",
+    coffeePoint4Title:"ዓለም አቀፍ ተደራሽነት",
+    coffeePoint4Text:"ለዓለም አቀፍ ንግድ ዕድሎችን መፍጠር።",
+    discoverCoffee:"የቡና ንግዳችንን ይወቁ",
+    
+    whatWeDoEyebrow:"ምን እንሰራለን",
+    whatWeDoTitle:"ለተጨባጭ የገበያ ፍላጎቶች የተዘጋጁ የንግድ ሥራዎች",
+    whatWeDoText:"የንግድ ዘርፎቻችን በንግድ፣ በንብረት፣ በምርት እና በዓለም አቀፍ የገበያ ግንኙነቶች ያሉ ዕድሎችን ለመመለስ የተዋቀሩ ናቸው።",
+    
+    detailCoffeeTitle:"የቡና ንግድ",
+    detailCoffeeText:"ዋና የንግድ ሥራችን በኢትዮጵያ ቡና እና በቡና ንግድና ወደ ውጭ መላክ የእሴት ሰንሰለት ላይ ያተኩራል።",
+    detailCoffee1:"የቡና ማሰባሰብ",
+    detailCoffee2:"የቡና ንግድ",
+    detailCoffee3:"የገበያ ግንኙነቶች",
+    detailCoffee4:"የወጪ ንግድ ዕድሎች",
+    
+    detailRealEstateTitle:"ሪል እስቴት",
+    detailRealEstateText:"ለረጅም ጊዜ የንግድ ልማት እና እሴት ፈጠራ የሚያበረክቱ የንብረት እና የሪል እስቴት ዕድሎችን እንመረምራለን።",
+    detailRealEstate1:"የንብረት ዕድሎች",
+    detailRealEstate2:"የልማት ፕሮጀክቶች",
+    detailRealEstate3:"የንግድ ንብረት",
+    detailRealEstate4:"የሪል እስቴት ሽርክና",
+    
+    detailImportTitle:"የማስመጣት ንግድ",
+    detailImportText:"አስፈላጊ የምግብ እቃዎችን እና ኤሌክትሪክ ተሽከርካሪዎችን — ኤሌክትሪክ ሞተሮችን ጨምሮ — እናስመጣለን።",
+    detailImport1:"አስፈላጊ የምግብ እቃዎች",
+    detailImport2:"ስኳር፣ የምግብ ዘይት እና ሩዝ",
+    detailImport3:"ኤሌክትሪክ ተሽከርካሪዎች",
+    detailImport4:"ኤሌክትሪክ ሞተሮች እና ተዛማጅ አቅርቦት",
+    
+    detailManufacturingTitle:"ማምረት",
+    detailManufacturingText:"ማምረት የምርት አቅምን እና የተጨማሪ እሴት የንግድ ሥራዎችን ለማሳደግ አስፈላጊ ዘርፍ ነው።",
+    detailManufacturing1:"የማምረት ዕድሎች",
+    detailManufacturing2:"የተጨማሪ እሴት ምርት",
+    detailManufacturing3:"የንግድ ሽርክና",
+    detailManufacturing4:"የንግድ ልማት",
+    
+    whyEyebrow:"ለምን Efnan",
+    whyTitle:"የረጅም ጊዜ እሴት የሚፈጥሩ ግንኙነቶችን መገንባት",
+    whyText:"Efnan Business PLC በግልጽነት፣ በገበያ ግንዛቤ፣ በታማኝ ግንኙነት እና በረጅም ጊዜ ትብብር ላይ የተመሰረቱ ተግባራዊ የንግድ ግንኙነቶችን ለመገንባት ይሰራል።",
+    why1Title:"የአገር ውስጥ ገበያ ግንዛቤ",
+    why1Text:"የኢትዮጵያን የንግድ አካባቢ እና የገበያ ዕድሎችን መረዳት።",
+    why2Title:"ዓለም አቀፍ ግንኙነቶች",
+    why2Text:"የኢትዮጵያን ዕድሎች ከዓለም አቀፍ የንግድ ግንኙነቶች ጋር ማገናኘት።",
+    why3Title:"የንግድ ልዩነት",
+    why3Text:"በንግድ፣ በንብረት እና በምርት ዘርፎች የተለያዩ ዕድሎችን መፍጠር።",
+    why4Title:"የረጅም ጊዜ አቀራረብ",
+    why4Text:"ዘላቂ ግንኙነቶች እና ኃላፊነት ያለው የንግድ ልማት ላይ ማተኮር።",
+    
+    processEyebrow:"የሥራ አካሄዳችን",
+    processTitle:"ከዕድል ወደ የንግድ ግንኙነት",
+    processText:"የንግድ ዕድሎችን በግልጽ ግንኙነት፣ በገበያ ግንዛቤ እና በተግባራዊ የንግድ ትብብር እንመለከታለን።",
+    process1Title:"መረዳት",
+    process1Text:"የገበያ ፍላጎቶችን፣ ዕድሎችን እና የአጋሮችን ዓላማ እንለያለን።",
+    process2Title:"ማገናኘት",
+    process2Text:"አቅራቢዎችን፣ ደንበኞችን፣ ኢንቨስተሮችን እና የንግድ አጋሮችን እናገናኛለን።",
+    process3Title:"ማልማት",
+    process3Text:"ለንግድ፣ ለፕሮጀክት፣ ለአቅርቦት እና ለንግድ ትብብር ተግባራዊ መዋቅሮችን እንመረምራለን።",
+    process4Title:"ማሳደግ",
+    process4Text:"በዘላቂ ግንኙነቶች እና በረጅም ጊዜ የንግድ ዕድገት ላይ እናተኩራለን።",
+    
+    globalEyebrow:"ዓለም አቀፍ ግንኙነት",
+    globalTitle:"ኢትዮጵያን ከዓለም አቀፍ ዕድሎች ጋር ማገናኘት",
+    globalText:"ዓላማችን የኢትዮጵያን ንግዶች፣ ምርቶች እና ሀብቶች ከዓለም አቀፍ ገበያዎች ጋር ማገናኘት እና ታማኝ የንግድ ግንኙነቶችን መገንባት ነው።",
+    tagEthiopia:"ኢትዮጵያ",
+    tagAfrica:"አፍሪካ",
+    tagTrade:"ዓለም አቀፍ ንግድ",
+    tagCoffee:"ቡና",
+    tagImport:"ማስመጣት",
+    tagRealEstate:"ሪል እስቴት",
+    tagManufacturing:"ማምረት",
+    
+    faqEyebrow:"ተደጋጋሚ ጥያቄዎች",
+    faqTitle:"ስለ Efnan Business PLC ተጨማሪ ይወቁ",
+    faq1Question:"Efnan Business PLC ምንድን ነው?",
+    faq1Answer:"Efnan Business PLC በቡና፣ በሪል እስቴት፣ በማስመጣት እና በማምረት የሚሰራ የኢትዮጵያ የንግድ ድርጅት ነው።",
+    faq2Question:"የEfnan ዋና የንግድ ሥራ ምንድን ነው?",
+    faq2Answer:"ቡና የEfnan Business PLC ዋና የንግድ ሥራ ሲሆን በኢትዮጵያ ቡና ማሰባሰብ፣ ንግድ እና ወደ ውጭ መላክ ላይ ያተኩራል።",
+    faq3Question:"Efnan ምን ያስመጣል?",
+    faq3Answer:"ማስመጣት ሥራችን አስፈላጊ የምግብ እቃዎችን (ስኳር፣ የምግብ ዘይት፣ ሩዝ) እንዲሁም ኤሌክትሪክ ተሽከርካሪዎችን — ኤሌክትሪክ ሞተሮችን ጨምሮ — በገበያ መስፈርት መሠረት ያካትታል።",
+    faq4Question:"Efnan ከዓለም አቀፍ አጋሮች ጋር ይሰራል?",
+    faq4Answer:"Efnan Business PLC ከደንበኞች፣ ከአቅራቢዎች፣ ከኢንቨስተሮች እና ከንግድ አጋሮች ጋር ግንኙነት ለመፍጠር ይሰራል።",
+    faq5Question:"Efnan Business PLCን እንዴት ማግኘት እችላለሁ?",
+    faq5Answer:"ስለ ምርቶች፣ ሽርክና፣ sourcing፣ investment ወይም ሌሎች የንግድ ዕድሎች ለመወያየት በContact ገጽ በኩል Efnan Business PLCን ማነጋገር ይችላሉ።",
+    
+    ctaTitle:"ቀጣዩን ዕድል በጋራ እንገንባ።",
+    ctaText:"የኢትዮጵያ ቡና፣ የማስመጣት ዕድል፣ የሪል እስቴት ሽርክና ወይም የማምረት ግንኙነት እየፈለጉ ከሆነ ስለ የንግድ ፍላጎትዎ ለመወያየት ዝግጁ ነን።",
+    ctaButton:"Efnan Business PLCን ያነጋግሩ"
+    
+    },
+    
+    
+    ar:{
+    
+    heroKicker:"من إثيوبيا إلى العالم",
+    heroTitle1:"نبني علاقات",
+    heroTitle2:"تجارية",
+    heroTitle3:"تتجاوز الحدود.",
+    heroText:"Efnan Business PLC شركة إثيوبية تركز على القهوة والعقارات والاستيراد والتصنيع. نربط القدرات المحلية بالفرص التجارية في إثيوبيا والأسواق الدولية.",
+    exploreCoffee:"اكتشف أعمال القهوة",
+    talkEfnan:"تواصل مع Efnan",
+    
+    statCoffee:"القهوة",
+    statCoffeeSub:"النشاط الأساسي",
+    statRealEstate:"العقارات",
+    statRealEstateSub:"العقارات والتطوير",
+    statImport:"الاستيراد",
+    statImportSub:"أغذية ومركبات كهربائية",
+    statManufacturing:"التصنيع",
+    statManufacturingSub:"أعمال ذات قيمة مضافة",
+    
+    badgeTitle:"Efnan Business PLC",
+    badgeText:"ربط إثيوبيا بالفرص العالمية",
+    
+    aboutEyebrow:"عن Efnan",
+    aboutTitle:"منصة أعمال مبنية حول الفرص",
+    aboutText1:"Efnan Business PLC شركة إثيوبية تطور أنشطة تجارية في قطاعات استراتيجية مع التركيز على النمو المستدام والشراكات الموثوقة وخلق القيمة على المدى الطويل.",
+    aboutText2:"تجمع أنشطتنا بين موارد إثيوبيا وفرص السوق والإمكانات التجارية مع العملاء والشركاء والأسواق المحلية والدولية.",
+    aboutPoint1:"التركيز على الفرص التجارية العملية",
+    aboutPoint2:"ربط الأسواق المحلية والدولية",
+    aboutPoint3:"بناء علاقات تجارية موثوقة",
+    aboutPoint4:"دعم النمو المستدام طويل الأجل",
+    learnMore:"تعرف أكثر على Efnan",
+    
+    businessEyebrow:"مجالات أعمالنا",
+    businessTitle:"أنشطة متنوعة مع تركيز تجاري واضح",
+    businessDescription:"تعمل Efnan Business PLC في أربعة مجالات استراتيجية، مع اعتبار القهوة الإثيوبية نشاطنا الأساسي ودعم الأنشطة الأخرى للنمو التجاري الأوسع.",
+    
+    coffeeNumber:"01 — النشاط الأساسي",
+    coffeeTitle:"القهوة",
+    coffeeText:"توفير وتجارة وتصدير القهوة الإثيوبية وربط القهوة عالية الجودة بالأسواق المحلية والدولية.",
+    coffeeLink:"اكتشف أعمال القهوة →",
+    
+    realEstateNumber:"02 — العقارات",
+    realEstateTitle:"العقارات",
+    realEstateText:"فرص العقارات والتطوير التي تركز على خلق قيمة طويلة الأجل وفرص استثمار عملية.",
+    realEstateLink:"اكتشف العقارات →",
+    
+    importNumber:"03 — التجارة",
+    importTitle:"الاستيراد",
+    importText:"استيراد السلع الغذائية الأساسية والمركبات الكهربائية — بما في ذلك المحركات الكهربائية — لتلبية طلب السوق.",
+    importLink:"اكتشف الاستيراد →",
+    
+    manufacturingNumber:"04 — الصناعة",
+    manufacturingTitle:"التصنيع",
+    manufacturingText:"فرص التصنيع والأعمال ذات القيمة المضافة لدعم القدرة الإنتاجية والنمو التجاري المستدام.",
+    manufacturingLink:"اكتشف التصنيع →",
+    
+    coffeeEyebrow:"نشاطنا الأساسي",
+    coffeeMainTitle:"القهوة الإثيوبية من المصدر إلى السوق",
+    coffeeMainText1:"القهوة هي في قلب أعمال Efnan Business PLC. تتمتع إثيوبيا بتراث عالمي في القهوة، ونركز على ربط القهوة الإثيوبية بالمشترين والشركاء والأسواق من خلال علاقات تجارية مسؤولة.",
+    coffeeMainText2:"نهدف إلى خلق قيمة عبر سلسلة أعمال القهوة من خلال التوريد والعلاقات التجارية والاهتمام بالجودة وفرص التصدير.",
+    coffeePoint1Title:"المصدر الإثيوبي",
+    coffeePoint1Text:"التواصل مع مناطق إنتاج القهوة في إثيوبيا.",
+    coffeePoint2Title:"الوصول إلى السوق",
+    coffeePoint2Text:"بناء روابط بين الموردين والمشترين.",
+    coffeePoint3Title:"التركيز على الجودة",
+    coffeePoint3Text:"دعم تجارة القهوة التي تهتم بالجودة.",
+    coffeePoint4Title:"الوصول العالمي",
+    coffeePoint4Text:"خلق فرص للتجارة الدولية.",
+    discoverCoffee:"اكتشف أعمال القهوة",
+    
+    whatWeDoEyebrow:"ماذا نفعل",
+    whatWeDoTitle:"أنشطة تجارية مصممة لاحتياجات السوق",
+    whatWeDoText:"تم تنظيم مجالات أعمالنا للاستجابة للفرص في التجارة والعقارات والإنتاج والأسواق الدولية.",
+    
+    detailCoffeeTitle:"أعمال القهوة",
+    detailCoffeeText:"يركز نشاطنا الأساسي على القهوة الإثيوبية والفرص في سلسلة تجارة وتصدير القهوة.",
+    detailCoffee1:"توفير القهوة",
+    detailCoffee2:"تجارة القهوة",
+    detailCoffee3:"روابط السوق",
+    detailCoffee4:"فرص التصدير",
+    
+    detailRealEstateTitle:"العقارات",
+    detailRealEstateText:"نستكشف فرص العقارات والتطوير التي يمكن أن تساهم في التنمية التجارية وخلق القيمة على المدى الطويل.",
+    detailRealEstate1:"فرص العقارات",
+    detailRealEstate2:"مشاريع التطوير",
+    detailRealEstate3:"العقارات التجارية",
+    detailRealEstate4:"شراكات العقارات",
+    
+    detailImportTitle:"أعمال الاستيراد",
+    detailImportText:"نستورد السلع الغذائية الأساسية والمركبات الكهربائية بما في ذلك المحركات الكهربائية.",
+    detailImport1:"سلع غذائية أساسية",
+    detailImport2:"السكر وزيت الطعام والأرز",
+    detailImport3:"مركبات كهربائية",
+    detailImport4:"محركات كهربائية وتوريدات ذات صلة",
+    
+    detailManufacturingTitle:"التصنيع",
+    detailManufacturingText:"يمثل التصنيع مجالاً مهماً لتطوير القدرة الإنتاجية والأعمال ذات القيمة المضافة.",
+    detailManufacturing1:"فرص التصنيع",
+    detailManufacturing2:"الإنتاج ذي القيمة المضافة",
+    detailManufacturing3:"الشراكات التجارية",
+    detailManufacturing4:"تطوير الأعمال",
+    
+    whyEyebrow:"لماذا Efnan",
+    whyTitle:"بناء علاقات تخلق قيمة طويلة الأجل",
+    whyText:"تهدف Efnan Business PLC إلى تطوير علاقات تجارية عملية قائمة على الشفافية وفهم السوق والتواصل الموثوق والتعاون طويل الأجل.",
+    why1Title:"فهم السوق المحلي",
+    why1Text:"معرفة بيئة الأعمال الإثيوبية وفرص السوق.",
+    why2Title:"الروابط الدولية",
+    why2Text:"ربط الفرص الإثيوبية بالعلاقات التجارية الدولية.",
+    why3Title:"تنويع الأعمال",
+    why3Text:"خلق فرص متنوعة في التجارة والعقارات والإنتاج.",
+    why4Title:"نهج طويل الأجل",
+    why4Text:"التركيز على العلاقات المستدامة وتطوير الأعمال المسؤول.",
+    
+    processEyebrow:"كيف نعمل",
+    processTitle:"من الفرصة إلى العلاقة التجارية",
+    processText:"نتعامل مع الفرص التجارية من خلال التواصل الواضح وفهم السوق والتعاون التجاري العملي.",
+    process1Title:"الفهم",
+    process1Text:"نحدد احتياجات السوق والفرص وأهداف الشركاء المحتملين.",
+    process2Title:"التواصل",
+    process2Text:"نبني التواصل بين الموردين والعملاء والمستثمرين والشركاء.",
+    process3Title:"التطوير",
+    process3Text:"نستكشف الهياكل العملية للتجارة والمشاريع والتوريد والتعاون.",
+    process4Title:"النمو",
+    process4Text:"نركز على العلاقات المستدامة وتطوير الأعمال على المدى الطويل.",
+    
+    globalEyebrow:"الربط العالمي",
+    globalTitle:"ربط إثيوبيا بالفرص العالمية",
+    globalText:"رؤيتنا هي خلق روابط ذات معنى بين الشركات والمنتجات والموارد الإثيوبية والأسواق الدولية مع تطوير علاقات تجارية موثوقة.",
+    tagEthiopia:"إثيوبيا",
+    tagAfrica:"أفريقيا",
+    tagTrade:"التجارة الدولية",
+    tagCoffee:"القهوة",
+    tagImport:"الاستيراد",
+    tagRealEstate:"العقارات",
+    tagManufacturing:"التصنيع",
+    
+    faqEyebrow:"الأسئلة الشائعة",
+    faqTitle:"تعرف أكثر على Efnan Business PLC",
+    faq1Question:"ما هي Efnan Business PLC؟",
+    faq1Answer:"Efnan Business PLC شركة إثيوبية تعمل في القهوة والعقارات والاستيراد والتصنيع وتركز على ربط إثيوبيا بالفرص التجارية المحلية والدولية.",
+    faq2Question:"ما هو النشاط الأساسي لـ Efnan؟",
+    faq2Answer:"القهوة هي النشاط الأساسي لـ Efnan Business PLC، مع التركيز على توفير وتجارة وتصدير القهوة الإثيوبية.",
+    faq3Question:"ما المنتجات التي تستوردها Efnan؟",
+    faq3Answer:"تشمل أنشطة الاستيراد لدينا السلع الغذائية الأساسية مثل السكر وزيت الطعام والأرز، إضافة إلى المركبات الكهربائية بما في ذلك المحركات الكهربائية وفق متطلبات السوق.",
+    faq4Question:"هل تعمل Efnan مع شركاء دوليين؟",
+    faq4Answer:"تهدف Efnan Business PLC إلى بناء علاقات تجارية مع العملاء والموردين والمستثمرين والشركاء في إثيوبيا والأسواق الدولية.",
+    faq5Question:"كيف يمكنني التواصل مع Efnan Business PLC؟",
+    faq5Answer:"يمكنك التواصل مع Efnan Business PLC عبر صفحة الاتصال لمناقشة المنتجات والشراكات والتوريد والاستثمار والفرص التجارية الأخرى.",
+    
+    ctaTitle:"لنبنِ الفرصة القادمة معاً.",
+    ctaText:"سواء كنت تبحث عن القهوة الإثيوبية أو فرص الاستيراد أو شراكات العقارات أو علاقات التصنيع، يسعدنا مناقشة احتياجاتك التجارية.",
+    ctaButton:"تواصل مع Efnan Business PLC"
+    
+    },
+    
+    
+    hi:{
+    
+    heroKicker:"इथियोपिया से दुनिया तक",
+    heroTitle1:"सीमाओं से परे",
+    heroTitle2:"व्यावसायिक",
+    heroTitle3:"संबंध बनाना।",
+    heroText:"Efnan Business PLC एक इथियोपियाई व्यवसाय है जो कॉफी, रियल एस्टेट, आयात और विनिर्माण पर केंद्रित है। हम स्थानीय क्षमताओं को इथियोपिया और अंतरराष्ट्रीय बाजारों के अवसरों से जोड़ते हैं।",
+    exploreCoffee:"हमारा कॉफी व्यवसाय देखें",
+    talkEfnan:"Efnan से संपर्क करें",
+    
+    statCoffee:"कॉफी",
+    statCoffeeSub:"मुख्य व्यवसाय",
+    statRealEstate:"रियल एस्टेट",
+    statRealEstateSub:"संपत्ति और विकास",
+    statImport:"आयात",
+    statImportSub:"खाद्य और इलेक्ट्रिक वाहन",
+    statManufacturing:"विनिर्माण",
+    statManufacturingSub:"मूल्य-वर्धित व्यवसाय",
+    
+    badgeTitle:"Efnan Business PLC",
+    badgeText:"इथियोपिया को वैश्विक अवसरों से जोड़ना",
+    
+    aboutEyebrow:"Efnan के बारे में",
+    aboutTitle:"अवसरों के आधार पर बनाया गया व्यवसाय मंच",
+    aboutText1:"Efnan Business PLC एक इथियोपियाई कंपनी है जो रणनीतिक क्षेत्रों में व्यवसाय विकसित करती है और टिकाऊ विकास, विश्वसनीय साझेदारी तथा दीर्घकालिक मूल्य निर्माण पर ध्यान देती है।",
+    aboutText2:"हमारी गतिविधियाँ इथियोपिया के संसाधनों, बाजार के अवसरों और उद्यमशील क्षमता को ग्राहकों, भागीदारों तथा स्थानीय और अंतरराष्ट्रीय बाजारों से जोड़ती हैं।",
+    aboutPoint1:"व्यावहारिक व्यावसायिक अवसरों पर ध्यान",
+    aboutPoint2:"स्थानीय और अंतरराष्ट्रीय बाजारों को जोड़ना",
+    aboutPoint3:"विश्वसनीय व्यावसायिक संबंध बनाना",
+    aboutPoint4:"दीर्घकालिक टिकाऊ विकास का समर्थन",
+    learnMore:"Efnan के बारे में अधिक जानें",
+    
+    businessEyebrow:"हमारे व्यवसाय क्षेत्र",
+    businessTitle:"स्पष्ट व्यावसायिक फोकस के साथ विविध गतिविधियाँ",
+    businessDescription:"Efnan Business PLC चार रणनीतिक क्षेत्रों में कार्य करता है। इथियोपियाई कॉफी हमारा मुख्य व्यवसाय है, जबकि अन्य क्षेत्र व्यापक व्यावसायिक विकास के अवसरों का समर्थन करते हैं।",
+    
+    coffeeNumber:"01 — मुख्य व्यवसाय",
+    coffeeTitle:"कॉफी",
+    coffeeText:"इथियोपियाई कॉफी की सोर्सिंग, व्यापार और निर्यात, उच्च गुणवत्ता वाली कॉफी को स्थानीय और अंतरराष्ट्रीय बाजारों से जोड़ना।",
+    coffeeLink:"कॉफी व्यवसाय देखें →",
+    
+    realEstateNumber:"02 — संपत्ति",
+    realEstateTitle:"रियल एस्टेट",
+    realEstateText:"संपत्ति, विकास और रियल एस्टेट के अवसर जो दीर्घकालिक मूल्य और व्यावहारिक निवेश संभावनाओं पर केंद्रित हैं।",
+    realEstateLink:"रियल एस्टेट देखें →",
+    
+    importNumber:"03 — व्यापार",
+    importTitle:"आयात",
+    importText:"आवश्यक खाद्य वस्तुएँ और इलेक्ट्रिक वाहन — इलेक्ट्रिक मोटर्स सहित — बाज़ार की माँग पूरी करने के लिए आयात।",
+    importLink:"आयात व्यवसाय देखें →",
+    
+    manufacturingNumber:"04 — उद्योग",
+    manufacturingTitle:"विनिर्माण",
+    manufacturingText:"उत्पादन क्षमता और टिकाऊ व्यावसायिक विकास का समर्थन करने वाले विनिर्माण और मूल्य-वर्धित अवसर।",
+    manufacturingLink:"विनिर्माण देखें →",
+    
+    coffeeEyebrow:"हमारा मुख्य व्यवसाय",
+    coffeeMainTitle:"मूल स्रोत से बाजार तक इथियोपियाई कॉफी",
+    coffeeMainText1:"कॉफी Efnan Business PLC के केंद्र में है। इथियोपिया की कॉफी विरासत विश्व स्तर पर प्रसिद्ध है और हमारा ध्यान जिम्मेदार व्यावसायिक संबंधों के माध्यम से इथियोपियाई कॉफी को खरीदारों, भागीदारों और बाजारों से जोड़ने पर है।",
+    coffeeMainText2:"हम सोर्सिंग, व्यावसायिक संबंधों, गुणवत्ता और निर्यात अवसरों के माध्यम से कॉफी व्यवसाय श्रृंखला में मूल्य बनाने का प्रयास करते हैं।",
+    coffeePoint1Title:"इथियोपियाई स्रोत",
+    coffeePoint1Text:"इथियोपिया के कॉफी उत्पादक क्षेत्रों से जुड़ना।",
+    coffeePoint2Title:"बाजार पहुंच",
+    coffeePoint2Text:"आपूर्तिकर्ताओं और खरीदारों के बीच संबंध बनाना।",
+    coffeePoint3Title:"गुणवत्ता पर ध्यान",
+    coffeePoint3Text:"गुणवत्ता-केंद्रित कॉफी व्यवसाय का समर्थन।",
+    coffeePoint4Title:"वैश्विक पहुंच",
+    coffeePoint4Text:"अंतरराष्ट्रीय व्यापार के अवसर बनाना।",
+    discoverCoffee:"हमारा कॉफी व्यवसाय जानें",
+    
+    whatWeDoEyebrow:"हम क्या करते हैं",
+    whatWeDoTitle:"वास्तविक बाजार जरूरतों के लिए व्यावसायिक गतिविधियाँ",
+    whatWeDoText:"हमारे व्यवसाय क्षेत्र व्यापार, संपत्ति, उत्पादन और अंतरराष्ट्रीय बाजार संबंधों में अवसरों को ध्यान में रखकर बनाए गए हैं।",
+    
+    detailCoffeeTitle:"कॉफी व्यवसाय",
+    detailCoffeeText:"हमारा मुख्य व्यवसाय इथियोपियाई कॉफी और कॉफी व्यापार तथा निर्यात मूल्य श्रृंखला के अवसरों पर केंद्रित है।",
+    detailCoffee1:"कॉफी सोर्सिंग",
+    detailCoffee2:"कॉफी व्यापार",
+    detailCoffee3:"बाजार संबंध",
+    detailCoffee4:"निर्यात अवसर",
+    
+    detailRealEstateTitle:"रियल एस्टेट",
+    detailRealEstateText:"हम ऐसे संपत्ति और रियल एस्टेट अवसरों का अध्ययन करते हैं जो दीर्घकालिक व्यवसाय विकास और मूल्य निर्माण में योगदान कर सकते हैं।",
+    detailRealEstate1:"संपत्ति अवसर",
+    detailRealEstate2:"विकास परियोजनाएँ",
+    detailRealEstate3:"वाणिज्यिक संपत्ति",
+    detailRealEstate4:"रियल एस्टेट साझेदारी",
+    
+    detailImportTitle:"आयात व्यवसाय",
+    detailImportText:"हम आवश्यक खाद्य वस्तुएँ और इलेक्ट्रिक वाहन — इलेक्ट्रिक मोटर्स सहित — आयात करते हैं।",
+    detailImport1:"आवश्यक खाद्य वस्तुएँ",
+    detailImport2:"चीनी, खाद्य तेल और चावल",
+    detailImport3:"इलेक्ट्रिक वाहन",
+    detailImport4:"इलेक्ट्रिक मोटर्स और संबंधित आपूर्ति",
+    
+    detailManufacturingTitle:"विनिर्माण",
+    detailManufacturingText:"विनिर्माण उत्पादक क्षमता और मूल्य-वर्धित व्यावसायिक गतिविधियों को विकसित करने का एक महत्वपूर्ण क्षेत्र है।",
+    detailManufacturing1:"विनिर्माण अवसर",
+    detailManufacturing2:"मूल्य-वर्धित उत्पादन",
+    detailManufacturing3:"व्यावसायिक साझेदारी",
+    detailManufacturing4:"व्यवसाय विकास",
+    
+    whyEyebrow:"Efnan क्यों",
+    whyTitle:"दीर्घकालिक मूल्य बनाने वाले संबंध",
+    whyText:"Efnan Business PLC पारदर्शिता, बाजार की समझ, विश्वसनीय संचार और दीर्घकालिक सहयोग पर आधारित व्यावसायिक संबंध विकसित करने का प्रयास करता है।",
+    why1Title:"स्थानीय बाजार की समझ",
+    why1Text:"इथियोपियाई व्यावसायिक वातावरण और बाजार अवसरों की समझ।",
+    why2Title:"अंतरराष्ट्रीय संबंध",
+    why2Text:"इथियोपियाई अवसरों को अंतरराष्ट्रीय व्यावसायिक संबंधों से जोड़ना।",
+    why3Title:"व्यवसाय विविधता",
+    why3Text:"व्यापार, संपत्ति और उत्पादन में विभिन्न अवसरों का निर्माण।",
+    why4Title:"दीर्घकालिक दृष्टिकोण",
+    why4Text:"टिकाऊ संबंधों और जिम्मेदार व्यवसाय विकास पर ध्यान।",
+    
+    processEyebrow:"हम कैसे काम करते हैं",
+    processTitle:"अवसर से व्यावसायिक संबंध तक",
+    processText:"हम स्पष्ट संचार, बाजार की समझ और व्यावहारिक व्यावसायिक सहयोग के माध्यम से अवसरों पर काम करते हैं।",
+    process1Title:"समझना",
+    process1Text:"हम बाजार की जरूरतों, अवसरों और संभावित भागीदारों के उद्देश्यों को समझते हैं।",
+    process2Title:"जोड़ना",
+    process2Text:"हम आपूर्तिकर्ताओं, ग्राहकों, निवेशकों और व्यावसायिक भागीदारों को जोड़ते हैं।",
+    process3Title:"विकसित करना",
+    process3Text:"हम व्यापार, परियोजनाओं, आपूर्ति और सहयोग के लिए व्यावहारिक संरचनाओं का अध्ययन करते हैं।",
+    process4Title:"विकास",
+    process4Text:"हम टिकाऊ संबंधों और दीर्घकालिक व्यवसाय विकास पर ध्यान देते हैं।",
+    
+    globalEyebrow:"वैश्विक संपर्क",
+    globalTitle:"इथियोपिया को वैश्विक अवसरों से जोड़ना",
+    globalText:"हमारा दृष्टिकोण इथियोपियाई व्यवसायों, उत्पादों और संसाधनों को अंतरराष्ट्रीय बाजारों से जोड़ना और विश्वसनीय व्यावसायिक संबंध विकसित करना है।",
+    tagEthiopia:"इथियोपिया",
+    tagAfrica:"अफ्रीका",
+    tagTrade:"अंतरराष्ट्रीय व्यापार",
+    tagCoffee:"कॉफी",
+    tagImport:"आयात",
+    tagRealEstate:"रियल एस्टेट",
+    tagManufacturing:"विनिर्माण",
+    
+    faqEyebrow:"अक्सर पूछे जाने वाले प्रश्न",
+    faqTitle:"Efnan Business PLC के बारे में अधिक जानें",
+    faq1Question:"Efnan Business PLC क्या है?",
+    faq1Answer:"Efnan Business PLC एक इथियोपियाई व्यवसाय है जो कॉफी, रियल एस्टेट, आयात और विनिर्माण में कार्य करता है और इथियोपिया को स्थानीय तथा अंतरराष्ट्रीय व्यावसायिक अवसरों से जोड़ने पर ध्यान देता है।",
+    faq2Question:"Efnan का मुख्य व्यवसाय क्या है?",
+    faq2Answer:"कॉफी Efnan Business PLC का मुख्य व्यवसाय है, जिसमें इथियोपियाई कॉफी की सोर्सिंग, व्यापार और निर्यात अवसरों पर ध्यान दिया जाता है।",
+    faq3Question:"Efnan क्या आयात करता है?",
+    faq3Answer:"हमारे आयात में आवश्यक खाद्य वस्तुएँ (चीनी, खाद्य तेल, चावल) तथा इलेक्ट्रिक वाहन — इलेक्ट्रिक मोटर्स सहित — बाज़ार की आवश्यकतानुसार शामिल हैं।",
+    faq4Question:"क्या Efnan अंतरराष्ट्रीय भागीदारों के साथ काम करता है?",
+    faq4Answer:"Efnan Business PLC इथियोपिया और अंतरराष्ट्रीय बाजारों में ग्राहकों, आपूर्तिकर्ताओं, निवेशकों और व्यावसायिक भागीदारों के साथ संबंध बनाने का प्रयास करता है।",
+    faq5Question:"मैं Efnan Business PLC से कैसे संपर्क कर सकता हूँ?",
+    faq5Answer:"उत्पादों, साझेदारी, सोर्सिंग, निवेश या अन्य व्यावसायिक अवसरों के बारे में चर्चा करने के लिए Contact पेज के माध्यम से Efnan Business PLC से संपर्क किया जा सकता है।",
+    
+    ctaTitle:"आइए अगला अवसर साथ मिलकर बनाएं।",
+    ctaText:"चाहे आप इथियोपियाई कॉफी, आयात अवसर, रियल ए estate साझेदारी या विनिर्माण संबंध खोज रहे हों, हम आपकी व्यावसायिक आवश्यकताओं पर चर्चा करने के लिए तैयार हैं।",
+    ctaButton:"Efnan Business PLC से संपर्क करें"
+    
+    },
+    
+    
+    zh:{
+    
+    heroKicker:"从埃塞俄比亚走向世界",
+    heroTitle1:"建立商业",
+    heroTitle2:"连接",
+    heroTitle3:"跨越国界。",
+    heroText:"Efnan Business PLC 是一家专注于咖啡、房地产、进口和制造业的埃塞俄比亚企业。我们将本地能力与埃塞俄比亚及国际市场的商业机会连接起来。",
+    exploreCoffee:"探索我们的咖啡业务",
+    talkEfnan:"联系 Efnan",
+    
+    statCoffee:"咖啡",
+    statCoffeeSub:"核心业务",
+    statRealEstate:"房地产",
+    statRealEstateSub:"房地产与开发",
+    statImport:"进口",
+    statImportSub:"食品与电动车辆",
+    statManufacturing:"制造业",
+    statManufacturingSub:"增值业务",
+    
+    badgeTitle:"Efnan Business PLC",
+    badgeText:"连接埃塞俄比亚与全球机遇",
+    
+    aboutEyebrow:"关于 Efnan",
+    aboutTitle:"围绕商业机遇建立的平台",
+    aboutText1:"Efnan Business PLC 是一家埃塞俄比亚企业，在战略领域开展业务，专注于可持续增长、可靠合作伙伴关系和长期价值创造。",
+    aboutText2:"我们的业务将埃塞俄比亚的资源、市场机会和创业能力与客户、合作伙伴以及本地和国际市场连接起来。",
+    aboutPoint1:"专注于实际商业机会",
+    aboutPoint2:"连接本地与国际市场",
+    aboutPoint3:"建立可靠的商业关系",
+    aboutPoint4:"支持长期可持续发展",
+    learnMore:"了解更多关于 Efnan 的信息",
+    
+    businessEyebrow:"我们的业务领域",
+    businessTitle:"多元化业务与清晰的商业重点",
+    businessDescription:"Efnan Business PLC 在四个战略领域开展业务。埃塞俄比亚咖啡是我们的核心业务，其他领域支持更广泛的商业发展。",
+    
+    coffeeNumber:"01 — 核心业务",
+    coffeeTitle:"咖啡",
+    coffeeText:"采购、贸易和出口埃塞俄比亚咖啡，将优质咖啡连接到本地及国际市场。",
+    coffeeLink:"探索咖啡业务 →",
+    
+    realEstateNumber:"02 — 房地产",
+    realEstateTitle:"房地产",
+    realEstateText:"房地产、开发及相关商业机会，重点创造长期价值和实际投资机会。",
+    realEstateLink:"探索房地产 →",
+    
+    importNumber:"03 — 贸易",
+    importTitle:"进口",
+    importText:"进口基础食品与电动车辆（含电机），以满足不断增长的市场需求。",
+    importLink:"探索进口业务 →",
+    
+    manufacturingNumber:"04 — 工业",
+    manufacturingTitle:"制造业",
+    manufacturingText:"通过制造业和增值业务机会支持生产能力和可持续商业发展。",
+    manufacturingLink:"探索制造业 →",
+    
+    coffeeEyebrow:"我们的核心业务",
+    coffeeMainTitle:"从产地到市场的埃塞俄比亚咖啡",
+    coffeeMainText1:"咖啡是 Efnan Business PLC 的核心。埃塞俄比亚拥有世界知名的咖啡传统，我们致力于通过负责任的商业关系，将埃塞俄比亚咖啡与买家、合作伙伴和国际市场连接起来。",
+    coffeeMainText2:"我们通过采购、商业合作、质量管理和出口机会，在咖啡商业链中创造价值。",
+    coffeePoint1Title:"埃塞俄比亚产地",
+    coffeePoint1Text:"与埃塞俄比亚咖啡产区建立联系。",
+    coffeePoint2Title:"市场渠道",
+    coffeePoint2Text:"建立供应商与买家之间的联系。",
+    coffeePoint3Title:"质量关注",
+    coffeePoint3Text:"支持注重质量的咖啡业务。",
+    coffeePoint4Title:"全球市场",
+    coffeePoint4Text:"创造国际贸易机会。",
+    discoverCoffee:"了解我们的咖啡业务",
+    
+    whatWeDoEyebrow:"我们的业务",
+    whatWeDoTitle:"面向真实市场需求的商业活动",
+    whatWeDoText:"我们的业务领域围绕贸易、房地产、生产和国际市场连接中的商业机会展开。",
+    
+    detailCoffeeTitle:"咖啡业务",
+    detailCoffeeText:"我们的核心业务专注于埃塞俄比亚咖啡以及咖啡贸易和出口价值链中的机会。",
+    detailCoffee1:"咖啡采购",
+    detailCoffee2:"咖啡贸易",
+    detailCoffee3:"市场连接",
+    detailCoffee4:"出口机会",
+    
+    detailRealEstateTitle:"房地产",
+    detailRealEstateText:"我们探索能够促进长期业务发展和价值创造的房地产机会。",
+    detailRealEstate1:"房地产机会",
+    detailRealEstate2:"开发项目",
+    detailRealEstate3:"商业地产",
+    detailRealEstate4:"房地产合作",
+    
+    detailImportTitle:"进口业务",
+    detailImportText:"我们进口基础食品与电动车辆，包括电机及相关供应。",
+    detailImport1:"基础食品",
+    detailImport2:"糖、食用油和大米",
+    detailImport3:"电动车辆",
+    detailImport4:"电机及相关供应",
+    
+    detailManufacturingTitle:"制造业",
+    detailManufacturingText:"制造业是发展生产能力和增值商业活动的重要领域。",
+    detailManufacturing1:"制造机会",
+    detailManufacturing2:"增值生产",
+    detailManufacturing3:"商业合作",
+    detailManufacturing4:"业务发展",
+    
+    whyEyebrow:"为什么选择 Efnan",
+    whyTitle:"建立创造长期价值的商业关系",
+    whyText:"Efnan Business PLC 致力于基于透明度、市场理解、可靠沟通和长期合作建立实际商业关系。",
+    why1Title:"本地市场理解",
+    why1Text:"了解埃塞俄比亚的商业环境和市场机会。",
+    why2Title:"国际连接",
+    why2Text:"将埃塞俄比亚的机会与国际商业关系连接起来。",
+    why3Title:"业务多元化",
+    why3Text:"在贸易、房地产和生产领域创造多种机会。",
+    why4Title:"长期发展",
+    why4Text:"关注可持续关系和负责任的业务发展。",
+    
+    processEyebrow:"我们的工作方式",
+    processTitle:"从机会到商业合作关系",
+    processText:"我们通过清晰沟通、市场理解和实际商业合作来推进业务机会。",
+    process1Title:"了解",
+    process1Text:"了解市场需求、机会以及潜在合作伙伴的目标。",
+    process2Title:"连接",
+    process2Text:"连接供应商、客户、投资者和商业合作伙伴。",
+    process3Title:"发展",
+    process3Text:"探索贸易、项目、供应和商业合作的实际模式。",
+    process4Title:"成长",
+    process4Text:"关注可持续关系和长期业务发展。",
+    
+    globalEyebrow:"全球连接",
+    globalTitle:"连接埃塞俄比亚与全球机遇",
+    globalText:"我们的愿景是将埃塞俄比亚的企业、产品和资源与国际市场连接起来，并建立可靠的商业关系。",
+    tagEthiopia:"埃塞俄比亚",
+    tagAfrica:"非洲",
+    tagTrade:"国际贸易",
+    tagCoffee:"咖啡",
+    tagImport:"进口",
+    tagRealEstate:"房地产",
+    tagManufacturing:"制造业",
+    
+    faqEyebrow:"常见问题",
+    faqTitle:"了解更多关于 Efnan Business PLC",
+    faq1Question:"Efnan Business PLC 是什么？",
+    faq1Answer:"Efnan Business PLC 是一家埃塞俄比亚企业，业务涉及咖啡、房地产、进口和制造业，并致力于连接埃塞俄比亚与本地及国际商业机会。",
+    faq2Question:"Efnan 的核心业务是什么？",
+    faq2Answer:"咖啡是 Efnan Business PLC 的核心业务，重点包括埃塞俄比亚咖啡采购、贸易和出口机会。",
+    faq3Question:"Efnan 进口哪些产品？",
+    faq3Answer:"我们的进口业务涵盖糖、食用油和大米等基础食品，以及电动车辆（含电机），具体视市场需求而定。",
+    faq4Question:"Efnan 是否与国际合作伙伴合作？",
+    faq4Answer:"Efnan Business PLC 致力于与埃塞俄比亚及国际市场中的客户、供应商、投资者和商业合作伙伴建立联系。",
+    faq5Question:"如何联系 Efnan Business PLC？",
+    faq5Answer:"您可以通过 Contact 页面联系 Efnan Business PLC，讨论产品、合作、采购、投资或其他商业机会。",
+    
+    ctaTitle:"让我们共同创造下一个商业机会。",
+    ctaText:"无论您寻找的是埃塞俄比亚咖啡、进口机会、房地产合作还是制造业合作，我们都愿意与您讨论商业需求。",
+    ctaButton:"联系 Efnan Business PLC"
+    
+    },
+    
+    
+    fr:{
+    
+    heroKicker:"De l'Éthiopie vers le monde",
+    heroTitle1:"Créer des relations",
+    heroTitle2:"commerciales",
+    heroTitle3:"au-delà des frontières.",
+    heroText:"Efnan Business PLC est une entreprise éthiopienne spécialisée dans le café, l'immobilier, l'importation et la fabrication. Nous relions les capacités locales aux opportunités commerciales en Éthiopie et sur les marchés internationaux.",
+    exploreCoffee:"Découvrir notre activité café",
+    talkEfnan:"Contacter Efnan",
+    
+    statCoffee:"Café",
+    statCoffeeSub:"Activité principale",
+    statRealEstate:"Immobilier",
+    statRealEstateSub:"Propriété et développement",
+    statImport:"Importation",
+    statImportSub:"Produits alimentaires et véhicules électriques",
+    statManufacturing:"Fabrication",
+    statManufacturingSub:"Activités à valeur ajoutée",
+    
+    badgeTitle:"Efnan Business PLC",
+    badgeText:"Relier l'Éthiopie aux opportunités mondiales",
+    
+    aboutEyebrow:"À propos d'Efnan",
+    aboutTitle:"Une plateforme commerciale construite autour des opportunités",
+    aboutText1:"Efnan Business PLC est une entreprise éthiopienne qui développe des activités dans des secteurs stratégiques avec un accent sur la croissance durable, les partenariats fiables et la création de valeur à long terme.",
+    aboutText2:"Nos activités relient les ressources de l'Éthiopie, les opportunités de marché et le potentiel entrepreneurial aux clients, partenaires et marchés locaux et internationaux.",
+    aboutPoint1:"Se concentrer sur les opportunités commerciales concrètes",
+    aboutPoint2:"Relier les marchés locaux et internationaux",
+    aboutPoint3:"Construire des relations commerciales fiables",
+    aboutPoint4:"Soutenir une croissance durable à long terme",
+    learnMore:"En savoir plus sur Efnan",
+    
+    businessEyebrow:"Nos domaines d'activité",
+    businessTitle:"Des activités diversifiées avec une orientation commerciale claire",
+    businessDescription:"Efnan Business PLC intervient dans quatre domaines stratégiques. Le café éthiopien constitue notre activité principale, tandis que les autres domaines soutiennent notre développement commercial.",
+    
+    coffeeNumber:"01 — ACTIVITÉ PRINCIPALE",
+    coffeeTitle:"Café",
+    coffeeText:"Approvisionnement, commerce et exportation de café éthiopien, en reliant le café de qualité aux marchés locaux et internationaux.",
+    coffeeLink:"Découvrir le café →",
+    
+    realEstateNumber:"02 — IMMOBILIER",
+    realEstateTitle:"Immobilier",
+    realEstateText:"Immobilier, développement et opportunités immobilières axés sur la création de valeur à long terme.",
+    realEstateLink:"Découvrir l'immobilier →",
+    
+    importNumber:"03 — COMMERCE",
+    importTitle:"Importation",
+    importText:"Importation de denrées alimentaires essentielles et de véhicules électriques — y compris les moteurs électriques — pour répondre à la demande du marché.",
+    importLink:"Découvrir l'importation →",
+    
+    manufacturingNumber:"04 — INDUSTRIE",
+    manufacturingTitle:"Fabrication",
+    manufacturingText:"Opportunités de fabrication et d'activités à valeur ajoutée destinées à soutenir la capacité productive et la croissance durable.",
+    manufacturingLink:"Découvrir la fabrication →",
+    
+    coffeeEyebrow:"Notre activité principale",
+    coffeeMainTitle:"Le café éthiopien, de l'origine au marché",
+    coffeeMainText1:"Le café est au cœur d'Efnan Business PLC. L'Éthiopie possède un patrimoine caféier reconnu dans le monde, et nous cherchons à relier le café éthiopien aux acheteurs, partenaires et marchés grâce à des relations commerciales responsables.",
+    coffeeMainText2:"Nous cherchons à créer de la valeur dans la chaîne du café grâce à l'approvisionnement, aux relations commerciales, à la qualité et aux opportunités d'exportation.",
+    coffeePoint1Title:"Origine éthiopienne",
+    coffeePoint1Text:"Créer des liens avec les régions productrices de café d'Éthiopie.",
+    coffeePoint2Title:"Accès au marché",
+    coffeePoint2Text:"Créer des liens entre fournisseurs et acheteurs.",
+    coffeePoint3Title:"Priorité à la qualité",
+    coffeePoint3Text:"Soutenir une activité café orientée vers la qualité.",
+    coffeePoint4Title:"Portée mondiale",
+    coffeePoint4Text:"Créer des opportunités de commerce international.",
+    discoverCoffee:"Découvrir notre activité café",
+    
+    whatWeDoEyebrow:"Ce que nous faisons",
+    whatWeDoTitle:"Des activités commerciales adaptées aux besoins réels du marché",
+    whatWeDoText:"Nos domaines d'activité sont structurés autour des opportunités dans le commerce, l'immobilier, la production et les marchés internationaux.",
+    
+    detailCoffeeTitle:"Activité café",
+    detailCoffeeText:"Notre activité principale se concentre sur le café éthiopien et les opportunités dans la chaîne de valeur du commerce et de l'exportation du café.",
+    detailCoffee1:"Approvisionnement en café",
+    detailCoffee2:"Commerce du café",
+    detailCoffee3:"Relations avec les marchés",
+    detailCoffee4:"Opportunités d'exportation",
+    
+    detailRealEstateTitle:"Immobilier",
+    detailRealEstateText:"Nous explorons des opportunités immobilières et de développement pouvant contribuer au développement commercial et à la création de valeur à long terme.",
+    detailRealEstate1:"Opportunités immobilières",
+    detailRealEstate2:"Projets de développement",
+    detailRealEstate3:"Immobilier commercial",
+    detailRealEstate4:"Partenariats immobiliers",
+    
+    detailImportTitle:"Activité d'importation",
+    detailImportText:"Nous importons des denrées alimentaires essentielles et des véhicules électriques, y compris des moteurs électriques.",
+    detailImport1:"Denrées alimentaires essentielles",
+    detailImport2:"Sucre, huile alimentaire et riz",
+    detailImport3:"Véhicules électriques",
+    detailImport4:"Moteurs électriques et fournitures associées",
+    
+    detailManufacturingTitle:"Fabrication",
+    detailManufacturingText:"La fabrication constitue un domaine important pour développer la capacité productive et les activités commerciales à valeur ajoutée.",
+    detailManufacturing1:"Opportunités de fabrication",
+    detailManufacturing2:"Production à valeur ajoutée",
+    detailManufacturing3:"Partenariats commerciaux",
+    detailManufacturing4:"Développement commercial",
+    
+    whyEyebrow:"Pourquoi Efnan",
+    whyTitle:"Construire des relations créatrices de valeur à long terme",
+    whyText:"Efnan Business PLC cherche à développer des relations commerciales pratiques fondées sur la transparence, la compréhension du marché, une communication fiable et une coopération à long terme.",
+    why1Title:"Compréhension du marché local",
+    why1Text:"Connaissance de l'environnement commercial éthiopien et des opportunités du marché.",
+    why2Title:"Connexions internationales",
+    why2Text:"Relier les opportunités éthiopiennes aux relations commerciales internationales.",
+    why3Title:"Diversification des activités",
+    why3Text:"Créer des opportunités dans le commerce, l'immobilier et la production.",
+    why4Title:"Vision à long terme",
+    why4Text:"Mettre l'accent sur des relations durables et un développement commercial responsable.",
+    
+    processEyebrow:"Notre méthode",
+    processTitle:"De l'opportunité à la relation commerciale",
+    processText:"Nous abordons les opportunités commerciales par une communication claire, une compréhension du marché et une coopération pratique.",
+    process1Title:"Comprendre",
+    process1Text:"Nous identifions les besoins du marché, les opportunités et les objectifs des partenaires potentiels.",
+    process2Title:"Connecter",
+    process2Text:"Nous facilitons les relations entre fournisseurs, clients, investisseurs et partenaires commerciaux.",
+    process3Title:"Développer",
+    process3Text:"Nous explorons des structures pratiques pour le commerce, les projets, l'approvisionnement et la coopération.",
+    process4Title:"Grandir",
+    process4Text:"Nous nous concentrons sur des relations durables et le développement commercial à long terme.",
+    
+    globalEyebrow:"Connexion mondiale",
+    globalTitle:"Relier l'Éthiopie aux opportunités mondiales",
+    globalText:"Notre vision est de créer des liens entre les entreprises, produits et ressources éthiopiens et les marchés internationaux tout en développant des relations commerciales fiables.",
+    tagEthiopia:"Éthiopie",
+    tagAfrica:"Afrique",
+    tagTrade:"Commerce international",
+    tagCoffee:"Café",
+    tagImport:"Importation",
+    tagRealEstate:"Immobilier",
+    tagManufacturing:"Fabrication",
+    
+    faqEyebrow:"Questions fréquentes",
+    faqTitle:"En savoir plus sur Efnan Business PLC",
+    faq1Question:"Qu'est-ce qu'Efnan Business PLC ?",
+    faq1Answer:"Efnan Business PLC est une entreprise éthiopienne active dans le café, l'immobilier, l'importation et la fabrication, avec pour objectif de relier l'Éthiopie aux opportunités commerciales locales et internationales.",
+    faq2Question:"Quelle est l'activité principale d'Efnan ?",
+    faq2Answer:"Le café est l'activité principale d'Efnan Business PLC, avec un accent sur l'approvisionnement, le commerce et l'exportation du café éthiopien.",
+    faq3Question:"Quels produits Efnan importe-t-elle ?",
+    faq3Answer:"Nos activités d'importation couvrent des denrées alimentaires essentielles (sucre, huile, riz) ainsi que des véhicules électriques — y compris des moteurs électriques — selon les besoins du marché.",
+    faq4Question:"Efnan travaille-t-elle avec des partenaires internationaux ?",
+    faq4Answer:"Efnan Business PLC cherche à établir des relations avec des clients, fournisseurs, investisseurs et partenaires commerciaux en Éthiopie et sur les marchés internationaux.",
+    faq5Question:"Comment contacter Efnan Business PLC ?",
+    faq5Answer:"Vous pouvez contacter Efnan Business PLC via la page Contact pour discuter des produits, partenariats, approvisionnement, investissements ou autres opportunités commerciales.",
+    
+    ctaTitle:"Construisons ensemble la prochaine opportunité.",
+    ctaText:"Que vous recherchiez du café éthiopien, des opportunités d'importation, des partenariats immobiliers ou des relations dans la fabrication, nous sommes disponibles pour discuter de vos besoins commerciaux.",
+    ctaButton:"Contacter Efnan Business PLC"
+    
+    }
+    
+    };
+    
+    
+    /* ============================================================
+       ARABIC RTL
+    ============================================================ */
+    
+    var rtlLanguages = ["ar"];
+    
+    
+    /* ============================================================
+       APPLY LANGUAGE
+    ============================================================ */
+    
+    function applyLanguage(lang){
+    
+      if(!translations[lang]){
+        lang = "en";
+      }
+    
+      var data = translations[lang];
+    
+      root.querySelectorAll("[data-i18n]").forEach(function(el){
+    
+        var key = el.getAttribute("data-i18n");
+    
+        if(
+          Object.prototype.hasOwnProperty.call(data,key)
+        ){
+          el.textContent = data[key];
+        }
+    
+      });
+    
+    
+      if(rtlLanguages.indexOf(lang) !== -1){
+    
+        root.setAttribute("dir","rtl");
+    
+      }else{
+    
+        root.setAttribute("dir","ltr");
+    
+      }
+    
+    
+      /*
+       * Keep page direction synchronized with Global Header
+       */
+    
+      document.documentElement.setAttribute(
+        "dir",
+        rtlLanguages.indexOf(lang) !== -1 ? "rtl" : "ltr"
+      );
+    
+    
+      document.documentElement.setAttribute(
+        "lang",
+        lang
+      );
+    
+    }
+    
+    
+    /* ============================================================
+       LISTEN TO GLOBAL HEADER LANGUAGE EVENT
+    ============================================================ */
+    
+    window.addEventListener(
+      "efnanLanguageChanged",
+      function(e){
+    
+        if(
+          e &&
+          e.detail &&
+          e.detail.lang
+        ){
+    
+          applyLanguage(
+            e.detail.lang
+          );
+    
+        }
+    
+      }
+    );
+    
+    
+    /* ============================================================
+       INITIAL LANGUAGE
+       English is default
+    ============================================================ */
+    
+    var initialLanguage = "en";
+    
+    try{
+    
+      initialLanguage =
+        localStorage.getItem(
+          "efnanLanguage"
+        ) || "en";
+    
+    }catch(error){
+    
+      initialLanguage = "en";
+    
+    }
+    
+    applyLanguage(initialLanguage);
+    
+    })();
+    </script>
+    
+    </section>
+    
+    <!-- ============================================================
+         END EFNAN MULTILINGUAL HOMEPAGE
+    ============================================================ -->

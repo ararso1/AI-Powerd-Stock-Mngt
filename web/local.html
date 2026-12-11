@@ -1,0 +1,774 @@
+<!-- =========================================================
+ EFNAN BUSINESS PLC — LOCAL COFFEE PAGE
+ WordPress Custom HTML ready
+ Header synchronization: efنانLanguageChanged / efنانLanguage
+ Languages: English, Afaan Oromoo, Amharic, Arabic, Hindi, Chinese, French
+ Focus: Roast, ground & local-market distribution
+========================================================= -->
+<section id="ef-local-coffee" lang="en" dir="ltr">
+    <style>
+    #ef-local-coffee{
+      --lc-green:#123b2a;--lc-deep:#082318;--lc-gold:#bd9148;--lc-cream:#f7f4ed;
+      --lc-ink:#17231d;--lc-muted:#66736b;--lc-line:#e2e7e1;--lc-white:#fff;
+      font-family:inherit;color:var(--lc-ink);background:var(--lc-white);line-height:1.7;
+      overflow:hidden;isolation:isolate
+    }
+    #ef-local-coffee *{box-sizing:border-box}
+    #ef-local-coffee img{display:block;width:100%;height:100%;object-fit:cover}
+    #ef-local-coffee a{color:inherit;text-decoration:none}
+    #ef-local-coffee .lc-wrap{width:min(1160px,calc(100% - 40px));margin-inline:auto}
+    #ef-local-coffee .lc-section{padding:84px 0}
+    #ef-local-coffee .lc-kicker{display:flex;align-items:center;gap:10px;color:var(--lc-gold);font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;margin:0 0 13px}
+    #ef-local-coffee .lc-kicker:before{content:"";width:28px;height:2px;background:var(--lc-gold)}
+    #ef-local-coffee h1,#ef-local-coffee h2,#ef-local-coffee h3{font-family:inherit;line-height:1.14;letter-spacing:-.025em;color:var(--lc-green);margin:0 0 18px}
+    #ef-local-coffee h1{font-size:clamp(42px,6vw,76px);color:#fff;max-width:760px}
+    #ef-local-coffee h2{font-size:clamp(31px,4vw,48px)}
+    #ef-local-coffee h3{font-size:21px}
+    #ef-local-coffee p{margin:0 0 16px}
+    #ef-local-coffee .lc-muted{color:var(--lc-muted)}
+    #ef-local-coffee .lc-hero{min-height:610px;display:flex;align-items:center;position:relative;background:linear-gradient(90deg,rgba(5,25,17,.87),rgba(5,25,17,.56) 52%,rgba(5,25,17,.16)),url("https://efnanbusinessplc.com/wp-content/uploads/2026/10/Illustrative-roasted-coffee-beans-1.jpg") center/cover no-repeat}
+    #ef-local-coffee .lc-hero-content{padding:90px 0 115px;max-width:820px;position:relative;z-index:1}
+    #ef-local-coffee .lc-hero .lc-kicker{color:#f1d39b}
+    #ef-local-coffee .lc-hero p{font-size:clamp(16px,2vw,19px);color:rgba(255,255,255,.86);max-width:690px}
+    #ef-local-coffee .lc-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
+    #ef-local-coffee .lc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 22px;border-radius:4px;font-weight:800;font-size:13px;transition:transform .2s,background .2s}
+    #ef-local-coffee .lc-btn:hover{transform:translateY(-2px)}
+    #ef-local-coffee .lc-btn-primary{background:var(--lc-gold);color:#10261b}
+    #ef-local-coffee .lc-btn-outline{border:1px solid rgba(255,255,255,.65);color:#fff}
+    #ef-local-coffee .lc-hero-note{position:absolute;bottom:0;left:0;right:0;background:rgba(8,35,24,.86);border-top:1px solid rgba(255,255,255,.15)}
+    #ef-local-coffee .lc-hero-note-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:19px 0;color:#fff;font-size:13px}
+    #ef-local-coffee .lc-hero-note strong{color:#f1d39b;letter-spacing:.04em}
+    #ef-local-coffee .lc-intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+    #ef-local-coffee .lc-photo{height:450px;overflow:hidden;border-radius:8px;background:var(--lc-cream);position:relative}
+    #ef-local-coffee .lc-photo img{transition:transform .5s}
+    #ef-local-coffee .lc-photo:hover img{transform:scale(1.04)}
+    #ef-local-coffee .lc-photo-label{position:absolute;bottom:18px;left:18px;background:#fff;padding:12px 16px;border-left:3px solid var(--lc-gold);font-size:12px;font-weight:800;color:var(--lc-green);max-width:calc(100% - 36px)}
+    #ef-local-coffee .lc-checks{display:grid;gap:13px;margin:25px 0 0;padding:0;list-style:none}
+    #ef-local-coffee .lc-checks li{display:flex;gap:12px;align-items:flex-start}
+    #ef-local-coffee .lc-checks li:before{content:"✓";flex:0 0 25px;height:25px;display:grid;place-items:center;background:#e8efe9;color:var(--lc-green);font-weight:900;border-radius:50%;font-size:12px;margin-top:2px}
+    #ef-local-coffee .lc-cream{background:var(--lc-cream)}
+    #ef-local-coffee .lc-section-head{text-align:center;max-width:720px;margin:0 auto 42px}
+    #ef-local-coffee .lc-section-head .lc-kicker{justify-content:center}
+    #ef-local-coffee .lc-section-head .lc-kicker:after{content:"";width:28px;height:2px;background:var(--lc-gold)}
+    #ef-local-coffee .lc-section-head p{color:var(--lc-muted)}
+    #ef-local-coffee .lc-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+    #ef-local-coffee .lc-feature{background:#fff;border:1px solid var(--lc-line);border-radius:10px;overflow:hidden;height:100%;display:flex;flex-direction:column;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+    #ef-local-coffee .lc-feature:hover{transform:translateY(-8px);border-color:rgba(189,145,72,.45);box-shadow:0 18px 40px rgba(8,35,24,.1)}
+    #ef-local-coffee .lc-feature-image{height:220px;overflow:hidden}
+    #ef-local-coffee .lc-feature-image img{transition:transform .55s}
+    #ef-local-coffee .lc-feature:hover img{transform:scale(1.06)}
+    #ef-local-coffee .lc-feature-body{padding:24px;flex:1;display:flex;flex-direction:column}
+    #ef-local-coffee .lc-feature-body p{color:var(--lc-muted);font-size:14px;margin-bottom:0}
+    #ef-local-coffee .lc-number{font-size:12px;font-weight:900;letter-spacing:.14em;color:var(--lc-gold);margin-bottom:12px}
+    #ef-local-coffee .lc-process-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--lc-line);background:#fff;overflow:visible}
+    #ef-local-coffee .lc-process{padding:28px 24px;border-inline-end:1px solid var(--lc-line);background:#fff;transition:transform .3s ease,box-shadow .3s ease,background .3s ease}
+    #ef-local-coffee .lc-process:last-child{border-inline-end:0}
+    #ef-local-coffee .lc-process:hover{transform:translateY(-6px);background:var(--lc-cream);box-shadow:0 16px 34px rgba(8,35,24,.1);position:relative;z-index:1}
+    #ef-local-coffee .lc-process-number{font-size:38px;font-weight:900;color:#d9c39d;line-height:1;margin-bottom:20px;transition:color .3s}
+    #ef-local-coffee .lc-process:hover .lc-process-number{color:var(--lc-gold)}
+    #ef-local-coffee .lc-process p{font-size:13px;color:var(--lc-muted);margin-bottom:0}
+    #ef-local-coffee .lc-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    #ef-local-coffee .lc-gallery-item{border:1px solid var(--lc-line);border-radius:7px;overflow:hidden;background:#fff;transition:transform .3s ease,box-shadow .3s ease}
+    #ef-local-coffee .lc-gallery-item:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(8,35,24,.08)}
+    #ef-local-coffee .lc-gallery-image{height:190px;background:#eee}
+    #ef-local-coffee .lc-gallery-caption{padding:12px 14px;font-size:13px;font-weight:800;color:var(--lc-green)}
+    #ef-local-coffee .lc-serve{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:stretch}
+    #ef-local-coffee .lc-serve-panel{padding:35px;border:1px solid var(--lc-line);border-radius:10px;background:#fff}
+    #ef-local-coffee .lc-tag-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+    #ef-local-coffee .lc-tag-list span{font-size:12px;font-weight:750;color:var(--lc-green);background:#edf2ed;padding:8px 12px;border-radius:50px}
+    #ef-local-coffee .lc-cta{background:var(--lc-deep);color:#fff;padding:66px 0}
+    #ef-local-coffee .lc-cta-inner{display:flex;align-items:center;justify-content:space-between;gap:35px}
+    #ef-local-coffee .lc-cta h2{color:#fff;max-width:700px;margin-bottom:12px}
+    #ef-local-coffee .lc-cta p{color:rgba(255,255,255,.72);max-width:690px;margin-bottom:0}
+    #ef-local-coffee .lc-cta .lc-btn{flex-shrink:0}
+    #ef-local-coffee .lc-faq{max-width:850px;margin:0 auto;display:grid;gap:12px}
+    #ef-local-coffee details{border:1px solid var(--lc-line);border-radius:6px;background:#fff}
+    #ef-local-coffee summary{cursor:pointer;padding:18px 48px 18px 20px;font-weight:800;color:var(--lc-green);position:relative;list-style:none}
+    #ef-local-coffee summary::-webkit-details-marker{display:none}
+    #ef-local-coffee summary:after{content:"+";position:absolute;right:20px;top:14px;color:var(--lc-gold);font-size:22px}
+    #ef-local-coffee details[open] summary:after{content:"−"}
+    #ef-local-coffee details p{padding:0 20px 20px;color:var(--lc-muted);font-size:14px;margin:0}
+    #ef-local-coffee[dir="rtl"] .lc-photo-label{left:auto;right:18px;border-left:0;border-right:3px solid var(--lc-gold)}
+    @media(max-width:850px){
+     #ef-local-coffee .lc-intro-grid,#ef-local-coffee .lc-serve{grid-template-columns:1fr;gap:30px}
+     #ef-local-coffee .lc-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+     #ef-local-coffee .lc-process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+     #ef-local-coffee .lc-process:nth-child(2){border-inline-end:0}
+     #ef-local-coffee .lc-process:nth-child(-n+2){border-bottom:1px solid var(--lc-line)}
+     #ef-local-coffee .lc-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+     #ef-local-coffee .lc-hero{min-height:570px}
+     #ef-local-coffee .lc-cta-inner{align-items:flex-start;flex-direction:column}
+    }
+    @media(max-width:560px){
+     #ef-local-coffee .lc-wrap{width:min(100% - 28px,1160px)}
+     #ef-local-coffee .lc-section{padding:58px 0}
+     #ef-local-coffee .lc-hero{min-height:620px}
+     #ef-local-coffee .lc-hero-content{padding:65px 0 125px}
+     #ef-local-coffee .lc-hero-note-inner{align-items:flex-start;flex-direction:column;gap:5px}
+     #ef-local-coffee .lc-photo{height:320px}
+     #ef-local-coffee .lc-feature-grid{grid-template-columns:1fr}
+     #ef-local-coffee .lc-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+     #ef-local-coffee .lc-gallery-image{height:140px}
+     #ef-local-coffee .lc-process{padding:22px 16px}
+     #ef-local-coffee .lc-serve-panel{padding:24px}
+    }
+    @media(prefers-reduced-motion:reduce){#ef-local-coffee *{scroll-behavior:auto!important;transition:none!important}}
+    </style>
+    
+    <!-- Hero -->
+    <header class="lc-hero">
+     <div class="lc-wrap lc-hero-content">
+      <div class="lc-kicker" data-i18n="heroKicker">Local Coffee • Roast &amp; Ground</div>
+      <h1 data-i18n="heroTitle">Roasted and Ground Coffee for Local Markets</h1>
+      <p data-i18n="heroText">Efnan Business PLC prepares Ethiopian coffee for local demand — roasting, grinding and distributing quality coffee to retailers, cafés, hotels and wholesale partners across Ethiopia.</p>
+      <div class="lc-actions">
+       <a class="lc-btn lc-btn-primary" href="/contact-us/" data-i18n="heroPrimary">Request Local Supply</a>
+       <a class="lc-btn lc-btn-outline" href="#lc-coffee-story" data-i18n="heroSecondary">See How We Work</a>
+      </div>
+     </div>
+     <div class="lc-hero-note"><div class="lc-wrap lc-hero-note-inner">
+      <strong data-i18n="heroNoteStrong">Local Market Focus</strong>
+      <span data-i18n="heroNoteText">Roast • Grind • Pack • Distribute</span>
+     </div></div>
+    </header>
+    
+    <!-- Story -->
+    <section class="lc-section" id="lc-coffee-story">
+     <div class="lc-wrap lc-intro-grid">
+      <div class="lc-photo">
+       <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-L2-1.jpg" alt="Coffee prepared for the local market" loading="lazy">
+       <div class="lc-photo-label" data-i18n="storyImageLabel">Prepared for local distribution</div>
+      </div>
+      <div>
+       <div class="lc-kicker" data-i18n="storyKicker">Local Coffee Processing</div>
+       <h2 data-i18n="storyTitle">From Green Coffee to Roast and Ground</h2>
+       <p data-i18n="storyText1">Our local coffee business turns carefully selected Ethiopian coffee into roast and ground products ready for everyday market demand.</p>
+       <p class="lc-muted" data-i18n="storyText2">We focus on consistent quality, dependable supply and practical packaging for retailers, hospitality and wholesale partners.</p>
+       <ul class="lc-checks">
+        <li data-i18n="storyPoint1">Roasting for local taste and freshness</li>
+        <li data-i18n="storyPoint2">Grinding prepared for retail and food service</li>
+        <li data-i18n="storyPoint3">Reliable distribution across local markets</li>
+       </ul>
+      </div>
+     </div>
+    </section>
+    
+    <!-- Core offerings -->
+    <section class="lc-section lc-cream">
+     <div class="lc-wrap">
+      <div class="lc-section-head">
+       <div class="lc-kicker" data-i18n="offerKicker">What We Offer</div>
+       <h2 data-i18n="offerTitle">Roast. Ground. Local Distribution.</h2>
+       <p data-i18n="offerIntro">Three clear capabilities designed for Ethiopia’s local coffee market.</p>
+      </div>
+      <div class="lc-feature-grid">
+       <article class="lc-feature">
+        <div class="lc-feature-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Illustrative-roasted-coffee-beans-1.jpg" alt="Roasted coffee beans" loading="lazy"></div>
+        <div class="lc-feature-body">
+         <div class="lc-number">01 / <span data-i18n="offerLabel1">ROAST</span></div>
+         <h3 data-i18n="roastTitle">Roasted Coffee</h3>
+         <p data-i18n="roastText">Ethiopian coffee roasted for local preference — prepared for wholesale and retail supply.</p>
+        </div>
+       </article>
+       <article class="lc-feature">
+        <div class="lc-feature-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-L1.jpg" alt="Ground coffee for local market" loading="lazy"></div>
+        <div class="lc-feature-body">
+         <div class="lc-number">02 / <span data-i18n="offerLabel2">GROUND</span></div>
+         <h3 data-i18n="groundTitle">Ground Coffee</h3>
+         <p data-i18n="groundText">Freshly ground coffee prepared for shops, cafés, hotels and household demand.</p>
+        </div>
+       </article>
+       <article class="lc-feature">
+        <div class="lc-feature-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-danfe.jpg" alt="Coffee in the local market" loading="lazy"></div>
+        <div class="lc-feature-body">
+         <div class="lc-number">03 / <span data-i18n="offerLabel3">DISTRIBUTE</span></div>
+         <h3 data-i18n="distributeTitle">Local Distribution</h3>
+         <p data-i18n="distributeText">Dependable delivery to local partners — supporting steady shelf and food-service supply.</p>
+        </div>
+       </article>
+      </div>
+     </div>
+    </section>
+    
+    <!-- Process -->
+    <section class="lc-section">
+     <div class="lc-wrap">
+      <div class="lc-section-head">
+       <div class="lc-kicker" data-i18n="journeyKicker">How We Process</div>
+       <h2 data-i18n="journeyTitle">A Clear Path to Local Market Readiness</h2>
+       <p data-i18n="journeyIntro">Simple steps from selected coffee to roast, ground and distribution.</p>
+      </div>
+      <div class="lc-process-grid">
+       <article class="lc-process"><div class="lc-process-number">01</div><h3 data-i18n="step1Title">Select</h3><p data-i18n="step1Text">Choose suitable Ethiopian coffee for local roast and ground demand.</p></article>
+       <article class="lc-process"><div class="lc-process-number">02</div><h3 data-i18n="step2Title">Roast</h3><p data-i18n="step2Text">Roast with care for freshness, aroma and local market preference.</p></article>
+       <article class="lc-process"><div class="lc-process-number">03</div><h3 data-i18n="step3Title">Grind &amp; Pack</h3><p data-i18n="step3Text">Prepare ground coffee and practical packaging for retail and wholesale.</p></article>
+       <article class="lc-process"><div class="lc-process-number">04</div><h3 data-i18n="step4Title">Distribute</h3><p data-i18n="step4Text">Deliver reliably to shops, cafés, hotels and local wholesale partners.</p></article>
+      </div>
+     </div>
+    </section>
+    
+    <!-- Who we serve -->
+    <section class="lc-section lc-cream">
+     <div class="lc-wrap lc-serve">
+      <div class="lc-serve-panel">
+       <div class="lc-kicker" data-i18n="serveKicker">Who We Serve</div>
+       <h2 data-i18n="serveTitle">Built for Ethiopia’s Local Coffee Demand</h2>
+       <p class="lc-muted" data-i18n="serveText">We supply roast and ground coffee to partners who need consistent quality and dependable delivery.</p>
+       <div class="lc-tag-list">
+        <span data-i18n="serve1">Retailers</span>
+        <span data-i18n="serve2">Cafés</span>
+        <span data-i18n="serve3">Hotels</span>
+        <span data-i18n="serve4">Wholesalers</span>
+        <span data-i18n="serve5">Food service</span>
+       </div>
+      </div>
+      <div class="lc-serve-panel">
+       <div class="lc-kicker" data-i18n="partnerKicker">For Local Partners</div>
+       <h2 data-i18n="partnerTitle">Tell Us What You Need</h2>
+       <p class="lc-muted" data-i18n="partnerText">Share product type, pack size, quantity and delivery location — and we will discuss supply options.</p>
+       <ul class="lc-checks">
+        <li data-i18n="partnerPoint1">Roast or ground preference</li>
+        <li data-i18n="partnerPoint2">Packaging and quantity needs</li>
+        <li data-i18n="partnerPoint3">Delivery location and schedule</li>
+       </ul>
+      </div>
+     </div>
+    </section>
+    
+    <!-- Gallery -->
+    <section class="lc-section">
+     <div class="lc-wrap">
+      <div class="lc-section-head">
+       <div class="lc-kicker" data-i18n="galleryKicker">Local Coffee Gallery</div>
+       <h2 data-i18n="galleryTitle">Processing and Market Preparation</h2>
+       <p data-i18n="galleryIntro">A closer look at roasting, preparation and coffee ready for local distribution.</p>
+      </div>
+      <div class="lc-gallery">
+       <article class="lc-gallery-item"><div class="lc-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Illustrative-roasted-coffee-beans-1.jpg" alt="Roasted coffee beans" loading="lazy"></div><div class="lc-gallery-caption" data-i18n="gallery1">Roasted coffee beans</div></article>
+       <article class="lc-gallery-item"><div class="lc-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-L2-1.jpg" alt="Coffee prepared for local market" loading="lazy"></div><div class="lc-gallery-caption" data-i18n="gallery2">Local market preparation</div></article>
+       <article class="lc-gallery-item"><div class="lc-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-L1.jpg" alt="Local coffee collection" loading="lazy"></div><div class="lc-gallery-caption" data-i18n="gallery3">Ground coffee readiness</div></article>
+       <article class="lc-gallery-item"><div class="lc-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-danfe.jpg" alt="Coffee in the local market" loading="lazy"></div><div class="lc-gallery-caption" data-i18n="gallery4">Local market supply</div></article>
+       <article class="lc-gallery-item"><div class="lc-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-C2.jpg" alt="Coffee processing" loading="lazy"></div><div class="lc-gallery-caption" data-i18n="gallery5">Processing for quality</div></article>
+       <article class="lc-gallery-item"><div class="lc-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/qulqullina-buna-2.jpg" alt="Prepared Ethiopian coffee" loading="lazy"></div><div class="lc-gallery-caption" data-i18n="gallery6">Prepared coffee</div></article>
+       <article class="lc-gallery-item"><div class="lc-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-akawame.jpg" alt="Coffee ceremony preparation" loading="lazy"></div><div class="lc-gallery-caption" data-i18n="gallery7">Everyday coffee culture</div></article>
+       <article class="lc-gallery-item"><div class="lc-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COFFEE-QUALITY.jpg" alt="Coffee quality" loading="lazy"></div><div class="lc-gallery-caption" data-i18n="gallery8">Quality focus</div></article>
+      </div>
+     </div>
+    </section>
+    
+    <!-- FAQ -->
+    <section class="lc-section lc-cream">
+     <div class="lc-wrap">
+      <div class="lc-section-head"><div class="lc-kicker" data-i18n="faqKicker">FAQ</div><h2 data-i18n="faqTitle">Local Roast &amp; Ground Questions</h2></div>
+      <div class="lc-faq">
+       <details><summary data-i18n="faq1Q">Do you supply roasted and ground coffee for local markets?</summary><p data-i18n="faq1A">Yes. We focus on roasting, grinding and distributing coffee for local retailers, cafés, hotels and wholesale partners.</p></details>
+       <details><summary data-i18n="faq2Q">Can I order wholesale quantities?</summary><p data-i18n="faq2A">Yes. Share your preferred product type, pack size, quantity and delivery location so we can discuss supply options.</p></details>
+       <details><summary data-i18n="faq3Q">What should local buyers confirm before ordering?</summary><p data-i18n="faq3A">Confirm roast or ground preference, packaging, quantity, delivery schedule and any brand or product requirements.</p></details>
+       <details><summary data-i18n="faq4Q">How do I contact Efnan for local coffee supply?</summary><p data-i18n="faq4A">Use the Contact page to discuss roast, ground and local distribution needs with our team.</p></details>
+      </div>
+     </div>
+    </section>
+    
+    <!-- CTA -->
+    <section class="lc-cta">
+     <div class="lc-wrap lc-cta-inner">
+      <div>
+       <div class="lc-kicker" data-i18n="ctaKicker">Partner Locally</div>
+       <h2 data-i18n="ctaTitle">Looking for Reliable Roast and Ground Supply?</h2>
+       <p data-i18n="ctaText">Contact Efnan Business PLC to discuss local coffee processing, packaging and distribution for your market.</p>
+      </div>
+      <a class="lc-btn lc-btn-primary" href="/contact-us/" data-i18n="ctaButton">Contact Efnan Business PLC</a>
+     </div>
+    </section>
+    
+    <script>
+    (function(){
+    "use strict";
+    var root=document.getElementById("ef-local-coffee");
+    if(!root||root.dataset.languageReady==="true")return;
+    root.dataset.languageReady="true";
+    
+    var translations={
+    en:{
+    heroKicker:"Local Coffee • Roast & Ground",
+    heroTitle:"Roasted and Ground Coffee for Local Markets",
+    heroText:"Efnan Business PLC prepares Ethiopian coffee for local demand — roasting, grinding and distributing quality coffee to retailers, cafés, hotels and wholesale partners across Ethiopia.",
+    heroPrimary:"Request Local Supply",
+    heroSecondary:"See How We Work",
+    heroNoteStrong:"Local Market Focus",
+    heroNoteText:"Roast • Grind • Pack • Distribute",
+    storyImageLabel:"Prepared for local distribution",
+    storyKicker:"Local Coffee Processing",
+    storyTitle:"From Green Coffee to Roast and Ground",
+    storyText1:"Our local coffee business turns carefully selected Ethiopian coffee into roast and ground products ready for everyday market demand.",
+    storyText2:"We focus on consistent quality, dependable supply and practical packaging for retailers, hospitality and wholesale partners.",
+    storyPoint1:"Roasting for local taste and freshness",
+    storyPoint2:"Grinding prepared for retail and food service",
+    storyPoint3:"Reliable distribution across local markets",
+    offerKicker:"What We Offer",
+    offerTitle:"Roast. Ground. Local Distribution.",
+    offerIntro:"Three clear capabilities designed for Ethiopia’s local coffee market.",
+    offerLabel1:"ROAST",
+    offerLabel2:"GROUND",
+    offerLabel3:"DISTRIBUTE",
+    roastTitle:"Roasted Coffee",
+    roastText:"Ethiopian coffee roasted for local preference — prepared for wholesale and retail supply.",
+    groundTitle:"Ground Coffee",
+    groundText:"Freshly ground coffee prepared for shops, cafés, hotels and household demand.",
+    distributeTitle:"Local Distribution",
+    distributeText:"Dependable delivery to local partners — supporting steady shelf and food-service supply.",
+    journeyKicker:"How We Process",
+    journeyTitle:"A Clear Path to Local Market Readiness",
+    journeyIntro:"Simple steps from selected coffee to roast, ground and distribution.",
+    step1Title:"Select",
+    step1Text:"Choose suitable Ethiopian coffee for local roast and ground demand.",
+    step2Title:"Roast",
+    step2Text:"Roast with care for freshness, aroma and local market preference.",
+    step3Title:"Grind & Pack",
+    step3Text:"Prepare ground coffee and practical packaging for retail and wholesale.",
+    step4Title:"Distribute",
+    step4Text:"Deliver reliably to shops, cafés, hotels and local wholesale partners.",
+    serveKicker:"Who We Serve",
+    serveTitle:"Built for Ethiopia’s Local Coffee Demand",
+    serveText:"We supply roast and ground coffee to partners who need consistent quality and dependable delivery.",
+    serve1:"Retailers",
+    serve2:"Cafés",
+    serve3:"Hotels",
+    serve4:"Wholesalers",
+    serve5:"Food service",
+    partnerKicker:"For Local Partners",
+    partnerTitle:"Tell Us What You Need",
+    partnerText:"Share product type, pack size, quantity and delivery location — and we will discuss supply options.",
+    partnerPoint1:"Roast or ground preference",
+    partnerPoint2:"Packaging and quantity needs",
+    partnerPoint3:"Delivery location and schedule",
+    galleryKicker:"Local Coffee Gallery",
+    galleryTitle:"Processing and Market Preparation",
+    galleryIntro:"A closer look at roasting, preparation and coffee ready for local distribution.",
+    gallery1:"Roasted coffee beans",
+    gallery2:"Local market preparation",
+    gallery3:"Ground coffee readiness",
+    gallery4:"Local market supply",
+    gallery5:"Processing for quality",
+    gallery6:"Prepared coffee",
+    gallery7:"Everyday coffee culture",
+    gallery8:"Quality focus",
+    faqKicker:"FAQ",
+    faqTitle:"Local Roast & Ground Questions",
+    faq1Q:"Do you supply roasted and ground coffee for local markets?",
+    faq1A:"Yes. We focus on roasting, grinding and distributing coffee for local retailers, cafés, hotels and wholesale partners.",
+    faq2Q:"Can I order wholesale quantities?",
+    faq2A:"Yes. Share your preferred product type, pack size, quantity and delivery location so we can discuss supply options.",
+    faq3Q:"What should local buyers confirm before ordering?",
+    faq3A:"Confirm roast or ground preference, packaging, quantity, delivery schedule and any brand or product requirements.",
+    faq4Q:"How do I contact Efnan for local coffee supply?",
+    faq4A:"Use the Contact page to discuss roast, ground and local distribution needs with our team.",
+    ctaKicker:"Partner Locally",
+    ctaTitle:"Looking for Reliable Roast and Ground Supply?",
+    ctaText:"Contact Efnan Business PLC to discuss local coffee processing, packaging and distribution for your market.",
+    ctaButton:"Contact Efnan Business PLC"
+    },
+    om:{
+    heroKicker:"Buna Naannoo • Bilcheessuu fi Caccabsuu",
+    heroTitle:"Buna Bilcheeffamee fi Caccabfame Gabaa Naannoof",
+    heroText:"Efnan Business PLC buna Itoophiyaa gabaa naannoo tiif qopheessa — bilcheessuu, caccabsuu fi dhiyeessuu bittoota, kafeewwan, hoteelota fi michoota gurgurtaa waliin.",
+    heroPrimary:"Dhiyeessii Naannoo Gaafadhaa",
+    heroSecondary:"Akkamitti Hojjennu Ilaalaa",
+    heroNoteStrong:"Xiyyeeffannoo Gabaa Naannoo",
+    heroNoteText:"Bilcheessi • Caccabsi • Paakeeji • Dhiyeessi",
+    storyImageLabel:"Raabsii naannoof qophaa’e",
+    storyKicker:"Qophii Buna Naannoo",
+    storyTitle:"Buna Magariisaa irraa Gara Bilcheessuu fi Caccabsuu",
+    storyText1:"Daldalli buna naannoo keenya buna Itoophiyaa filatame gara oomisha bilcheeffamee fi caccabfamee jijjiira.",
+    storyText2:"Qulqullina itti fufiinsa qabu, dhiyeessii amanamaa fi paakeejii mijataa irratti xiyyeeffanna.",
+    storyPoint1:"Bilcheessuu mi’aa fi haaromsa naannoof",
+    storyPoint2:"Caccabsuu gurgurtaa fi tajaajila nyaataaf",
+    storyPoint3:"Raabsii amanamaa gabaa naannoo keessatti",
+    offerKicker:"Waan Kenninu",
+    offerTitle:"Bilcheessi. Caccabsi. Raabsi.",
+    offerIntro:"Dandeettii sadii gabaa buna naannoo Itoophiyaa tiif qophaa’e.",
+    offerLabel1:"BILCHEESSI",offerLabel2:"CACCABSI",offerLabel3:"RAABSI",
+    roastTitle:"Buna Bilcheeffame",
+    roastText:"Buna Itoophiyaa mi’aa naannoof bilcheeffame — gurgurtaa fi dhiyeessii guddaaf.",
+    groundTitle:"Buna Caccabfame",
+    groundText:"Buna haarawa caccabfame kan dukkaana, kafee, hoteelaa fi manaaf qophaa’e.",
+    distributeTitle:"Raabsii Naannoo",
+    distributeText:"Geejjiba amanamaa michoota naannoo tiif — dhiyeessii itti fufiinsa qabu deeggara.",
+    journeyKicker:"Akkamitti Qopheessina",
+    journeyTitle:"Karaa Ifaa Gara Qophii Gabaa Naannoo",
+    journeyIntro:"Tarkaanfiiwwan salphaa buna filatame irraa hanga bilcheessuu, caccabsuu fi raabsuu.",
+    step1Title:"Filadhu",step1Text:"Buna Itoophiyaa mijataa gabaa bilcheessuu fi caccabsuu naannoof filadhu.",
+    step2Title:"Bilcheessi",step2Text:"Haaromsa, urgaa fi mi’aa naannoof bilcheessi.",
+    step3Title:"Caccabsi fi Paakeeji",step3Text:"Buna caccabfamee fi paakeejii mijataa qopheessi.",
+    step4Title:"Raabsi",step4Text:"Dukkaana, kafee, hoteelaa fi michoota gurgurtaatti dhiyeessi.",
+    serveKicker:"Eenyuuf Tajaajilna",
+    serveTitle:"Fedhii Buna Naannoo Itoophiyaa Tiif",
+    serveText:"Buna bilcheeffamee fi caccabfame qulqullina fi geejjiba amanamaa barbaaduuf dhiyeessina.",
+    serve1:"Gurgurtoota",serve2:"Kafeewwan",serve3:"Hoteelota",serve4:"Gurgurtoota guddaa",serve5:"Tajaajila nyaataa",
+    partnerKicker:"Michoota Naannoof",
+    partnerTitle:"Waan Barbaaddu Nuuf Himii",
+    partnerText:"Gosa oomishaa, guddina paakeejii, baay’ina fi bakka geejjibaa nuuf himii.",
+    partnerPoint1:"Filannoo bilcheessuu ykn caccabsuu",
+    partnerPoint2:"Paakeejii fi baay’ina",
+    partnerPoint3:"Bakka fi yeroo geejjibaa",
+    galleryKicker:"Suuraa Buna Naannoo",
+    galleryTitle:"Qophii fi Qopheessuu Gabaa",
+    galleryIntro:"Bilcheessuu, qopheessuu fi buna raabsii naannoof qophaa’e.",
+    gallery1:"Buna bilcheeffame",gallery2:"Qophii gabaa naannoo",gallery3:"Buna caccabfame",gallery4:"Dhiyeessii gabaa naannoo",
+    gallery5:"Qophii qulqullinaaf",gallery6:"Buna qophaa’e",gallery7:"Aadaa buna guyyaa",gallery8:"Xiyyeeffannoo qulqullinaa",
+    faqKicker:"Gaaffii",
+    faqTitle:"Gaaffii Bilcheessuu fi Caccabsuu Naannoo",
+    faq1Q:"Buna bilcheeffamee fi caccabfame gabaa naannoof dhiyeessituu?",
+    faq1A:"Eeyyee. Bilcheessuu, caccabsuu fi raabsuu bittoota naannoo tiif xiyyeeffanna.",
+    faq2Q:"Baay’ina gurgurtaa guddaa ajajachuu nan danda’aa?",
+    faq2A:"Eeyyee. Gosa, paakeejii, baay’ina fi bakka geejjibaa nuuf himii.",
+    faq3Q:"Bitataan maal mirkaneessuu qaba?",
+    faq3A:"Bilcheessuu ykn caccabsuu, paakeejii, baay’ina fi yeroo geejjibaa mirkaneessi.",
+    faq4Q:"Akkamittan Efnan qunnama?",
+    faq4A:"Fuula Contact fayyadami bilcheessuu, caccabsuu fi raabsii naannoo irratti mari’achuuf.",
+    ctaKicker:"Naannootti Tumsa Uumi",
+    ctaTitle:"Dhiyeessii Bilcheessuu fi Caccabsuu Amanamaa Barbaadduu?",
+    ctaText:"Qophii buna naannoo, paakeejii fi raabsii irratti mari’achuuf Efnan qunnamaa.",
+    ctaButton:"Efnan Business PLC Qunnamaa"
+    },
+    am:{
+    heroKicker:"የአካባቢ ቡና • መቆያ እና መፍጨት",
+    heroTitle:"ለአካባቢ ገበያ የተቆላ እና የተፈጨ ቡና",
+    heroText:"Efnan Business PLC የኢትዮጵያን ቡና ለአካባቢ ፍላጎት ያዘጋጃል — በመቆያ፣ በመፍጨት እና በማከፋፈል ለችርቻሮች፣ ካፌዎች፣ ሆቴሎች እና ጅምላ አጋሮች።",
+    heroPrimary:"የአካባቢ አቅርቦት ይጠይቁ",
+    heroSecondary:"እንዴት እንሰራለን ይመልከቱ",
+    heroNoteStrong:"የአካባቢ ገበያ ትኩረት",
+    heroNoteText:"ቁላ • ፍጭ • ጥቅል • አከፋፍል",
+    storyImageLabel:"ለአካባቢ ስርጭት የተዘጋጀ",
+    storyKicker:"የአካባቢ ቡና ማቀነባበር",
+    storyTitle:"ከአረንጓዴ ቡና ወደ መቆያ እና መፍጨት",
+    storyText1:"የአካባቢ ቡና ንግዳችን የተመረጠ የኢትዮጵያ ቡናን ወደ መቆያ እና መፍጨት ምርቶች ይቀይራል።",
+    storyText2:"በተከታታይ ጥራት፣ ታማኝ አቅርቦት እና ተግባራዊ ማሸጊያ ላይ እናተኩራለን።",
+    storyPoint1:"ለአካባቢ ጣዕም እና ትኩስነት መቆያ",
+    storyPoint2:"ለችርቻሮ እና ለምግብ አገልግሎት መፍጨት",
+    storyPoint3:"በአካባቢ ገበያዎች አስተማማኝ ስርጭት",
+    offerKicker:"የምንሰጠው",
+    offerTitle:"ቁላ። ፍጭ። የአካባቢ ስርጭት።",
+    offerIntro:"ለኢትዮጵያ የአካባቢ ቡና ገበያ የተዘጋጁ ሦስት ግልጽ ችሎታዎች።",
+    offerLabel1:"ቁላ",offerLabel2:"ፍጭ",offerLabel3:"አከፋፍል",
+    roastTitle:"የተቆላ ቡና",
+    roastText:"ለአካባቢ ምርጫ የተቆላ የኢትዮጵያ ቡና — ለጅምላ እና ችርቻሮ አቅርቦት።",
+    groundTitle:"የተፈጨ ቡና",
+    groundText:"ለሱቆች፣ ካፌዎች፣ ሆቴሎች እና የቤት ፍላጎት የተዘጋጀ ትኩስ የተፈጨ ቡና።",
+    distributeTitle:"የአካባቢ ስርጭት",
+    distributeText:"ለአካባቢ አጋሮች አስተማማኝ ማድረስ — የመደርደሪያ እና የምግብ አገልግሎት አቅርቦትን ይደግፋል።",
+    journeyKicker:"እንዴት እናቀነባብራለን",
+    journeyTitle:"ወደ የአካባቢ ገበያ ዝግጁነት ግልጽ መንገድ",
+    journeyIntro:"ከተመረጠ ቡና እስከ መቆያ፣ መፍጨት እና ስርጭት ቀላል ደረጃዎች።",
+    step1Title:"ምረጥ",step1Text:"ለአካባቢ መቆያ እና መፍጨት ተስማሚ የኢትዮጵያ ቡና ምረጥ።",
+    step2Title:"ቁላ",step2Text:"ለትኩስነት፣ መዓዛ እና የአካባቢ ምርጫ በጥንቃቄ ቁላ።",
+    step3Title:"ፍጭ እና ጥቅል",step3Text:"የተፈጨ ቡና እና ተግባራዊ ማሸጊያ አዘጋጅ።",
+    step4Title:"አከፋፍል",step4Text:"ለሱቆች፣ ካፌዎች፣ ሆቴሎች እና ጅምላ አጋሮች በታማኝነት አድርስ።",
+    serveKicker:"ለማን እናገለግላለን",
+    serveTitle:"ለኢትዮጵያ የአካባቢ ቡና ፍላጎት",
+    serveText:"ተከታታይ ጥራት እና ታማኝ ማድረስ ለሚፈልጉ አጋሮች የተቆላ እና የተፈጨ ቡና እናቀርባለን።",
+    serve1:"ችርቻሮዎች",serve2:"ካፌዎች",serve3:"ሆቴሎች",serve4:"ጅምላ ነጋዴዎች",serve5:"የምግብ አገልግሎት",
+    partnerKicker:"ለአካባቢ አጋሮች",
+    partnerTitle:"የሚፈልጉትን ይንገሩን",
+    partnerText:"የምርት አይነት፣ የጥቅል መጠን፣ ብዛት እና የማድረሻ ቦታ ያጋሩ።",
+    partnerPoint1:"የመቆያ ወይም የመፍጨት ምርጫ",
+    partnerPoint2:"ማሸጊያ እና ብዛት",
+    partnerPoint3:"የማድረሻ ቦታ እና መርሐግብር",
+    galleryKicker:"የአካባቢ ቡና ምስሎች",
+    galleryTitle:"ማቀነባበር እና የገበያ ዝግጅት",
+    galleryIntro:"መቆያ፣ ዝግጅት እና ለአካባቢ ስርጭት ዝግጁ ቡና።",
+    gallery1:"የተቆላ ቡና",gallery2:"የአካባቢ ገበያ ዝግጅት",gallery3:"የተፈጨ ቡና ዝግጁነት",gallery4:"የአካባቢ ገበያ አቅርቦት",
+    gallery5:"ለጥራት ማቀነባበር",gallery6:"የተዘጋጀ ቡና",gallery7:"የዕለት ቡና ባህል",gallery8:"የጥራት ትኩረት",
+    faqKicker:"ጥያቄዎች",
+    faqTitle:"የአካባቢ መቆያ እና መፍጨት ጥያቄዎች",
+    faq1Q:"ለአካባቢ ገበያ የተቆላ እና የተፈጨ ቡና ታቀርባላችሁ?",
+    faq1A:"አዎ። ለአካባቢ ችርቻሮች፣ ካፌዎች፣ ሆቴሎች እና ጅምላ አጋሮች በመቆያ፣ መፍጨት እና ስርጭት እናተኩራለን።",
+    faq2Q:"የጅምላ መጠን ማዘዝ እችላለሁ?",
+    faq2A:"አዎ። የምርት አይነት፣ የጥቅል መጠን፣ ብዛት እና የማድረሻ ቦታ ያጋሩ።",
+    faq3Q:"ገዢዎች ከማዘዝ በፊት ምን ማረጋገጥ አለባቸው?",
+    faq3A:"የመቆያ ወይም መፍጨት ምርጫ፣ ማሸጊያ፣ ብዛት እና የማድረሻ መርሐግብር ያረጋግጡ።",
+    faq4Q:"ለአካባቢ ቡና አቅርቦት እንዴት ማግኘት እችላለሁ?",
+    faq4A:"ስለ መቆያ፣ መፍጨት እና የአካባቢ ስርጭት ለመወያየት የContact ገጹን ይጠቀሙ።",
+    ctaKicker:"በአካባቢ ተባበሩ",
+    ctaTitle:"ታማኝ የመቆያ እና መፍጨት አቅርቦት ይፈልጋሉ?",
+    ctaText:"ስለ የአካባቢ ቡና ማቀነባበር፣ ማሸጊያ እና ስርጭት Efnan Business PLCን ያግኙ።",
+    ctaButton:"Efnan Business PLCን ያግኙ"
+    },
+    ar:{
+    heroKicker:"القهوة المحلية • التحميص والطحن",
+    heroTitle:"قهوة محمصة ومطحونة للأسواق المحلية",
+    heroText:"تجهّز Efnan Business PLC القهوة الإثيوبية للطلب المحلي — بالتحميص والطحن والتوزيع إلى المتاجر والمقاهي والفنادق وشركاء الجملة في إثيوبيا.",
+    heroPrimary:"اطلب التوريد المحلي",
+    heroSecondary:"تعرّف على طريقة عملنا",
+    heroNoteStrong:"تركيز السوق المحلي",
+    heroNoteText:"تحميص • طحن • تعبئة • توزيع",
+    storyImageLabel:"جاهزة للتوزيع المحلي",
+    storyKicker:"معالجة القهوة المحلية",
+    storyTitle:"من القهوة الخضراء إلى التحميص والطحن",
+    storyText1:"يحوّل نشاطنا المحلي القهوة الإثيوبية المختارة إلى منتجات محمصة ومطحونة جاهزة للسوق اليومي.",
+    storyText2:"نركّز على الجودة الثابتة والتوريد الموثوق والتعبئة العملية لشركاء التجزئة والضيافة والجملة.",
+    storyPoint1:"تحميص يناسب الذوق المحلي والطزاجة",
+    storyPoint2:"طحن مناسب للبيع بالتجزئة وخدمات الطعام",
+    storyPoint3:"توزيع موثوق عبر الأسواق المحلية",
+    offerKicker:"ما نقدّمه",
+    offerTitle:"تحميص. طحن. توزيع محلي.",
+    offerIntro:"ثلاث قدرات واضحة لسوق القهوة المحلي في إثيوبيا.",
+    offerLabel1:"تحميص",offerLabel2:"طحن",offerLabel3:"توزيع",
+    roastTitle:"قهوة محمصة",
+    roastText:"قهوة إثيوبية محمصة لتفضيلات السوق المحلي — للتوريد بالجملة والتجزئة.",
+    groundTitle:"قهوة مطحونة",
+    groundText:"قهوة مطحونة طازجة للمتاجر والمقاهي والفنادق والاستهلاك المنزلي.",
+    distributeTitle:"التوزيع المحلي",
+    distributeText:"توصيل موثوق للشركاء المحليين لدعم الإمداد المستمر.",
+    journeyKicker:"كيف نعالج",
+    journeyTitle:"مسار واضح لجاهزية السوق المحلي",
+    journeyIntro:"خطوات بسيطة من اختيار القهوة إلى التحميص والطحن والتوزيع.",
+    step1Title:"اختيار",step1Text:"اختيار قهوة إثيوبية مناسبة للتحميص والطحن المحلي.",
+    step2Title:"تحميص",step2Text:"تحميص بعناية للطزاجة والرائحة وتفضيل السوق المحلي.",
+    step3Title:"طحن وتعبئة",step3Text:"تجهيز القهوة المطحونة والتعبئة العملية للتجزئة والجملة.",
+    step4Title:"توزيع",step4Text:"التوصيل بموثوقية إلى المتاجر والمقاهي والفنادق وشركاء الجملة.",
+    serveKicker:"من نخدم",
+    serveTitle:"مصمّم للطلب المحلي على القهوة في إثيوبيا",
+    serveText:"نورد القهوة المحمصة والمطحونة للشركاء الذين يحتاجون جودة ثابتة وتوصيلاً موثوقاً.",
+    serve1:"تجار التجزئة",serve2:"المقاهي",serve3:"الفنادق",serve4:"تجار الجملة",serve5:"خدمات الطعام",
+    partnerKicker:"للشركاء المحليين",
+    partnerTitle:"أخبرونا بما تحتاجون",
+    partnerText:"شاركوا نوع المنتج وحجم العبوة والكمية وموقع التسليم لنناقش خيارات التوريد.",
+    partnerPoint1:"تفضيل التحميص أو الطحن",
+    partnerPoint2:"التعبئة والكمية",
+    partnerPoint3:"موقع التسليم والجدول",
+    galleryKicker:"معرض القهوة المحلية",
+    galleryTitle:"المعالجة والتجهيز للسوق",
+    galleryIntro:"نظرة أقرب على التحميص والتجهيز والقهوة الجاهزة للتوزيع المحلي.",
+    gallery1:"حبوب محمصة",gallery2:"تجهيز السوق المحلي",gallery3:"جاهزية القهوة المطحونة",gallery4:"توريد السوق المحلي",
+    gallery5:"معالجة للجودة",gallery6:"قهوة محضّرة",gallery7:"ثقافة القهوة اليومية",gallery8:"التركيز على الجودة",
+    faqKicker:"أسئلة شائعة",
+    faqTitle:"أسئلة التحميص والطحن المحلي",
+    faq1Q:"هل توفرون قهوة محمصة ومطحونة للأسواق المحلية؟",
+    faq1A:"نعم. نركّز على التحميص والطحن والتوزيع لشركاء التجزئة والمقاهي والفنادق والجملة المحليين.",
+    faq2Q:"هل يمكن طلب كميات بالجملة؟",
+    faq2A:"نعم. شاركوا نوع المنتج وحجم العبوة والكمية وموقع التسليم.",
+    faq3Q:"ما الذي يجب تأكيده قبل الطلب؟",
+    faq3A:"تأكيد تفضيل التحميص أو الطحن والتعبئة والكمية وجدول التسليم.",
+    faq4Q:"كيف أتواصل بشأن التوريد المحلي؟",
+    faq4A:"استخدموا صفحة الاتصال لمناقشة التحميص والطحن والتوزيع المحلي.",
+    ctaKicker:"شراكة محلية",
+    ctaTitle:"تبحثون عن توريد موثوق للتحميص والطحن؟",
+    ctaText:"تواصلوا مع Efnan Business PLC لمناقشة معالجة القهوة المحلية والتعبئة والتوزيع.",
+    ctaButton:"اتصلوا بـ Efnan Business PLC"
+    },
+    hi:{
+    heroKicker:"स्थानीय कॉफी • रोस्ट और ग्राउंड",
+    heroTitle:"स्थानीय बाज़ारों के लिए रोस्टेड और ग्राउंड कॉफी",
+    heroText:"Efnan Business PLC स्थानीय माँग के लिए इथियोपियाई कॉफी तैयार करता है — रोस्टिंग, ग्राइंडिंग और वितरण खुदरा विक्रेताओं, कैफ़े, होटल और थोक साझेदारों के लिए।",
+    heroPrimary:"स्थानीय आपूर्ति का अनुरोध करें",
+    heroSecondary:"हम कैसे काम करते हैं देखें",
+    heroNoteStrong:"स्थानीय बाज़ार फोकस",
+    heroNoteText:"रोस्ट • ग्राइंड • पैक • वितरित",
+    storyImageLabel:"स्थानीय वितरण के लिए तैयार",
+    storyKicker:"स्थानीय कॉफी प्रोसेसिंग",
+    storyTitle:"ग्रीन कॉफी से रोस्ट और ग्राउंड तक",
+    storyText1:"हमारा स्थानीय कॉफी व्यवसाय चुनी हुई इथियोपियाई कॉफी को रोस्ट और ग्राउंड उत्पादों में बदलता है।",
+    storyText2:"हम निरंतर गुणवत्ता, विश्वसनीय आपूर्ति और व्यावहारिक पैकेजिंग पर ध्यान देते हैं।",
+    storyPoint1:"स्थानीय स्वाद और ताज़गी के लिए रोस्टिंग",
+    storyPoint2:"खुदरा और फूड सर्विस के लिए ग्राइंडिंग",
+    storyPoint3:"स्थानीय बाज़ारों में विश्वसनीय वितरण",
+    offerKicker:"हम क्या देते हैं",
+    offerTitle:"रोस्ट। ग्राउंड। स्थानीय वितरण।",
+    offerIntro:"इथियोपिया के स्थानीय कॉफी बाज़ार के लिए तीन स्पष्ट क्षमताएँ।",
+    offerLabel1:"रोस्ट",offerLabel2:"ग्राउंड",offerLabel3:"वितरण",
+    roastTitle:"रोस्टेड कॉफी",
+    roastText:"स्थानीय पसंद के अनुसार रोस्ट की गई इथियोपियाई कॉफी — थोक और खुदरा आपूर्ति के लिए।",
+    groundTitle:"ग्राउंड कॉफी",
+    groundText:"दुकानों, कैफ़े, होटल और घरेलू माँग के लिए ताज़ी ग्राउंड कॉफी।",
+    distributeTitle:"स्थानीय वितरण",
+    distributeText:"स्थानीय साझेदारों तक विश्वसनीय डिलीवरी — नियमित आपूर्ति का समर्थन।",
+    journeyKicker:"हम कैसे प्रोसेस करते हैं",
+    journeyTitle:"स्थानीय बाज़ार के लिए स्पष्ट रास्ता",
+    journeyIntro:"चयनित कॉफी से रोस्ट, ग्राउंड और वितरण तक सरल चरण।",
+    step1Title:"चयन",step1Text:"स्थानीय रोस्ट और ग्राउंड माँग के लिए उपयुक्त कॉफी चुनें।",
+    step2Title:"रोस्ट",step2Text:"ताज़गी, सुगंध और स्थानीय पसंद के लिए सावधानी से रोस्ट करें।",
+    step3Title:"ग्राइंड और पैक",step3Text:"ग्राउंड कॉफी और व्यावहारिक पैकेजिंग तैयार करें।",
+    step4Title:"वितरण",step4Text:"दुकानों, कैफ़े, होटल और थोक साझेदारों तक विश्वसनीय डिलीवरी।",
+    serveKicker:"हम किसे सेवा देते हैं",
+    serveTitle:"इथियोपिया की स्थानीय कॉफी माँग के लिए",
+    serveText:"हम उन साझेदारों को रोस्ट और ग्राउंड कॉफी देते हैं जिन्हें निरंतर गुणवत्ता और विश्वसनीय डिलीवरी चाहिए।",
+    serve1:"रिटेलर्स",serve2:"कैफ़े",serve3:"होटल",serve4:"थोक विक्रेता",serve5:"फूड सर्विस",
+    partnerKicker:"स्थानीय साझेदारों के लिए",
+    partnerTitle:"अपनी ज़रूरत बताएँ",
+    partnerText:"उत्पाद प्रकार, पैक साइज़, मात्रा और डिलीवरी स्थान साझा करें।",
+    partnerPoint1:"रोस्ट या ग्राउंड प्राथमिकता",
+    partnerPoint2:"पैकेजिंग और मात्रा",
+    partnerPoint3:"डिलीवरी स्थान और शेड्यूल",
+    galleryKicker:"स्थानीय कॉफी गैलरी",
+    galleryTitle:"प्रोसेसिंग और बाज़ार तैयारी",
+    galleryIntro:"रोस्टिंग, तैयारी और स्थानीय वितरण के लिए तैयार कॉफी।",
+    gallery1:"रोस्टेड बीन्स",gallery2:"स्थानीय बाज़ार तैयारी",gallery3:"ग्राउंड कॉफी",gallery4:"स्थानीय आपूर्ति",
+    gallery5:"गुणवत्ता के लिए प्रोसेसिंग",gallery6:"तैयार कॉफी",gallery7:"दैनिक कॉफी संस्कृति",gallery8:"गुणवत्ता फोकस",
+    faqKicker:"प्रश्न",
+    faqTitle:"स्थानीय रोस्ट और ग्राउंड प्रश्न",
+    faq1Q:"क्या आप स्थानीय बाज़ार के लिए रोस्टेड और ग्राउंड कॉफी देते हैं?",
+    faq1A:"हाँ। हम स्थानीय रिटेलर्स, कैफ़े, होटल और थोक साझेदारों के लिए रोस्टिंग, ग्राइंडिंग और वितरण पर ध्यान देते हैं।",
+    faq2Q:"क्या थोक मात्रा ऑर्डर कर सकता हूँ?",
+    faq2A:"हाँ। उत्पाद प्रकार, पैक साइज़, मात्रा और डिलीवरी स्थान बताएँ।",
+    faq3Q:"ऑर्डर से पहले क्या पुष्टि करें?",
+    faq3A:"रोस्ट या ग्राउंड, पैकेजिंग, मात्रा और डिलीवरी शेड्यूल की पुष्टि करें।",
+    faq4Q:"स्थानीय आपूर्ति के लिए कैसे संपर्क करें?",
+    faq4A:"रोस्ट, ग्राउंड और स्थानीय वितरण पर चर्चा के लिए Contact पेज का उपयोग करें।",
+    ctaKicker:"स्थानीय साझेदारी",
+    ctaTitle:"विश्वसनीय रोस्ट और ग्राउंड आपूर्ति चाहिए?",
+    ctaText:"स्थानीय कॉफी प्रोसेसिंग, पैकेजिंग और वितरण पर चर्चा के लिए Efnan Business PLC से संपर्क करें।",
+    ctaButton:"Efnan Business PLC से संपर्क करें"
+    },
+    zh:{
+    heroKicker:"本地咖啡 • 烘焙与研磨",
+    heroTitle:"面向本地市场的烘焙与研磨咖啡",
+    heroText:"Efnan Business PLC 为本地需求准备埃塞俄比亚咖啡——烘焙、研磨并配送给零售商、咖啡馆、酒店和批发合作伙伴。",
+    heroPrimary:"咨询本地供应",
+    heroSecondary:"了解我们如何运作",
+    heroNoteStrong:"聚焦本地市场",
+    heroNoteText:"烘焙 • 研磨 • 包装 • 配送",
+    storyImageLabel:"为本地配送做好准备",
+    storyKicker:"本地咖啡加工",
+    storyTitle:"从生豆到烘焙与研磨",
+    storyText1:"我们的本地咖啡业务将精选的埃塞俄比亚咖啡制成适合日常市场需求的烘焙与研磨产品。",
+    storyText2:"我们注重稳定品质、可靠供应以及适合零售与餐饮的实用包装。",
+    storyPoint1:"按本地口味与新鲜度烘焙",
+    storyPoint2:"为零售与餐饮研磨",
+    storyPoint3:"在本地市场可靠配送",
+    offerKicker:"我们提供什么",
+    offerTitle:"烘焙。研磨。本地配送。",
+    offerIntro:"面向埃塞俄比亚本地咖啡市场的三项清晰能力。",
+    offerLabel1:"烘焙",offerLabel2:"研磨",offerLabel3:"配送",
+    roastTitle:"烘焙咖啡",
+    roastText:"按本地偏好烘焙的埃塞俄比亚咖啡——供应批发与零售。",
+    groundTitle:"研磨咖啡",
+    groundText:"为商店、咖啡馆、酒店和家庭需求准备的新鲜研磨咖啡。",
+    distributeTitle:"本地配送",
+    distributeText:"向本地合作伙伴可靠交付，支持稳定上架与餐饮供应。",
+    journeyKicker:"我们如何加工",
+    journeyTitle:"通往本地市场就绪的清晰路径",
+    journeyIntro:"从选豆到烘焙、研磨和配送的简洁步骤。",
+    step1Title:"甄选",step1Text:"选择适合本地烘焙与研磨需求的埃塞俄比亚咖啡。",
+    step2Title:"烘焙",step2Text:"精心烘焙，兼顾新鲜度、香气与本地偏好。",
+    step3Title:"研磨与包装",step3Text:"准备研磨咖啡及实用包装，服务零售与批发。",
+    step4Title:"配送",step4Text:"可靠送达商店、咖啡馆、酒店和本地批发伙伴。",
+    serveKicker:"服务对象",
+    serveTitle:"服务埃塞俄比亚本地咖啡需求",
+    serveText:"我们为需要稳定品质和可靠交付的合作伙伴供应烘焙与研磨咖啡。",
+    serve1:"零售商",serve2:"咖啡馆",serve3:"酒店",serve4:"批发商",serve5:"餐饮服务",
+    partnerKicker:"面向本地伙伴",
+    partnerTitle:"告诉我们您的需求",
+    partnerText:"请告知产品类型、包装规格、数量和交付地点，我们将讨论供应方案。",
+    partnerPoint1:"烘焙或研磨偏好",
+    partnerPoint2:"包装与数量需求",
+    partnerPoint3:"交付地点与时间安排",
+    galleryKicker:"本地咖啡图集",
+    galleryTitle:"加工与市场准备",
+    galleryIntro:"近距离了解烘焙、准备以及面向本地配送的咖啡。",
+    gallery1:"烘焙咖啡豆",gallery2:"本地市场准备",gallery3:"研磨咖啡就绪",gallery4:"本地市场供应",
+    gallery5:"品质加工",gallery6:"备好的咖啡",gallery7:"日常咖啡文化",gallery8:"品质聚焦",
+    faqKicker:"常见问题",
+    faqTitle:"本地烘焙与研磨问答",
+    faq1Q:"你们是否供应本地市场的烘焙与研磨咖啡？",
+    faq1A:"是的。我们专注为本地零售商、咖啡馆、酒店和批发伙伴提供烘焙、研磨与配送。",
+    faq2Q:"可以订购批发数量吗？",
+    faq2A:"可以。请告知产品类型、包装规格、数量和交付地点。",
+    faq3Q:"下单前应确认哪些信息？",
+    faq3A:"确认烘焙或研磨偏好、包装、数量和交付时间安排。",
+    faq4Q:"如何联系咨询本地咖啡供应？",
+    faq4A:"请使用联系页面，与我们讨论烘焙、研磨和本地配送需求。",
+    ctaKicker:"本地合作",
+    ctaTitle:"寻找可靠的烘焙与研磨供应？",
+    ctaText:"联系 Efnan Business PLC，讨论本地咖啡加工、包装和配送。",
+    ctaButton:"联系 Efnan Business PLC"
+    },
+    fr:{
+    heroKicker:"Café local • Torréfaction & mouture",
+    heroTitle:"Café torréfié et moulu pour les marchés locaux",
+    heroText:"Efnan Business PLC prépare le café éthiopien pour la demande locale — torréfaction, mouture et distribution auprès des détaillants, cafés, hôtels et partenaires de gros en Éthiopie.",
+    heroPrimary:"Demander une offre locale",
+    heroSecondary:"Voir notre méthode",
+    heroNoteStrong:"Focus marché local",
+    heroNoteText:"Torréfier • Moudre • Emballer • Distribuer",
+    storyImageLabel:"Prêt pour la distribution locale",
+    storyKicker:"Transformation locale du café",
+    storyTitle:"Du café vert à la torréfaction et à la mouture",
+    storyText1:"Notre activité locale transforme un café éthiopien sélectionné en produits torréfiés et moulus prêts pour le marché quotidien.",
+    storyText2:"Nous privilégions une qualité constante, un approvisionnement fiable et un emballage pratique pour le commerce de détail et l’hôtellerie.",
+    storyPoint1:"Torréfaction adaptée au goût et à la fraîcheur locaux",
+    storyPoint2:"Mouture pour la vente au détail et la restauration",
+    storyPoint3:"Distribution fiable sur les marchés locaux",
+    offerKicker:"Ce que nous offrons",
+    offerTitle:"Torréfier. Moudre. Distribuer localement.",
+    offerIntro:"Trois capacités claires pour le marché local du café en Éthiopie.",
+    offerLabel1:"TORRÉFIER",offerLabel2:"MOUDRE",offerLabel3:"DISTRIBUER",
+    roastTitle:"Café torréfié",
+    roastText:"Café éthiopien torréfié selon les préférences locales — pour la vente en gros et au détail.",
+    groundTitle:"Café moulu",
+    groundText:"Café fraîchement moulu pour magasins, cafés, hôtels et consommation domestique.",
+    distributeTitle:"Distribution locale",
+    distributeText:"Livraison fiable aux partenaires locaux — pour un approvisionnement régulier.",
+    journeyKicker:"Notre processus",
+    journeyTitle:"Un parcours clair vers le marché local",
+    journeyIntro:"Des étapes simples, de la sélection à la torréfaction, à la mouture et à la distribution.",
+    step1Title:"Sélectionner",step1Text:"Choisir un café éthiopien adapté à la demande locale de torréfaction et de mouture.",
+    step2Title:"Torréfier",step2Text:"Torréfier avec soin pour la fraîcheur, l’arôme et le goût local.",
+    step3Title:"Moudre & emballer",step3Text:"Préparer le café moulu et un emballage pratique pour le détail et le gros.",
+    step4Title:"Distribuer",step4Text:"Livrer de façon fiable aux magasins, cafés, hôtels et partenaires locaux.",
+    serveKicker:"Qui nous servons",
+    serveTitle:"Conçu pour la demande locale de café en Éthiopie",
+    serveText:"Nous fournissons du café torréfié et moulu aux partenaires qui ont besoin de qualité constante et de livraison fiable.",
+    serve1:"Détaillants",serve2:"Cafés",serve3:"Hôtels",serve4:"Grossistes",serve5:"Restauration",
+    partnerKicker:"Pour les partenaires locaux",
+    partnerTitle:"Dites-nous ce dont vous avez besoin",
+    partnerText:"Indiquez le type de produit, le format d’emballage, la quantité et le lieu de livraison.",
+    partnerPoint1:"Préférence torréfié ou moulu",
+    partnerPoint2:"Emballage et quantités",
+    partnerPoint3:"Lieu et calendrier de livraison",
+    galleryKicker:"Galerie café local",
+    galleryTitle:"Transformation et préparation marché",
+    galleryIntro:"Un regard sur la torréfaction, la préparation et le café prêt pour la distribution locale.",
+    gallery1:"Grains torréfiés",gallery2:"Préparation marché local",gallery3:"Café moulu prêt",gallery4:"Approvisionnement local",
+    gallery5:"Transformation qualité",gallery6:"Café préparé",gallery7:"Culture café au quotidien",gallery8:"Focus qualité",
+    faqKicker:"FAQ",
+    faqTitle:"Questions sur la torréfaction et la mouture locales",
+    faq1Q:"Fournissez-vous du café torréfié et moulu pour les marchés locaux ?",
+    faq1A:"Oui. Nous nous concentrons sur la torréfaction, la mouture et la distribution pour les partenaires locaux.",
+    faq2Q:"Puis-je commander en gros ?",
+    faq2A:"Oui. Indiquez le type de produit, le format, la quantité et le lieu de livraison.",
+    faq3Q:"Que confirmer avant de commander ?",
+    faq3A:"Confirmez la préférence torréfié/moulu, l’emballage, la quantité et le calendrier de livraison.",
+    faq4Q:"Comment contacter Efnan pour l’offre locale ?",
+    faq4A:"Utilisez la page Contact pour discuter torréfaction, mouture et distribution locale.",
+    ctaKicker:"Partenariat local",
+    ctaTitle:"Besoin d’un approvisionnement torréfié et moulu fiable ?",
+    ctaText:"Contactez Efnan Business PLC pour discuter transformation locale, emballage et distribution.",
+    ctaButton:"Contacter Efnan Business PLC"
+    }
+    };
+    
+    var rtlLanguages=["ar"];
+    function applyLanguage(lang){
+     if(!translations[lang])lang="en";
+     var data=translations[lang];
+     root.querySelectorAll("[data-i18n]").forEach(function(el){
+      var key=el.getAttribute("data-i18n");
+      if(Object.prototype.hasOwnProperty.call(data,key))el.textContent=data[key];
+     });
+     var dir=rtlLanguages.indexOf(lang)!==-1?"rtl":"ltr";
+     root.setAttribute("dir",dir);
+     root.setAttribute("lang",lang);
+     document.documentElement.setAttribute("dir",dir);
+     document.documentElement.setAttribute("lang",lang);
+    }
+    window.addEventListener("efnanLanguageChanged",function(e){
+     if(e&&e.detail&&e.detail.lang)applyLanguage(e.detail.lang);
+    });
+    var initialLanguage="en";
+    try{initialLanguage=localStorage.getItem("efnanLanguage")||"en";}catch(e){}
+    applyLanguage(initialLanguage);
+    })();
+    </script>
+    </section>
+    <!-- END EFNAN LOCAL COFFEE PAGE -->

@@ -1,0 +1,1098 @@
+<!-- =========================================================
+ EFNAN BUSINESS PLC — COFFEE EXPORT PAGE
+ WordPress Custom HTML ready
+ Header synchronization: efnanLanguageChanged / efnanLanguage
+ Languages: English, Afaan Oromoo, Amharic, Arabic, Hindi, Chinese, French
+ Focus: Sourcing, export preparation & international supply
+========================================================= -->
+<section id="ef-export-coffee" lang="en" dir="ltr">
+    <style>
+    #ef-export-coffee{
+      --ex-green:#123b2a;--ex-deep:#082318;--ex-gold:#bd9148;--ex-cream:#f7f4ed;
+      --ex-ink:#17231d;--ex-muted:#66736b;--ex-line:#e2e7e1;--ex-white:#fff;
+      font-family:inherit;color:var(--ex-ink);background:var(--ex-white);line-height:1.7;
+      overflow:hidden;isolation:isolate
+    }
+    #ef-export-coffee *{box-sizing:border-box}
+    #ef-export-coffee img{display:block;width:100%;height:100%;object-fit:cover}
+    #ef-export-coffee a{color:inherit;text-decoration:none}
+    #ef-export-coffee .ex-wrap{width:min(1160px,calc(100% - 40px));margin-inline:auto}
+    #ef-export-coffee .ex-section{padding:84px 0}
+    #ef-export-coffee .ex-kicker{display:flex;align-items:center;gap:10px;color:var(--ex-gold);font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;margin:0 0 13px}
+    #ef-export-coffee .ex-kicker:before{content:"";width:28px;height:2px;background:var(--ex-gold)}
+    #ef-export-coffee h1,#ef-export-coffee h2,#ef-export-coffee h3{font-family:inherit;line-height:1.14;letter-spacing:-.025em;color:var(--ex-green);margin:0 0 18px}
+    #ef-export-coffee h1{font-size:clamp(42px,6vw,76px);color:#fff;max-width:820px}
+    #ef-export-coffee h2{font-size:clamp(31px,4vw,48px)}
+    #ef-export-coffee h3{font-size:21px}
+    #ef-export-coffee p{margin:0 0 16px}
+    #ef-export-coffee .ex-muted{color:var(--ex-muted)}
+    #ef-export-coffee .ex-hero{min-height:610px;display:flex;align-items:center;position:relative;background:linear-gradient(90deg,rgba(5,25,17,.9),rgba(5,25,17,.58) 52%,rgba(5,25,17,.18)),url("https://efnanbusinessplc.com/wp-content/uploads/2026/10/NATURAL-SIDAMA-GR.-1-·-BOMBE-1.jpg") center/cover no-repeat}
+    #ef-export-coffee .ex-hero-content{padding:90px 0 115px;max-width:840px;position:relative;z-index:1}
+    #ef-export-coffee .ex-hero .ex-kicker{color:#f1d39b}
+    #ef-export-coffee .ex-hero p{font-size:clamp(16px,2vw,19px);color:rgba(255,255,255,.86);max-width:700px}
+    #ef-export-coffee .ex-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
+    #ef-export-coffee .ex-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 22px;border-radius:4px;font-weight:800;font-size:13px;transition:transform .2s,background .2s}
+    #ef-export-coffee .ex-btn:hover{transform:translateY(-2px)}
+    #ef-export-coffee .ex-btn-primary{background:var(--ex-gold);color:#10261b}
+    #ef-export-coffee .ex-btn-outline{border:1px solid rgba(255,255,255,.65);color:#fff}
+    #ef-export-coffee .ex-hero-note{position:absolute;bottom:0;left:0;right:0;background:rgba(8,35,24,.86);border-top:1px solid rgba(255,255,255,.15)}
+    #ef-export-coffee .ex-hero-note-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:19px 0;color:#fff;font-size:13px}
+    #ef-export-coffee .ex-hero-note strong{color:#f1d39b;letter-spacing:.04em}
+    #ef-export-coffee .ex-intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+    #ef-export-coffee .ex-photo{height:450px;overflow:hidden;border-radius:8px;background:var(--ex-cream);position:relative}
+    #ef-export-coffee .ex-photo img{transition:transform .5s}
+    #ef-export-coffee .ex-photo:hover img{transform:scale(1.04)}
+    #ef-export-coffee .ex-photo-label{position:absolute;bottom:18px;left:18px;background:#fff;padding:12px 16px;border-left:3px solid var(--ex-gold);font-size:12px;font-weight:800;color:var(--ex-green);max-width:calc(100% - 36px)}
+    #ef-export-coffee .ex-checks{display:grid;gap:13px;margin:25px 0 0;padding:0;list-style:none}
+    #ef-export-coffee .ex-checks li{display:flex;gap:12px;align-items:flex-start}
+    #ef-export-coffee .ex-checks li:before{content:"✓";flex:0 0 25px;height:25px;display:grid;place-items:center;background:#e8efe9;color:var(--ex-green);font-weight:900;border-radius:50%;font-size:12px;margin-top:2px}
+    #ef-export-coffee .ex-cream{background:var(--ex-cream)}
+    #ef-export-coffee .ex-section-head{text-align:center;max-width:740px;margin:0 auto 42px}
+    #ef-export-coffee .ex-section-head .ex-kicker{justify-content:center}
+    #ef-export-coffee .ex-section-head .ex-kicker:after{content:"";width:28px;height:2px;background:var(--ex-gold)}
+    #ef-export-coffee .ex-section-head p{color:var(--ex-muted)}
+    #ef-export-coffee .ex-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+    #ef-export-coffee .ex-feature{background:#fff;border:1px solid var(--ex-line);border-radius:10px;overflow:hidden;height:100%;display:flex;flex-direction:column;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+    #ef-export-coffee .ex-feature:hover{transform:translateY(-8px);border-color:rgba(189,145,72,.45);box-shadow:0 18px 40px rgba(8,35,24,.1)}
+    #ef-export-coffee .ex-feature-image{height:220px;overflow:hidden}
+    #ef-export-coffee .ex-feature-image img{transition:transform .55s}
+    #ef-export-coffee .ex-feature:hover img{transform:scale(1.06)}
+    #ef-export-coffee .ex-feature-body{padding:24px;flex:1;display:flex;flex-direction:column}
+    #ef-export-coffee .ex-feature-body p{color:var(--ex-muted);font-size:14px;margin-bottom:0}
+    #ef-export-coffee .ex-number{font-size:12px;font-weight:900;letter-spacing:.14em;color:var(--ex-gold);margin-bottom:12px}
+    #ef-export-coffee .ex-origin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    #ef-export-coffee .ex-origin{background:#fff;border:1px solid var(--ex-line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+    #ef-export-coffee .ex-origin:hover{transform:translateY(-7px);border-color:rgba(189,145,72,.45);box-shadow:0 16px 36px rgba(8,35,24,.1)}
+    #ef-export-coffee .ex-origin-image{height:190px;overflow:hidden}
+    #ef-export-coffee .ex-origin-image img{transition:transform .55s}
+    #ef-export-coffee .ex-origin:hover img{transform:scale(1.06)}
+    #ef-export-coffee .ex-origin-body{padding:22px}
+    #ef-export-coffee .ex-origin-body p{color:var(--ex-muted);font-size:14px;margin:0}
+    #ef-export-coffee .ex-origin-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--ex-gold);margin-bottom:10px}
+    #ef-export-coffee .ex-process-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ex-line);background:#fff;overflow:visible}
+    #ef-export-coffee .ex-process{padding:28px 24px;border-inline-end:1px solid var(--ex-line);background:#fff;transition:transform .3s ease,box-shadow .3s ease,background .3s ease}
+    #ef-export-coffee .ex-process:last-child{border-inline-end:0}
+    #ef-export-coffee .ex-process:hover{transform:translateY(-6px);background:var(--ex-cream);box-shadow:0 16px 34px rgba(8,35,24,.1);position:relative;z-index:1}
+    #ef-export-coffee .ex-process-number{font-size:38px;font-weight:900;color:#d9c39d;line-height:1;margin-bottom:20px;transition:color .3s}
+    #ef-export-coffee .ex-process:hover .ex-process-number{color:var(--ex-gold)}
+    #ef-export-coffee .ex-process p{font-size:13px;color:var(--ex-muted);margin-bottom:0}
+    #ef-export-coffee .ex-consider{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:stretch}
+    #ef-export-coffee .ex-panel{padding:35px;border:1px solid var(--ex-line);border-radius:10px;background:#fff}
+    #ef-export-coffee .ex-consider-list{display:grid;gap:12px;margin:22px 0 0;padding:0;list-style:none}
+    #ef-export-coffee .ex-consider-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--ex-cream);border-radius:6px;font-size:14px;color:var(--ex-ink)}
+    #ef-export-coffee .ex-consider-list li:before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--ex-gold);margin-top:7px}
+    #ef-export-coffee .ex-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    #ef-export-coffee .ex-gallery-item{border:1px solid var(--ex-line);border-radius:7px;overflow:hidden;background:#fff;transition:transform .3s ease,box-shadow .3s ease}
+    #ef-export-coffee .ex-gallery-item:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(8,35,24,.08)}
+    #ef-export-coffee .ex-gallery-image{height:190px;background:#eee}
+    #ef-export-coffee .ex-gallery-caption{padding:12px 14px;font-size:13px;font-weight:800;color:var(--ex-green)}
+    #ef-export-coffee .ex-cta{background:var(--ex-deep);color:#fff;padding:66px 0}
+    #ef-export-coffee .ex-cta-inner{display:flex;align-items:center;justify-content:space-between;gap:35px}
+    #ef-export-coffee .ex-cta h2{color:#fff;max-width:700px;margin-bottom:12px}
+    #ef-export-coffee .ex-cta p{color:rgba(255,255,255,.72);max-width:690px;margin-bottom:0}
+    #ef-export-coffee .ex-cta .ex-btn{flex-shrink:0}
+    #ef-export-coffee .ex-faq{max-width:850px;margin:0 auto;display:grid;gap:12px}
+    #ef-export-coffee details{border:1px solid var(--ex-line);border-radius:6px;background:#fff}
+    #ef-export-coffee summary{cursor:pointer;padding:18px 48px 18px 20px;font-weight:800;color:var(--ex-green);position:relative;list-style:none}
+    #ef-export-coffee summary::-webkit-details-marker{display:none}
+    #ef-export-coffee summary:after{content:"+";position:absolute;right:20px;top:14px;color:var(--ex-gold);font-size:22px}
+    #ef-export-coffee details[open] summary:after{content:"−"}
+    #ef-export-coffee details p{padding:0 20px 20px;color:var(--ex-muted);font-size:14px;margin:0}
+    #ef-export-coffee[dir="rtl"] .ex-photo-label{left:auto;right:18px;border-left:0;border-right:3px solid var(--ex-gold)}
+    @media(max-width:900px){
+     #ef-export-coffee .ex-intro-grid,#ef-export-coffee .ex-consider{grid-template-columns:1fr;gap:30px}
+     #ef-export-coffee .ex-feature-grid,#ef-export-coffee .ex-origin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+     #ef-export-coffee .ex-process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+     #ef-export-coffee .ex-process:nth-child(2){border-inline-end:0}
+     #ef-export-coffee .ex-process:nth-child(-n+2){border-bottom:1px solid var(--ex-line)}
+     #ef-export-coffee .ex-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+     #ef-export-coffee .ex-hero{min-height:570px}
+     #ef-export-coffee .ex-cta-inner{align-items:flex-start;flex-direction:column}
+    }
+    @media(max-width:560px){
+     #ef-export-coffee .ex-wrap{width:min(100% - 28px,1160px)}
+     #ef-export-coffee .ex-section{padding:58px 0}
+     #ef-export-coffee .ex-hero{min-height:620px}
+     #ef-export-coffee .ex-hero-content{padding:65px 0 125px}
+     #ef-export-coffee .ex-hero-note-inner{align-items:flex-start;flex-direction:column;gap:5px}
+     #ef-export-coffee .ex-photo{height:320px}
+     #ef-export-coffee .ex-feature-grid,#ef-export-coffee .ex-origin-grid{grid-template-columns:1fr}
+     #ef-export-coffee .ex-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+     #ef-export-coffee .ex-gallery-image{height:140px}
+     #ef-export-coffee .ex-process{padding:22px 16px}
+     #ef-export-coffee .ex-panel{padding:24px}
+    }
+    @media(prefers-reduced-motion:reduce){#ef-export-coffee *{scroll-behavior:auto!important;transition:none!important}}
+
+    </style>
+
+    <header class="ex-hero">
+     <div class="ex-wrap ex-hero-content">
+      <div class="ex-kicker" data-i18n="heroKicker">Coffee Export • Global Markets</div>
+      <h1 data-i18n="heroTitle">Ethiopian Coffee Sourced for International Markets</h1>
+      <p data-i18n="heroText">Efnan Coffee focuses on sourcing and exporting high-quality Ethiopian coffee — prepared to grade, process and buyer requirements for importers, roasters and distributors worldwide.</p>
+      <div class="ex-actions">
+       <a class="ex-btn ex-btn-primary" href="/contact-us/" data-i18n="heroPrimary">Discuss Export Supply</a>
+       <a class="ex-btn ex-btn-outline" href="#ex-origins" data-i18n="heroSecondary">Explore Origins</a>
+      </div>
+     </div>
+     <div class="ex-hero-note"><div class="ex-wrap ex-hero-note-inner">
+      <strong data-i18n="heroNoteStrong">Export Focus</strong>
+      <span data-i18n="heroNoteText">Source • Prepare • Grade • Supply</span>
+     </div></div>
+    </header>
+
+    <section class="ex-section" id="ex-export-story">
+     <div class="ex-wrap ex-intro-grid">
+      <div class="ex-photo">
+       <img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COF1-2.jpg" alt="Coffee prepared for export" loading="lazy">
+       <div class="ex-photo-label" data-i18n="storyImageLabel">Prepared for international supply</div>
+      </div>
+      <div>
+       <div class="ex-kicker" data-i18n="storyKicker">Coffee Export</div>
+       <h2 data-i18n="storyTitle">From Ethiopian Origins to Global Buyers</h2>
+       <p data-i18n="storyText1">We source distinctive Ethiopian coffees and arrange export supply according to each buyer’s origin, grade, processing and commercial requirements.</p>
+       <p class="ex-muted" data-i18n="storyText2">Clear communication, careful preparation and dependable coordination help build long-term trade relationships.</p>
+       <ul class="ex-checks">
+        <li data-i18n="storyPoint1">Origin-led sourcing across key Ethiopian regions</li>
+        <li data-i18n="storyPoint2">Export preparation aligned to grade and process</li>
+        <li data-i18n="storyPoint3">Buyer-focused supply for international markets</li>
+       </ul>
+      </div>
+     </div>
+    </section>
+
+    <section class="ex-section ex-cream">
+     <div class="ex-wrap">
+      <div class="ex-section-head">
+       <div class="ex-kicker" data-i18n="offerKicker">What We Do</div>
+       <h2 data-i18n="offerTitle">Source. Prepare. Supply.</h2>
+       <p data-i18n="offerIntro">Three clear capabilities for international coffee buyers.</p>
+      </div>
+      <div class="ex-feature-grid">
+       <article class="ex-feature">
+        <div class="ex-feature-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/harrar-green-coffees-1.jpg" alt="Green coffee sourcing" loading="lazy"></div>
+        <div class="ex-feature-body">
+         <div class="ex-number">01 / <span data-i18n="offerLabel1">SOURCE</span></div>
+         <h3 data-i18n="sourceTitle">Coffee Sourcing</h3>
+         <p data-i18n="sourceText">Select Ethiopian coffee by origin, grade and processing method for international demand.</p>
+        </div>
+       </article>
+       <article class="ex-feature">
+        <div class="ex-feature-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-C2.jpg" alt="Export coffee preparation" loading="lazy"></div>
+        <div class="ex-feature-body">
+         <div class="ex-number">02 / <span data-i18n="offerLabel2">PREPARE</span></div>
+         <h3 data-i18n="prepareTitle">Export Preparation</h3>
+         <p data-i18n="prepareText">Prepare coffee to agreed specifications — quality parameters, packaging and shipment readiness.</p>
+        </div>
+       </article>
+       <article class="ex-feature">
+        <div class="ex-feature-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COFFEE-1.jpg" alt="International coffee supply" loading="lazy"></div>
+        <div class="ex-feature-body">
+         <div class="ex-number">03 / <span data-i18n="offerLabel3">SUPPLY</span></div>
+         <h3 data-i18n="supplyTitle">International Supply</h3>
+         <p data-i18n="supplyText">Coordinate quantities, documentation and delivery schedules for destination markets.</p>
+        </div>
+       </article>
+      </div>
+     </div>
+    </section>
+
+    <section class="ex-section" id="ex-origins">
+     <div class="ex-wrap">
+      <div class="ex-section-head">
+       <div class="ex-kicker" data-i18n="originKicker">Our Sourcing Portfolio</div>
+       <h2 data-i18n="originTitle">Ethiopian Coffee Origins We Source</h2>
+       <p data-i18n="originIntro">Efnan Coffee focuses on sourcing and exporting high-quality Ethiopian coffee for international markets.</p>
+      </div>
+      <div class="ex-origin-grid">
+       <article class="ex-origin">
+        <div class="ex-origin-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/harrar-green-coffees-1.jpg" alt="Harar Coffee" loading="lazy"></div>
+        <div class="ex-origin-body">
+         <span class="ex-origin-tag" data-i18n="originTag1">FLAGSHIP</span>
+         <h3 data-i18n="hararTitle">Harar Coffee</h3>
+         <p data-i18n="hararText">Flagship interest, reflecting our founder’s family heritage and connection to eastern Ethiopia.</p>
+        </div>
+       </article>
+       <article class="ex-origin">
+        <div class="ex-origin-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/NATURAL-SIDAMA-GR.-1-·-BOMBE-1.jpg" alt="Sidama Coffee" loading="lazy"></div>
+        <div class="ex-origin-body">
+         <span class="ex-origin-tag" data-i18n="originTag2">ORIGIN</span>
+         <h3 data-i18n="sidamaTitle">Sidama Coffee</h3>
+         <p data-i18n="sidamaText">Distinctive regional characteristics and quality profiles for discerning buyers.</p>
+        </div>
+       </article>
+       <article class="ex-origin">
+        <div class="ex-origin-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Buna-yerga-caffee.jpg" alt="Yirgacheffe Coffee" loading="lazy"></div>
+        <div class="ex-origin-body">
+         <span class="ex-origin-tag" data-i18n="originTag3">ORIGIN</span>
+         <h3 data-i18n="yirgaTitle">Yirgacheffe Coffee</h3>
+         <p data-i18n="yirgaText">Supplied to grade, processing method and quality requirements.</p>
+        </div>
+       </article>
+       <article class="ex-origin">
+        <div class="ex-origin-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Ethio-coffee-1.jpg" alt="Guji Coffee" loading="lazy"></div>
+        <div class="ex-origin-body">
+         <span class="ex-origin-tag" data-i18n="originTag4">ORIGIN</span>
+         <h3 data-i18n="gujiTitle">Guji Coffee</h3>
+         <p data-i18n="gujiText">An important Ethiopian origin sourced to buyer specifications.</p>
+        </div>
+       </article>
+       <article class="ex-origin">
+        <div class="ex-origin-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Jimma-Coffee-1.jpg" alt="Jimma and Limu Coffee" loading="lazy"></div>
+        <div class="ex-origin-body">
+         <span class="ex-origin-tag" data-i18n="originTag5">ORIGIN</span>
+         <h3 data-i18n="jimmaTitle">Jimma &amp; Limu</h3>
+         <p data-i18n="jimmaText">Sourcing opportunities from western and southwestern producing areas.</p>
+        </div>
+       </article>
+       <article class="ex-origin">
+        <div class="ex-origin-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/buna-fuu.jpg" alt="Other Ethiopian coffee origins" loading="lazy"></div>
+        <div class="ex-origin-body">
+         <span class="ex-origin-tag" data-i18n="originTag6">PORTFOLIO</span>
+         <h3 data-i18n="otherTitle">Other Origins</h3>
+         <p data-i18n="otherText">Additional Ethiopian varieties and grades according to market demand.</p>
+        </div>
+       </article>
+      </div>
+     </div>
+    </section>
+
+    <section class="ex-section ex-cream">
+     <div class="ex-wrap ex-consider">
+      <div class="ex-panel">
+       <div class="ex-kicker" data-i18n="considerKicker">Sourcing Considerations</div>
+       <h2 data-i18n="considerTitle">What We Align With Each Buyer</h2>
+       <p class="ex-muted" data-i18n="considerText">We are committed to understanding each buyer’s requirements and arranging coffee supply accordingly.</p>
+       <ul class="ex-consider-list">
+        <li data-i18n="consider1">Coffee origin and geographical identification</li>
+        <li data-i18n="consider2">Grade and quality specifications</li>
+        <li data-i18n="consider3">Washed and natural processing methods, as applicable</li>
+        <li data-i18n="consider4">Cup quality and buyer requirements</li>
+        <li data-i18n="consider5">Organic certification, where applicable and properly documented</li>
+        <li data-i18n="consider6">Packaging, shipment requirements, contracted quantities and delivery schedules</li>
+       </ul>
+      </div>
+      <div class="ex-panel">
+       <div class="ex-kicker" data-i18n="partnerKicker">For International Buyers</div>
+       <h2 data-i18n="partnerTitle">Share Your Requirements</h2>
+       <p class="ex-muted" data-i18n="partnerText">Tell us the origin, grade, process, volume and destination — and we will discuss supply options.</p>
+       <ul class="ex-checks">
+        <li data-i18n="partnerPoint1">Preferred origin and quality profile</li>
+        <li data-i18n="partnerPoint2">Grade, process and documentation needs</li>
+        <li data-i18n="partnerPoint3">Quantity, packaging and shipment timeline</li>
+       </ul>
+       <div class="ex-actions" style="margin-top:28px">
+        <a class="ex-btn ex-btn-primary" href="/contact-us/" data-i18n="partnerButton">Contact Our Export Team</a>
+       </div>
+      </div>
+     </div>
+    </section>
+
+    <section class="ex-section">
+     <div class="ex-wrap">
+      <div class="ex-section-head">
+       <div class="ex-kicker" data-i18n="journeyKicker">How Export Works</div>
+       <h2 data-i18n="journeyTitle">A Clear Path From Origin to Shipment</h2>
+       <p data-i18n="journeyIntro">Simple steps from buyer requirements to export-ready supply.</p>
+      </div>
+      <div class="ex-process-grid">
+       <article class="ex-process"><div class="ex-process-number">01</div><h3 data-i18n="step1Title">Define Needs</h3><p data-i18n="step1Text">Share origin interest, grade, process, volume and destination market.</p></article>
+       <article class="ex-process"><div class="ex-process-number">02</div><h3 data-i18n="step2Title">Confirm Specs</h3><p data-i18n="step2Text">Align quality parameters, samples, packaging and documentation.</p></article>
+       <article class="ex-process"><div class="ex-process-number">03</div><h3 data-i18n="step3Title">Agree Terms</h3><p data-i18n="step3Text">Review commercial terms, quantities, timelines and shipment conditions.</p></article>
+       <article class="ex-process"><div class="ex-process-number">04</div><h3 data-i18n="step4Title">Coordinate Supply</h3><p data-i18n="step4Text">Prepare coffee and coordinate logistics for international delivery.</p></article>
+      </div>
+     </div>
+    </section>
+
+    <section class="ex-section ex-cream">
+     <div class="ex-wrap">
+      <div class="ex-section-head">
+       <div class="ex-kicker" data-i18n="galleryKicker">Export Gallery</div>
+       <h2 data-i18n="galleryTitle">Sourcing and Export Preparation</h2>
+       <p data-i18n="galleryIntro">A focused look at origin coffee, green beans and export-ready preparation.</p>
+      </div>
+      <div class="ex-gallery">
+       <article class="ex-gallery-item"><div class="ex-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/harrar-coffee-processing-1.jpg" alt="Harar coffee processing" loading="lazy"></div><div class="ex-gallery-caption" data-i18n="gallery1">Harar processing</div></article>
+       <article class="ex-gallery-item"><div class="ex-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/NATURAL-SIDAMA-GR.-1-·-BOMBE-1.jpg" alt="Sidama coffee" loading="lazy"></div><div class="ex-gallery-caption" data-i18n="gallery2">Sidama origin</div></article>
+       <article class="ex-gallery-item"><div class="ex-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/harrar-green-coffees-1.jpg" alt="Green coffee beans" loading="lazy"></div><div class="ex-gallery-caption" data-i18n="gallery3">Green coffee</div></article>
+       <article class="ex-gallery-item"><div class="ex-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COF1-2.jpg" alt="Export preparation" loading="lazy"></div><div class="ex-gallery-caption" data-i18n="gallery4">Export preparation</div></article>
+       <article class="ex-gallery-item"><div class="ex-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Jimma-Coffee-1.jpg" alt="Jimma coffee" loading="lazy"></div><div class="ex-gallery-caption" data-i18n="gallery5">Jimma origin</div></article>
+       <article class="ex-gallery-item"><div class="ex-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/COFFEE-C2.jpg" alt="Coffee processing equipment" loading="lazy"></div><div class="ex-gallery-caption" data-i18n="gallery6">Quality handling</div></article>
+       <article class="ex-gallery-item"><div class="ex-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/Buna-yerga-caffee.jpg" alt="Yirgacheffe area coffee" loading="lazy"></div><div class="ex-gallery-caption" data-i18n="gallery7">Yirgacheffe area</div></article>
+       <article class="ex-gallery-item"><div class="ex-gallery-image"><img src="https://efnanbusinessplc.com/wp-content/uploads/2026/10/EXPORT-COFFEE-1.jpg" alt="Coffee ready for export" loading="lazy"></div><div class="ex-gallery-caption" data-i18n="gallery8">Ready for export</div></article>
+      </div>
+     </div>
+    </section>
+
+    <section class="ex-section">
+     <div class="ex-wrap">
+      <div class="ex-section-head"><div class="ex-kicker" data-i18n="faqKicker">FAQ</div><h2 data-i18n="faqTitle">Coffee Export Questions</h2></div>
+      <div class="ex-faq">
+       <details><summary data-i18n="faq1Q">Which Ethiopian coffee origins do you source?</summary><p data-i18n="faq1A">Our portfolio includes Harar, Sidama, Yirgacheffe, Guji, Jimma &amp; Limu, and other Ethiopian origins according to market demand.</p></details>
+       <details><summary data-i18n="faq2Q">Can supply be arranged to buyer specifications?</summary><p data-i18n="faq2A">Yes. We discuss origin, grade, processing method, cup quality, packaging, quantities and delivery schedules with each buyer.</p></details>
+       <details><summary data-i18n="faq3Q">Do you support organic certification requests?</summary><p data-i18n="faq3A">Where applicable and properly documented, organic certification can be discussed as part of the sourcing conversation.</p></details>
+       <details><summary data-i18n="faq4Q">How do I start an export enquiry?</summary><p data-i18n="faq4A">Contact our team with your preferred origin, grade, process, volume and destination market so we can discuss supply options.</p></details>
+      </div>
+     </div>
+    </section>
+
+    <section class="ex-cta">
+     <div class="ex-wrap ex-cta-inner">
+      <div>
+       <div class="ex-kicker" data-i18n="ctaKicker">Partner Globally</div>
+       <h2 data-i18n="ctaTitle">Looking for Ethiopian Coffee Export Supply?</h2>
+       <p data-i18n="ctaText">Contact Efnan Business PLC to discuss sourcing, export preparation and international coffee supply for your market.</p>
+      </div>
+      <a class="ex-btn ex-btn-primary" href="/contact-us/" data-i18n="ctaButton">Contact Efnan Business PLC</a>
+     </div>
+    </section>
+
+
+    <script>
+    (function(){
+    "use strict";
+    var root=document.getElementById("ef-export-coffee");
+    if(!root||root.dataset.languageReady==="true")return;
+    root.dataset.languageReady="true";
+    var translations={
+en:{
+"heroKicker":"Coffee Export • Global Markets",
+"heroTitle":"Ethiopian Coffee Sourced for International Markets",
+"heroText":"Efnan Coffee focuses on sourcing and exporting high-quality Ethiopian coffee — prepared to grade, process and buyer requirements for importers, roasters and distributors worldwide.",
+"heroPrimary":"Discuss Export Supply",
+"heroSecondary":"Explore Origins",
+"heroNoteStrong":"Export Focus",
+"heroNoteText":"Source • Prepare • Grade • Supply",
+"storyImageLabel":"Prepared for international supply",
+"storyKicker":"Coffee Export",
+"storyTitle":"From Ethiopian Origins to Global Buyers",
+"storyText1":"We source distinctive Ethiopian coffees and arrange export supply according to each buyer’s origin, grade, processing and commercial requirements.",
+"storyText2":"Clear communication, careful preparation and dependable coordination help build long-term trade relationships.",
+"storyPoint1":"Origin-led sourcing across key Ethiopian regions",
+"storyPoint2":"Export preparation aligned to grade and process",
+"storyPoint3":"Buyer-focused supply for international markets",
+"offerKicker":"What We Do",
+"offerTitle":"Source. Prepare. Supply.",
+"offerIntro":"Three clear capabilities for international coffee buyers.",
+"offerLabel1":"SOURCE",
+"offerLabel2":"PREPARE",
+"offerLabel3":"SUPPLY",
+"sourceTitle":"Coffee Sourcing",
+"sourceText":"Select Ethiopian coffee by origin, grade and processing method for international demand.",
+"prepareTitle":"Export Preparation",
+"prepareText":"Prepare coffee to agreed specifications — quality parameters, packaging and shipment readiness.",
+"supplyTitle":"International Supply",
+"supplyText":"Coordinate quantities, documentation and delivery schedules for destination markets.",
+"originKicker":"Our Sourcing Portfolio",
+"originTitle":"Ethiopian Coffee Origins We Source",
+"originIntro":"Efnan Coffee focuses on sourcing and exporting high-quality Ethiopian coffee for international markets.",
+"originTag1":"FLAGSHIP",
+"originTag2":"ORIGIN",
+"originTag3":"ORIGIN",
+"originTag4":"ORIGIN",
+"originTag5":"ORIGIN",
+"originTag6":"PORTFOLIO",
+"hararTitle":"Harar Coffee",
+"hararText":"Flagship interest, reflecting our founder’s family heritage and connection to eastern Ethiopia.",
+"sidamaTitle":"Sidama Coffee",
+"sidamaText":"Distinctive regional characteristics and quality profiles for discerning buyers.",
+"yirgaTitle":"Yirgacheffe Coffee",
+"yirgaText":"Supplied to grade, processing method and quality requirements.",
+"gujiTitle":"Guji Coffee",
+"gujiText":"An important Ethiopian origin sourced to buyer specifications.",
+"jimmaTitle":"Jimma & Limu",
+"jimmaText":"Sourcing opportunities from western and southwestern producing areas.",
+"otherTitle":"Other Origins",
+"otherText":"Additional Ethiopian varieties and grades according to market demand.",
+"considerKicker":"Sourcing Considerations",
+"considerTitle":"What We Align With Each Buyer",
+"considerText":"We are committed to understanding each buyer’s requirements and arranging coffee supply accordingly.",
+"consider1":"Coffee origin and geographical identification",
+"consider2":"Grade and quality specifications",
+"consider3":"Washed and natural processing methods, as applicable",
+"consider4":"Cup quality and buyer requirements",
+"consider5":"Organic certification, where applicable and properly documented",
+"consider6":"Packaging, shipment requirements, contracted quantities and delivery schedules",
+"partnerKicker":"For International Buyers",
+"partnerTitle":"Share Your Requirements",
+"partnerText":"Tell us the origin, grade, process, volume and destination — and we will discuss supply options.",
+"partnerPoint1":"Preferred origin and quality profile",
+"partnerPoint2":"Grade, process and documentation needs",
+"partnerPoint3":"Quantity, packaging and shipment timeline",
+"partnerButton":"Contact Our Export Team",
+"journeyKicker":"How Export Works",
+"journeyTitle":"A Clear Path From Origin to Shipment",
+"journeyIntro":"Simple steps from buyer requirements to export-ready supply.",
+"step1Title":"Define Needs",
+"step1Text":"Share origin interest, grade, process, volume and destination market.",
+"step2Title":"Confirm Specs",
+"step2Text":"Align quality parameters, samples, packaging and documentation.",
+"step3Title":"Agree Terms",
+"step3Text":"Review commercial terms, quantities, timelines and shipment conditions.",
+"step4Title":"Coordinate Supply",
+"step4Text":"Prepare coffee and coordinate logistics for international delivery.",
+"galleryKicker":"Export Gallery",
+"galleryTitle":"Sourcing and Export Preparation",
+"galleryIntro":"A focused look at origin coffee, green beans and export-ready preparation.",
+"gallery1":"Harar processing",
+"gallery2":"Sidama origin",
+"gallery3":"Green coffee",
+"gallery4":"Export preparation",
+"gallery5":"Jimma origin",
+"gallery6":"Quality handling",
+"gallery7":"Yirgacheffe area",
+"gallery8":"Ready for export",
+"faqKicker":"FAQ",
+"faqTitle":"Coffee Export Questions",
+"faq1Q":"Which Ethiopian coffee origins do you source?",
+"faq1A":"Our portfolio includes Harar, Sidama, Yirgacheffe, Guji, Jimma & Limu, and other Ethiopian origins according to market demand.",
+"faq2Q":"Can supply be arranged to buyer specifications?",
+"faq2A":"Yes. We discuss origin, grade, processing method, cup quality, packaging, quantities and delivery schedules with each buyer.",
+"faq3Q":"Do you support organic certification requests?",
+"faq3A":"Where applicable and properly documented, organic certification can be discussed as part of the sourcing conversation.",
+"faq4Q":"How do I start an export enquiry?",
+"faq4A":"Contact our team with your preferred origin, grade, process, volume and destination market so we can discuss supply options.",
+"ctaKicker":"Partner Globally",
+"ctaTitle":"Looking for Ethiopian Coffee Export Supply?",
+"ctaText":"Contact Efnan Business PLC to discuss sourcing, export preparation and international coffee supply for your market.",
+"ctaButton":"Contact Efnan Business PLC"
+},
+om:{
+"heroKicker":"Al-ergii Bunaa • Gabaa Addunyaa",
+"heroTitle":"Buna Itoophiyaa Gabaa Idil-addunyaaf Madda Ta'e",
+"heroText":"Efnan Coffee madda fi al-ergii buna Itoophiyaa qulqullina olaanaa irratti xiyyeeffata — sadarkaa, adeemsa fi fedhii bittootaaf qophaa'e.",
+"heroPrimary":"Dhiyeessii Al-ergii Mari'adhaa",
+"heroSecondary":"Madda Bunaa Ilaalaa",
+"heroNoteStrong":"Xiyyeeffannoo Al-ergii",
+"heroNoteText":"Madda • Qopheessi • Sadarkaa • Dhiyeessi",
+"storyImageLabel":"Dhiyeessii idil-addunyaaf qophaa'e",
+"storyKicker":"Al-ergii Bunaa",
+"storyTitle":"Madda Itoophiyaa Irraa Gara Bittoota Addunyaatti",
+"storyText1":"Buna Itoophiyaa addaa madda goona; dhiyeessii al-ergii ammoo akka fedhii bittootaatti qopheessina.",
+"storyText2":"Qunnamtii ifaa, qophii eeggataa fi qindoomina amanamaa hariiroo daldalaa dheeraa ijaaru.",
+"storyPoint1":"Madda bunaa naannolee ijoo Itoophiyaa keessatti",
+"storyPoint2":"Qophii al-ergii sadarkaa fi adeemsa waliin",
+"storyPoint3":"Dhiyeessii bittoota gabaa idil-addunyaa tiif",
+"offerKicker":"Waan Hojjennu",
+"offerTitle":"Madda. Qopheessi. Dhiyeessi.",
+"offerIntro":"Dandeettii sadii bittoota bunaa idil-addunyaa tiif.",
+"offerLabel1":"MADDA",
+"offerLabel2":"QOPHEESSI",
+"offerLabel3":"DHIYEESSI",
+"sourceTitle":"Madda Bunaa",
+"sourceText":"Buna Itoophiyaa madda, sadarkaa fi mala adeemsaa irratti hundaa'uun filadhu.",
+"prepareTitle":"Qophii Al-ergii",
+"prepareText":"Buna ibsa waliigalameef qopheessi — qulqullina, paakii fi qophii geejjibaa.",
+"supplyTitle":"Dhiyeessii Idil-addunyaa",
+"supplyText":"Baay'ina, sanadoota fi yeroo geejjibaa gabaa itti geeffamuuf qindeessi.",
+"originKicker":"Kuusaa Madda Keenya",
+"originTitle":"Madda Bunaa Itoophiyaa Kan Madda Goonnu",
+"originIntro":"Efnan Coffee madda fi al-ergii buna Itoophiyaa qulqullina olaanaa gabaa idil-addunyaaf xiyyeeffata.",
+"originTag1":"IJOO",
+"originTag2":"MADDA",
+"originTag3":"MADDA",
+"originTag4":"MADDA",
+"originTag5":"MADDA",
+"originTag6":"KUUSAA",
+"hararTitle":"Buna Harar",
+"hararText":"Fedhii ijoo — dhaala maatii hundeessaa fi walqunnamtii Itoophiyaa bahaa agarsiisa.",
+"sidamaTitle":"Buna Sidamaa",
+"sidamaText":"Amala naannoo addaa fi qulqullina bittoota qajeelaa tiif.",
+"yirgaTitle":"Buna Yirga Cheffee",
+"yirgaText":"Akka sadarkaa, mala adeemsaa fi fedhii qulqullinaatti dhiyaata.",
+"gujiTitle":"Buna Gujii",
+"gujiText":"Madda Itoophiyaa barbaachisaa kan akka ibsa bittootaatti madda ta'u.",
+"jimmaTitle":"Jimmaa & Limmuu",
+"jimmaText":"Carraawwan madda naannolee dhihaa fi kibba-dhihaa irraa.",
+"otherTitle":"Madda Biroo",
+"otherText":"Gosaafi sadarkaa bunaa Itoophiyaa biroo akka fedhii gabaatti.",
+"considerKicker":"Yaadannoo Madda",
+"considerTitle":"Waan Bittoota Hundaa Waliin Walsimsiisnu",
+"considerText":"Fedhii bittootaa hubachuu fi dhiyeessii bunaa akka barbaadamutti qopheessuun kutannoo keenya.",
+"consider1":"Madda bunaa fi adda baasuu naannoo",
+"consider2":"Sadarkaa fi ibsa qulqullinaa",
+"consider3":"Mala adeemsaa dhiquu fi uumamaa, yeroo barbaachisu",
+"consider4":"Qulqullina cupii fi fedhii bittootaa",
+"consider5":"Ragaa organiksii, yeroo barbaachisu fi sirriitti galmaa'e",
+"consider6":"Paakii, geejjiba, baay'ina waliigalamee fi yeroo dhiyeessuu",
+"partnerKicker":"Bittoota Idil-addunyaaf",
+"partnerTitle":"Fedhii Keessan Nuuf Himii",
+"partnerText":"Madda, sadarkaa, adeemsa, baay'ina fi bakka itti geeffamu nuuf himii.",
+"partnerPoint1":"Madda fi amala qulqullinaa filatame",
+"partnerPoint2":"Sadarkaa, adeemsa fi sanadoota",
+"partnerPoint3":"Baay'ina, paakii fi yeroo geejjibaa",
+"partnerButton":"Garee Al-ergii Keenya Quunnamaa",
+"journeyKicker":"Akkamitti Al-ergiin Hojjeta",
+"journeyTitle":"Karaa Ifaa Madda Irraa Gara Geejjibaatti",
+"journeyIntro":"Tarkaanfiiwwan salphaa fedhii bittootaa irraa hanga dhiyeessii al-ergiif qophaa'etti.",
+"step1Title":"Fedhii Ibsi",
+"step1Text":"Madda, sadarkaa, adeemsa, baay'ina fi gabaa itti geeffamu himi.",
+"step2Title":"Ibsa Mirkaneessi",
+"step2Text":"Qulqullina, saamuda, paakii fi sanadoota walsimsiisi.",
+"step3Title":"Haala Waliigali",
+"step3Text":"Haala daldalaa, baay'ina, yeroo fi geejjiba ilaali.",
+"step4Title":"Dhiyeessii Qindeessi",
+"step4Text":"Buna qopheessi; loojistikii idil-addunyaaf qindeessi.",
+"galleryKicker":"Suuraa Al-ergii",
+"galleryTitle":"Madda fi Qophii Al-ergii",
+"galleryIntro":"Buna madda, buna magariisaa fi qophii al-ergiif qophaa'e.",
+"gallery1":"Adeemsa Harar",
+"gallery2":"Madda Sidamaa",
+"gallery3":"Buna magariisaa",
+"gallery4":"Qophii al-ergii",
+"gallery5":"Madda Jimmaa",
+"gallery6":"Qabannaa qulqullinaa",
+"gallery7":"Naannoo Yirga Cheffee",
+"gallery8":"Al-ergiif qophaa'e",
+"faqKicker":"Gaaffii",
+"faqTitle":"Gaaffilee Al-ergii Bunaa",
+"faq1Q":"Madda bunaa Itoophiyaa kam madda gootu?",
+"faq1A":"Kuusaan keenya Harar, Sidamaa, Yirga Cheffee, Gujii, Jimmaa & Limmuu fi madda biroo akka fedhii gabaatti of keessaa qaba.",
+"faq2Q":"Dhiyeessiin akka ibsa bittootaatti qophaa'uu danda'aa?",
+"faq2A":"Eeyyee. Madda, sadarkaa, adeemsa, qulqullina cupii, paakii, baay'ina fi yeroo geejjibaa mari'anna.",
+"faq3Q":"Gaaffii ragaa organiksii deeggartuu?",
+"faq3A":"Yeroo barbaachisu fi sirriitti galmaa'e, ragaan organiksii marii madda keessatti mari'atamuu danda'a.",
+"faq4Q":"Gaaffii al-ergii akkamitti jalqaba?",
+"faq4A":"Madda, sadarkaa, adeemsa, baay'ina fi gabaa itti geeffamu waliin garee keenya quunnamaa.",
+"ctaKicker":"Michooma Addunyaa",
+"ctaTitle":"Dhiyeessii Al-ergii Bunaa Itoophiyaa Barbaadduu?",
+"ctaText":"Madda, qophii al-ergii fi dhiyeessii bunaa idil-addunyaaf Efnan Business PLC quunnamaa.",
+"ctaButton":"Efnan Business PLC Quunnamaa"
+},
+am:{
+"heroKicker":"የቡና ወጪ ንግድ • ዓለም አቀፍ ገበያ",
+"heroTitle":"ለዓለም አቀፍ ገበያ የተመረጠ የኢትዮጵያ ቡና",
+"heroText":"Efnan Coffee ከፍተኛ ጥራት ያለው የኢትዮጵያ ቡና ምንጭ ማድረግና ወደ ውጭ መላክ ላይ ያተኩራል — በደረጃ፣ በሂደትና በገዢ ፍላጎት የተዘጋጀ።",
+"heroPrimary":"ስለ ወጪ አቅርቦት ይወያዩ",
+"heroSecondary":"መነሻዎችን ይመልከቱ",
+"heroNoteStrong":"የወጪ ንግድ ትኩረት",
+"heroNoteText":"ምንጭ • አዘጋጅ • ደረጃ • አቅርብ",
+"storyImageLabel":"ለዓለም አቀፍ አቅርቦት የተዘጋጀ",
+"storyKicker":"የቡና ወጪ ንግድ",
+"storyTitle":"ከኢትዮጵያ መነሻዎች ወደ ዓለም አቀፍ ገዢዎች",
+"storyText1":"ልዩ የኢትዮጵያ ቡናዎችን እንመርጣለን እና እንደ እያንዳንዱ ገዢ መነሻ፣ ደረጃ፣ ሂደትና የንግድ ፍላጎት አቅርቦት እናዘጋጃለን።",
+"storyText2":"ግልጽ ግንኙነት፣ ጥንቃቄ ያለው ዝግጅት እና ታማኝ ማስተባበር የረጅም ጊዜ የንግድ ግንኙነት ይገነባሉ።",
+"storyPoint1":"በቁልፍ የኢትዮጵያ ክልሎች በመነሻ የተመሰረተ ምንጭ",
+"storyPoint2":"ከደረጃና ሂደት ጋር የተስማማ የወጪ ዝግጅት",
+"storyPoint3":"ለዓለም አቀፍ ገበያ በገዢ ላይ ያተኮረ አቅርቦት",
+"offerKicker":"የምንሰራው",
+"offerTitle":"ምንጭ። አዘጋጅ። አቅርብ።",
+"offerIntro":"ለዓለም አቀፍ የቡና ገዢዎች ሦስት ግልጽ ችሎታዎች።",
+"offerLabel1":"ምንጭ",
+"offerLabel2":"አዘጋጅ",
+"offerLabel3":"አቅርብ",
+"sourceTitle":"የቡና ምንጭ",
+"sourceText":"የኢትዮጵያ ቡናን በመነሻ፣ ደረጃ እና የማቀነባበር ዘዴ መሰረት ይምረጡ።",
+"prepareTitle":"የወጪ ንግድ ዝግጅት",
+"prepareText":"ቡናን በተስማሙ ዝርዝሮች ያዘጋጁ — ጥራት፣ ማሸጊያ እና የመላኪያ ዝግጁነት።",
+"supplyTitle":"ዓለም አቀፍ አቅርቦት",
+"supplyText":"ለመድረሻ ገበያዎች መጠን፣ ሰነዶች እና የመላኪያ መርሃ ግብር ያስተባብሩ።",
+"originKicker":"የምንጭ ፖርትፎሊዮአችን",
+"originTitle":"የምንመርጣቸው የኢትዮጵያ ቡና መነሻዎች",
+"originIntro":"Efnan Coffee ለዓለም አቀፍ ገበያ ከፍተኛ ጥራት ያለው የኢትዮጵያ ቡና ምንጭ ማድረግና መላክ ላይ ያተኩራል።",
+"originTag1":"ዋና",
+"originTag2":"መነሻ",
+"originTag3":"መነሻ",
+"originTag4":"መነሻ",
+"originTag5":"መነሻ",
+"originTag6":"ፖርትፎሊዮ",
+"hararTitle":"የሐረር ቡና",
+"hararText":"ዋና ፍላጎት — የመስራቹ የቤተሰብ ቅርስ እና ከምስራቅ ኢትዮጵያ ጋር ያለውን ትስስር ያንጸባርቃል።",
+"sidamaTitle":"የሲዳማ ቡና",
+"sidamaText":"ለተመራጭ ገዢዎች ልዩ የክልል ባህሪያት እና የጥራት መገለጫዎች።",
+"yirgaTitle":"የይርጋጨፌ ቡና",
+"yirgaText":"በደረጃ፣ በማቀነባበር ዘዴ እና በጥራት መስፈርቶች የሚቀርብ።",
+"gujiTitle":"የጉጂ ቡና",
+"gujiText":"በገዢ ዝርዝር መሰረት የሚመረጥ አስፈላጊ የኢትዮጵያ መነሻ።",
+"jimmaTitle":"ጅማ እና ሊሙ",
+"jimmaText":"ከምዕራብ እና ደቡብ ምዕራብ አምራች አካባቢዎች የምንጭ ዕድሎች።",
+"otherTitle":"ሌሎች መነሻዎች",
+"otherText":"በገበያ ፍላጎት መሰረት ተጨማሪ የኢትዮጵያ ዝርያዎች እና ደረጃዎች።",
+"considerKicker":"የምንጭ ግምቶች",
+"considerTitle":"ከእያንዳንዱ ገዢ ጋር የምናስማማው",
+"considerText":"የእያንዳንዱን ገዢ ፍላጎት መረዳት እና ቡና በዚያ መሰረት ማቅረብ ቁርጠኝነታችን ነው።",
+"consider1":"የቡና መነሻ እና የጂኦግራፊያዊ መለያ",
+"consider2":"ደረጃ እና የጥራት ዝርዝሮች",
+"consider3":"የታጠበ እና ተፈጥሯዊ የማቀነባበር ዘዴዎች፣ እንደሚመለከተው",
+"consider4":"የካፕ ጥራት እና የገዢ ፍላጎቶች",
+"consider5":"ኦርጋኒክ ማረጋገጫ፣ በሚመለከትና በትክክል በሰነድ ሲደገፍ",
+"consider6":"ማሸጊያ፣ የመላኪያ መስፈርቶች፣ የተስማሙ መጠኖች እና የማድረሻ መርሃ ግብሮች",
+"partnerKicker":"ለዓለም አቀፍ ገዢዎች",
+"partnerTitle":"መስፈርቶችዎን ያጋሩ",
+"partnerText":"መነሻ፣ ደረጃ፣ ሂደት፣ መጠን እና መድረሻ ይንገሩን — የአቅርቦት አማራጮችን እንወያያለን።",
+"partnerPoint1":"ተመራጭ መነሻ እና የጥራት መገለጫ",
+"partnerPoint2":"ደረጃ፣ ሂደት እና የሰነድ ፍላጎቶች",
+"partnerPoint3":"መጠን፣ ማሸጊያ እና የመላኪያ ጊዜ",
+"partnerButton":"የወጪ ንግድ ቡድናችንን ያግኙ",
+"journeyKicker":"የወጪ ንግድ እንዴት ይሰራል",
+"journeyTitle":"ከመነሻ እስከ መላኪያ ግልጽ መንገድ",
+"journeyIntro":"ከገዢ ፍላጎት እስከ ለወጪ ዝግጁ አቅርቦት ቀላል ደረጃዎች።",
+"step1Title":"ፍላጎት ይግለጹ",
+"step1Text":"መነሻ፣ ደረጃ፣ ሂደት፣ መጠን እና መድረሻ ገበያ ያጋሩ።",
+"step2Title":"ዝርዝሮችን ያረጋግጡ",
+"step2Text":"ጥራት፣ ናሙና፣ ማሸጊያ እና ሰነዶችን ያስማሙ።",
+"step3Title":"ውሎችን ይስማሙ",
+"step3Text":"የንግድ ውሎች፣ መጠኖች፣ ጊዜ እና የመላኪያ ሁኔታዎችን ይገምግሙ።",
+"step4Title":"አቅርቦትን ያስተባብሩ",
+"step4Text":"ቡና ያዘጋጁ እና ለዓለም አቀፍ መላኪያ ሎጂስቲክስ ያስተባብሩ።",
+"galleryKicker":"የወጪ ንግድ ጋለሪ",
+"galleryTitle":"ምንጭ እና የወጪ ዝግጅት",
+"galleryIntro":"የመነሻ ቡና፣ አረንጓዴ ባቄላ እና ለወጪ ዝግጁ ዝግጅት።",
+"gallery1":"የሐረር ማቀነባበር",
+"gallery2":"የሲዳማ መነሻ",
+"gallery3":"አረንጓዴ ቡና",
+"gallery4":"የወጪ ዝግጅት",
+"gallery5":"የጅማ መነሻ",
+"gallery6":"የጥራት አያያዝ",
+"gallery7":"የይርጋጨፌ አካባቢ",
+"gallery8":"ለወጪ ዝግጁ",
+"faqKicker":"ተደጋጋሚ ጥያቄዎች",
+"faqTitle":"የቡና ወጪ ንግድ ጥያቄዎች",
+"faq1Q":"የትኞቹን የኢትዮጵያ ቡና መነሻዎች ትመርጣላችሁ?",
+"faq1A":"ፖርትፎሊዮአችን ሐረር፣ ሲዳማ፣ ይርጋጨፌ፣ ጉጂ፣ ጅማ እና ሊሙ እንዲሁም በገበያ ፍላጎት ሌሎች መነሻዎችን ያካትታል።",
+"faq2Q":"አቅርቦት በገዢ ዝርዝር መሰረት ሊዘጋጅ ይችላል?",
+"faq2A":"አዎ። ከእያንዳንዱ ገዢ ጋር መነሻ፣ ደረጃ፣ ሂደት፣ የካፕ ጥራት፣ ማሸጊያ፣ መጠን እና የመላኪያ መርሃ ግብር እንወያያለን።",
+"faq3Q":"የኦርጋኒክ ማረጋገጫ ጥያቄዎችን ትደግፋላችሁ?",
+"faq3A":"በሚመለከትና በትክክል በሰነድ ሲደገፍ፣ ኦርጋኒክ ማረጋገጫ እንደ የምንጭ ውይይት አካል ሊወያይበት ይችላል።",
+"faq4Q":"የወጪ ንግድ ጥያቄ እንዴት እጀምራለሁ?",
+"faq4A":"ተመራጭ መነሻ፣ ደረጃ፣ ሂደት፣ መጠን እና መድረሻ ገበያዎን በመግለጽ ቡድናችንን ያግኙ።",
+"ctaKicker":"ዓለም አቀፍ አጋርነት",
+"ctaTitle":"የኢትዮጵያ ቡና የወጪ አቅርቦት ይፈልጋሉ?",
+"ctaText":"ስለ ምንጭ፣ የወጪ ዝግጅት እና ዓለም አቀፍ የቡና አቅርቦት Efnan Business PLC ያግኙ።",
+"ctaButton":"Efnan Business PLC ያግኙ"
+},
+ar:{
+"heroKicker":"تصدير القهوة • الأسواق العالمية",
+"heroTitle":"قهوة إثيوبية مُورَّدة للأسواق الدولية",
+"heroText":"تركّز Efnan Coffee على توريد وتصدير القهوة الإثيوبية عالية الجودة — وفق الدرجة وطريقة المعالجة ومتطلبات المشترين للمستوردين والمحمصين والموزعين حول العالم.",
+"heroPrimary":"ناقش توريد التصدير",
+"heroSecondary":"استكشف المنشأ",
+"heroNoteStrong":"تركيز التصدير",
+"heroNoteText":"تورّد • حضّر • صنّف • زوّد",
+"storyImageLabel":"مُعدّة للتوريد الدولي",
+"storyKicker":"تصدير القهوة",
+"storyTitle":"من منشأ إثيوبيا إلى المشترين العالميين",
+"storyText1":"نورّد قهوة إثيوبية مميزة ونرتّب توريد التصدير وفق منشأ كل مشتري ودرجته ومعالجته ومتطلباته التجارية.",
+"storyText2":"التواصل الواضح والإعداد المتقن والتنسيق الموثوق يبني علاقات تجارية طويلة الأمد.",
+"storyPoint1":"توريد قائم على المنشأ عبر مناطق إثيوبية رئيسية",
+"storyPoint2":"تحضير للتصدير متوافق مع الدرجة والمعالجة",
+"storyPoint3":"توريد يركّز على المشتري للأسواق الدولية",
+"offerKicker":"ما نقوم به",
+"offerTitle":"تورّد. حضّر. زوّد.",
+"offerIntro":"ثلاث قدرات واضحة لمشتري القهوة الدوليين.",
+"offerLabel1":"تورّد",
+"offerLabel2":"حضّر",
+"offerLabel3":"زوّد",
+"sourceTitle":"توريد القهوة",
+"sourceText":"اختيار القهوة الإثيوبية حسب المنشأ والدرجة وطريقة المعالجة للطلب الدولي.",
+"prepareTitle":"التحضير للتصدير",
+"prepareText":"تحضير القهوة وفق المواصفات المتفق عليها — الجودة والتعبئة وجاهزية الشحن.",
+"supplyTitle":"التوريد الدولي",
+"supplyText":"تنسيق الكميات والوثائق وجداول التسليم لأسواق الوجهة.",
+"originKicker":"محفظة التوريد لدينا",
+"originTitle":"مناطق منشأ القهوة الإثيوبية التي نورّدها",
+"originIntro":"تركّز Efnan Coffee على توريد وتصدير القهوة الإثيوبية عالية الجودة للأسواق الدولية.",
+"originTag1":"رائدة",
+"originTag2":"منشأ",
+"originTag3":"منشأ",
+"originTag4":"منشأ",
+"originTag5":"منشأ",
+"originTag6":"محفظة",
+"hararTitle":"قهوة هرر",
+"hararText":"اهتمام رائد يعكس تراث عائلة المؤسس وارتباطه بشرق إثيوبيا.",
+"sidamaTitle":"قهوة سيداما",
+"sidamaText":"خصائص إقليمية مميزة وملامح جودة للمشترين المتميّزين.",
+"yirgaTitle":"قهوة يرغاشيف",
+"yirgaText":"تُورَّد وفق الدرجة وطريقة المعالجة ومتطلبات الجودة.",
+"gujiTitle":"قهوة جوجي",
+"gujiText":"منشأ إثيوبي مهم يُورَّد وفق مواصفات المشتري.",
+"jimmaTitle":"جيما وليمّو",
+"jimmaText":"فرص توريد من مناطق الإنتاج الغربية والجنوبية الغربية.",
+"otherTitle":"مناشئ أخرى",
+"otherText":"أصناف ودرجات إثيوبية إضافية وفق طلب السوق.",
+"considerKicker":"اعتبارات التوريد",
+"considerTitle":"ما ننسّقه مع كل مشتري",
+"considerText":"نلتزم بفهم متطلبات كل مشتري وترتيب توريد القهوة وفقًا لذلك.",
+"consider1":"منشأ القهوة والتعريف الجغرافي",
+"consider2":"الدرجة ومواصفات الجودة",
+"consider3":"طرق المعالجة المغسولة والطبيعية حسب الاقتضاء",
+"consider4":"جودة الكوب ومتطلبات المشتري",
+"consider5":"شهادة عضوية حيثما تنطبق وموثّقة بشكل صحيح",
+"consider6":"التعبئة ومتطلبات الشحن والكميات المتعاقد عليها وجداول التسليم",
+"partnerKicker":"للمشترين الدوليين",
+"partnerTitle":"شارك متطلباتك",
+"partnerText":"أخبرنا بالمنشأ والدرجة والمعالجة والكمية والوجهة — وسنناقش خيارات التوريد.",
+"partnerPoint1":"المنشأ المفضّل وملف الجودة",
+"partnerPoint2":"الدرجة والمعالجة واحتياجات الوثائق",
+"partnerPoint3":"الكمية والتعبئة والجدول الزمني للشحن",
+"partnerButton":"تواصل مع فريق التصدير",
+"journeyKicker":"كيف يعمل التصدير",
+"journeyTitle":"مسار واضح من المنشأ إلى الشحنة",
+"journeyIntro":"خطوات بسيطة من متطلبات المشتري إلى توريد جاهز للتصدير.",
+"step1Title":"حدّد الاحتياجات",
+"step1Text":"شارك اهتمام المنشأ والدرجة والمعالجة والكمية وسوق الوجهة.",
+"step2Title":"أكّد المواصفات",
+"step2Text":"انسجم مع معايير الجودة والعينات والتعبئة والوثائق.",
+"step3Title":"وافق على الشروط",
+"step3Text":"راجع الشروط التجارية والكميات والجداول وشروط الشحن.",
+"step4Title":"نسّق التوريد",
+"step4Text":"حضّر القهوة ونسّق اللوجستيات للتسليم الدولي.",
+"galleryKicker":"معرض التصدير",
+"galleryTitle":"التوريد والتحضير للتصدير",
+"galleryIntro":"نظرة مركّزة على قهوة المنشأ والحبوب الخضراء والتحضير الجاهز للتصدير.",
+"gallery1":"معالجة هرر",
+"gallery2":"منشأ سيداما",
+"gallery3":"قهوة خضراء",
+"gallery4":"تحضير التصدير",
+"gallery5":"منشأ جيما",
+"gallery6":"مناولة الجودة",
+"gallery7":"منطقة يرغاشيف",
+"gallery8":"جاهزة للتصدير",
+"faqKicker":"الأسئلة الشائعة",
+"faqTitle":"أسئلة تصدير القهوة",
+"faq1Q":"ما مناطق منشأ القهوة الإثيوبية التي تورّدونها؟",
+"faq1A":"تشمل محفظتنا هرر وسيداما ويرغاشيف وجوجي وجيما وليمّو ومناشئ إثيوبية أخرى وفق طلب السوق.",
+"faq2Q":"هل يمكن ترتيب التوريد وفق مواصفات المشتري؟",
+"faq2A":"نعم. نناقش المنشأ والدرجة وطريقة المعالجة وجودة الكوب والتعبئة والكميات وجداول التسليم مع كل مشتري.",
+"faq3Q":"هل تدعمون طلبات الشهادة العضوية؟",
+"faq3A":"حيثما تنطبق وموثّقة بشكل صحيح، يمكن مناقشة الشهادة العضوية ضمن حوار التوريد.",
+"faq4Q":"كيف أبدأ استفسار تصدير؟",
+"faq4A":"تواصل مع فريقنا بمنشأك المفضّل ودرجتك ومعالجتك وكميتك وسوق وجهتك لمناقشة خيارات التوريد.",
+"ctaKicker":"شراكة عالمية",
+"ctaTitle":"هل تبحث عن توريد تصدير القهوة الإثيوبية؟",
+"ctaText":"تواصل مع Efnan Business PLC لمناقشة التوريد والتحضير للتصدير وتوريد القهوة الدولي لسوقك.",
+"ctaButton":"تواصل مع Efnan Business PLC"
+},
+hi:{
+"heroKicker":"कॉफी निर्यात • वैश्विक बाज़ार",
+"heroTitle":"अंतरराष्ट्रीय बाज़ारों के लिए सोर्स की गई इथियोपियाई कॉफी",
+"heroText":"Efnan Coffee उच्च गुणवत्ता वाली इथियोपियाई कॉफी के सोर्सिंग और निर्यात पर केंद्रित है — ग्रेड, प्रोसेस और खरीदार की आवश्यकताओं के अनुसार।",
+"heroPrimary":"निर्यात आपूर्ति पर चर्चा करें",
+"heroSecondary":"ऑरिजिन देखें",
+"heroNoteStrong":"निर्यात फोकस",
+"heroNoteText":"सोर्स • तैयार करें • ग्रेड • आपूर्ति",
+"storyImageLabel":"अंतरराष्ट्रीय आपूर्ति के लिए तैयार",
+"storyKicker":"कॉफी निर्यात",
+"storyTitle":"इथियोपियाई ऑरिजिन से वैश्विक खरीदारों तक",
+"storyText1":"हम विशिष्ट इथियोपियाई कॉफी सोर्स करते हैं और प्रत्येक खरीदार की ऑरिजिन, ग्रेड, प्रोसेसिंग और व्यावसायिक आवश्यकताओं के अनुसार निर्यात आपूर्ति व्यवस्थित करते हैं।",
+"storyText2":"स्पष्ट संवाद, सावधानीपूर्वक तैयारी और भरोसेमंद समन्वय दीर्घकालिक व्यापार संबंध बनाते हैं।",
+"storyPoint1":"मुख्य इथियोपियाई क्षेत्रों में ऑरिजिन-आधारित सोर्सिंग",
+"storyPoint2":"ग्रेड और प्रोसेस के अनुरूप निर्यात तैयारी",
+"storyPoint3":"अंतरराष्ट्रीय बाज़ारों के लिए खरीदार-केंद्रित आपूर्ति",
+"offerKicker":"हम क्या करते हैं",
+"offerTitle":"सोर्स। तैयार करें। आपूर्ति।",
+"offerIntro":"अंतरराष्ट्रीय कॉफी खरीदारों के लिए तीन स्पष्ट क्षमताएँ।",
+"offerLabel1":"सोर्स",
+"offerLabel2":"तैयार",
+"offerLabel3":"आपूर्ति",
+"sourceTitle":"कॉफी सोर्सिंग",
+"sourceText":"अंतरराष्ट्रीय मांग के लिए ऑरिजिन, ग्रेड और प्रोसेसिंग विधि के अनुसार इथियोपियाई कॉफी चुनें।",
+"prepareTitle":"निर्यात तैयारी",
+"prepareText":"सहमत विनिर्देशों के अनुसार कॉफी तैयार करें — गुणवत्ता, पैकेजिंग और शिपमेंट तत्परता।",
+"supplyTitle":"अंतरराष्ट्रीय आपूर्ति",
+"supplyText":"गंतव्य बाज़ारों के लिए मात्रा, दस्तावेज़ और डिलीवरी शेड्यूल समन्वयित करें।",
+"originKicker":"हमारा सोर्सिंग पोर्टफोलियो",
+"originTitle":"इथियोपियाई कॉफी ऑरिजिन जिन्हें हम सोर्स करते हैं",
+"originIntro":"Efnan Coffee अंतरराष्ट्रीय बाज़ारों के लिए उच्च गुणवत्ता वाली इथियोपियाई कॉफी के सोर्सिंग और निर्यात पर केंद्रित है।",
+"originTag1":"फ्लैगशिप",
+"originTag2":"ऑरिजिन",
+"originTag3":"ऑरिजिन",
+"originTag4":"ऑरिजिन",
+"originTag5":"ऑरिजिन",
+"originTag6":"पोर्टफोलियो",
+"hararTitle":"हरार कॉफी",
+"hararText":"फ्लैगशिप रुचि — हमारे संस्थापक की पारिवारिक विरासत और पूर्वी इथियोपिया से जुड़ाव को दर्शाती है।",
+"sidamaTitle":"सिदामा कॉफी",
+"sidamaText":"समझदार खरीदारों के लिए विशिष्ट क्षेत्रीय विशेषताएँ और गुणवत्ता प्रोफ़ाइल।",
+"yirgaTitle":"यिरगाचेफ़े कॉफी",
+"yirgaText":"ग्रेड, प्रोसेसिंग विधि और गुणवत्ता आवश्यकताओं के अनुसार आपूर्ति।",
+"gujiTitle":"गुजी कॉफी",
+"gujiText":"खरीदार विनिर्देशों के अनुसार सोर्स किया गया महत्वपूर्ण इथियोपियाई ऑरिजिन।",
+"jimmaTitle":"जिममा और लिमू",
+"jimmaText":"पश्चिमी और दक्षिण-पश्चिमी उत्पादक क्षेत्रों से सोर्सिंग अवसर।",
+"otherTitle":"अन्य ऑरिजिन",
+"otherText":"बाज़ार मांग के अनुसार अतिरिक्त इथियोपियाई किस्में और ग्रेड।",
+"considerKicker":"सोर्सिंग विचार",
+"considerTitle":"हम प्रत्येक खरीदार के साथ क्या संरेखित करते हैं",
+"considerText":"हम प्रत्येक खरीदार की आवश्यकताओं को समझने और उसी के अनुसार कॉफी आपूर्ति व्यवस्थित करने के लिए प्रतिबद्ध हैं।",
+"consider1":"कॉफी ऑरिजिन और भौगोलिक पहचान",
+"consider2":"ग्रेड और गुणवत्ता विनिर्देश",
+"consider3":"वाश्ड और नेचुरल प्रोसेसिंग विधियाँ, जहाँ लागू",
+"consider4":"कप गुणवत्ता और खरीदार आवश्यकताएँ",
+"consider5":"ऑर्गेनिक प्रमाणन, जहाँ लागू और सही ढंग से दस्तावेज़ीकृत",
+"consider6":"पैकेजिंग, शिपमेंट आवश्यकताएँ, अनुबंधित मात्रा और डिलीवरी शेड्यूल",
+"partnerKicker":"अंतरराष्ट्रीय खरीदारों के लिए",
+"partnerTitle":"अपनी आवश्यकताएँ साझा करें",
+"partnerText":"ऑरिजिन, ग्रेड, प्रोसेस, मात्रा और गंतव्य बताएँ — हम आपूर्ति विकल्पों पर चर्चा करेंगे।",
+"partnerPoint1":"पसंदीदा ऑरिजिन और गुणवत्ता प्रोफ़ाइल",
+"partnerPoint2":"ग्रेड, प्रोसेस और दस्तावेज़ ज़रूरतें",
+"partnerPoint3":"मात्रा, पैकेजिंग और शिपमेंट समयसीमा",
+"partnerButton":"हमारी निर्यात टीम से संपर्क करें",
+"journeyKicker":"निर्यात कैसे काम करता है",
+"journeyTitle":"ऑरिजिन से शिपमेंट तक स्पष्ट मार्ग",
+"journeyIntro":"खरीदार आवश्यकताओं से निर्यात-तैयार आपूर्ति तक सरल चरण।",
+"step1Title":"ज़रूरतें परिभाषित करें",
+"step1Text":"ऑरिजिन रुचि, ग्रेड, प्रोसेस, मात्रा और गंतव्य बाज़ार साझा करें।",
+"step2Title":"विनिर्देश पुष्टि करें",
+"step2Text":"गुणवत्ता मापदंड, नमूने, पैकेजिंग और दस्तावेज़ संरेखित करें।",
+"step3Title":"शर्तें सहमत करें",
+"step3Text":"व्यावसायिक शर्तें, मात्रा, समयसीमा और शिपमेंट स्थितियाँ समीक्षा करें।",
+"step4Title":"आपूर्ति समन्वय करें",
+"step4Text":"कॉफी तैयार करें और अंतरराष्ट्रीय डिलीवरी के लिए लॉजिस्टिक्स समन्वयित करें।",
+"galleryKicker":"निर्यात गैलरी",
+"galleryTitle":"सोर्सिंग और निर्यात तैयारी",
+"galleryIntro":"ऑरिजिन कॉफी, हरी फलियाँ और निर्यात-तैयार तैयारी पर केंद्रित नज़र।",
+"gallery1":"हरार प्रोसेसिंग",
+"gallery2":"सिदामा ऑरिजिन",
+"gallery3":"हरी कॉफी",
+"gallery4":"निर्यात तैयारी",
+"gallery5":"जिममा ऑरिजिन",
+"gallery6":"गुणवत्ता हैंडलिंग",
+"gallery7":"यिरगाचेफ़े क्षेत्र",
+"gallery8":"निर्यात के लिए तैयार",
+"faqKicker":"अक्सर पूछे जाने वाले प्रश्न",
+"faqTitle":"कॉफी निर्यात प्रश्न",
+"faq1Q":"आप कौन से इथियोपियाई कॉफी ऑरिजिन सोर्स करते हैं?",
+"faq1A":"हमारे पोर्टफोलियो में हरार, सिदामा, यिरगाचेफ़े, गुजी, जिममा और लिमू तथा बाज़ार मांग के अनुसार अन्य इथियोपियाई ऑरिजिन शामिल हैं।",
+"faq2Q":"क्या आपूर्ति खरीदार विनिर्देशों के अनुसार व्यवस्थित की जा सकती है?",
+"faq2A":"हाँ। हम प्रत्येक खरीदार के साथ ऑरिजिन, ग्रेड, प्रोसेसिंग विधि, कप गुणवत्ता, पैकेजिंग, मात्रा और डिलीवरी शेड्यूल पर चर्चा करते हैं।",
+"faq3Q":"क्या आप ऑर्गेनिक प्रमाणन अनुरोधों का समर्थन करते हैं?",
+"faq3A":"जहाँ लागू और सही ढंग से दस्तावेज़ीकृत हो, ऑर्गेनिक प्रमाणन सोर्सिंग चर्चा का हिस्सा हो सकता है।",
+"faq4Q":"मैं निर्यात पूछताछ कैसे शुरू करूँ?",
+"faq4A":"अपनी पसंदीदा ऑरिजिन, ग्रेड, प्रोसेस, मात्रा और गंतव्य बाज़ार के साथ हमारी टीम से संपर्क करें।",
+"ctaKicker":"वैश्विक साझेदारी",
+"ctaTitle":"इथियोपियाई कॉफी निर्यात आपूर्ति खोज रहे हैं?",
+"ctaText":"सोर्सिंग, निर्यात तैयारी और अंतरराष्ट्रीय कॉफी आपूर्ति पर चर्चा के लिए Efnan Business PLC से संपर्क करें।",
+"ctaButton":"Efnan Business PLC से संपर्क करें"
+},
+zh:{
+"heroKicker":"咖啡出口 • 全球市场",
+"heroTitle":"面向国际市场的埃塞俄比亚咖啡采购",
+"heroText":"Efnan Coffee 专注于为国际市场采购并出口高品质埃塞俄比亚咖啡——按等级、加工方式与买家要求准备，服务进口商、烘焙商与分销商。",
+"heroPrimary":"洽谈出口供应",
+"heroSecondary":"探索产地",
+"heroNoteStrong":"出口重点",
+"heroNoteText":"采购 • 准备 • 分级 • 供应",
+"storyImageLabel":"为国际供应做好准备",
+"storyKicker":"咖啡出口",
+"storyTitle":"从埃塞俄比亚产地到全球买家",
+"storyText1":"我们采购特色埃塞俄比亚咖啡，并按每位买家的产地、等级、加工与商业要求安排出口供应。",
+"storyText2":"清晰沟通、细致准备与可靠协调，有助于建立长期贸易关系。",
+"storyPoint1":"覆盖主要埃塞俄比亚产区的产地采购",
+"storyPoint2":"与等级和加工方式一致的出口准备",
+"storyPoint3":"面向国际市场的买家导向供应",
+"offerKicker":"我们做什么",
+"offerTitle":"采购。准备。供应。",
+"offerIntro":"面向国际咖啡买家的三项清晰能力。",
+"offerLabel1":"采购",
+"offerLabel2":"准备",
+"offerLabel3":"供应",
+"sourceTitle":"咖啡采购",
+"sourceText":"按产地、等级和加工方式为国际需求甄选埃塞俄比亚咖啡。",
+"prepareTitle":"出口准备",
+"prepareText":"按约定规格准备咖啡——质量参数、包装与发运就绪。",
+"supplyTitle":"国际供应",
+"supplyText":"协调目的地市场的数量、文件与交付时间表。",
+"originKicker":"我们的采购组合",
+"originTitle":"我们采购的埃塞俄比亚咖啡产地",
+"originIntro":"Efnan Coffee 专注于为国际市场采购并出口高品质埃塞俄比亚咖啡。",
+"originTag1":"旗舰",
+"originTag2":"产地",
+"originTag3":"产地",
+"originTag4":"产地",
+"originTag5":"产地",
+"originTag6":"组合",
+"hararTitle":"哈勒尔咖啡",
+"hararText":"旗舰关注——体现创始人家族传承与东埃塞俄比亚的渊源。",
+"sidamaTitle":"西达马咖啡",
+"sidamaText":"为挑剔买家提供鲜明的产区特征与品质轮廓。",
+"yirgaTitle":"耶加雪菲咖啡",
+"yirgaText":"按等级、加工方式与品质要求供应。",
+"gujiTitle":"古吉咖啡",
+"gujiText":"按买家规格采购的重要埃塞俄比亚产地。",
+"jimmaTitle":"吉马与利穆",
+"jimmaText":"来自西部与西南部产区的采购机会。",
+"otherTitle":"其他产地",
+"otherText":"按市场需求提供更多埃塞俄比亚品种与等级。",
+"considerKicker":"采购考量",
+"considerTitle":"我们与每位买家对齐的内容",
+"considerText":"我们致力于理解每位买家的要求，并据此安排咖啡供应。",
+"consider1":"咖啡产地与地理标识",
+"consider2":"等级与质量规格",
+"consider3":"水洗与日晒加工方式（如适用）",
+"consider4":"杯测品质与买家要求",
+"consider5":"有机认证（如适用且文件齐全）",
+"consider6":"包装、发运要求、合同数量与交付时间表",
+"partnerKicker":"面向国际买家",
+"partnerTitle":"告知您的需求",
+"partnerText":"告诉我们产地、等级、加工、数量与目的地——我们将讨论供应方案。",
+"partnerPoint1":"偏好产地与品质轮廓",
+"partnerPoint2":"等级、加工与文件需求",
+"partnerPoint3":"数量、包装与发运时间",
+"partnerButton":"联系我们的出口团队",
+"journeyKicker":"出口如何运作",
+"journeyTitle":"从产地到发运的清晰路径",
+"journeyIntro":"从买家需求到出口就绪供应的简明步骤。",
+"step1Title":"明确需求",
+"step1Text":"分享产地意向、等级、加工、数量与目的地市场。",
+"step2Title":"确认规格",
+"step2Text":"对齐质量参数、样品、包装与文件。",
+"step3Title":"商定条款",
+"step3Text":"审阅商业条款、数量、时间与发运条件。",
+"step4Title":"协调供应",
+"step4Text":"准备咖啡并协调国际交付物流。",
+"galleryKicker":"出口图集",
+"galleryTitle":"采购与出口准备",
+"galleryIntro":"聚焦产地咖啡、生豆与出口就绪准备。",
+"gallery1":"哈勒尔加工",
+"gallery2":"西达马产地",
+"gallery3":"生咖啡",
+"gallery4":"出口准备",
+"gallery5":"吉马产地",
+"gallery6":"质量处理",
+"gallery7":"耶加雪菲产区",
+"gallery8":"出口就绪",
+"faqKicker":"常见问题",
+"faqTitle":"咖啡出口问题",
+"faq1Q":"你们采购哪些埃塞俄比亚咖啡产地？",
+"faq1A":"我们的组合包括哈勒尔、西达马、耶加雪菲、古吉、吉马与利穆，以及按市场需求的其他埃塞俄比亚产地。",
+"faq2Q":"能否按买家规格安排供应？",
+"faq2A":"可以。我们与每位买家讨论产地、等级、加工方式、杯测品质、包装、数量与交付时间表。",
+"faq3Q":"是否支持有机认证请求？",
+"faq3A":"在适用且文件齐全的情况下，有机认证可作为采购沟通的一部分讨论。",
+"faq4Q":"如何开始出口询盘？",
+"faq4A":"请联系我们的团队，说明偏好产地、等级、加工、数量与目的地市场，以便讨论供应方案。",
+"ctaKicker":"全球合作",
+"ctaTitle":"正在寻找埃塞俄比亚咖啡出口供应？",
+"ctaText":"联系 Efnan Business PLC，讨论采购、出口准备与面向您市场的国际咖啡供应。",
+"ctaButton":"联系 Efnan Business PLC"
+},
+fr:{
+"heroKicker":"Exportation de café • Marchés mondiaux",
+"heroTitle":"Café éthiopien sourcé pour les marchés internationaux",
+"heroText":"Efnan Coffee se concentre sur l’approvisionnement et l’exportation de café éthiopien de haute qualité — préparé selon le grade, le process et les exigences des acheteurs pour importateurs, torréfacteurs et distributeurs.",
+"heroPrimary":"Discuter de l’approvisionnement export",
+"heroSecondary":"Explorer les origines",
+"heroNoteStrong":"Focus export",
+"heroNoteText":"Sourcer • Préparer • Graduer • Fournir",
+"storyImageLabel":"Préparé pour la fourniture internationale",
+"storyKicker":"Exportation de café",
+"storyTitle":"Des origines éthiopiennes aux acheteurs mondiaux",
+"storyText1":"Nous sourçons des cafés éthiopiens distinctifs et organisons l’approvisionnement export selon l’origine, le grade, le process et les besoins commerciaux de chaque acheteur.",
+"storyText2":"Une communication claire, une préparation soignée et une coordination fiable construisent des relations commerciales durables.",
+"storyPoint1":"Approvisionnement orienté origine dans les régions clés",
+"storyPoint2":"Préparation export alignée au grade et au process",
+"storyPoint3":"Fourniture axée acheteur pour les marchés internationaux",
+"offerKicker":"Ce que nous faisons",
+"offerTitle":"Sourcer. Préparer. Fournir.",
+"offerIntro":"Trois capacités claires pour les acheteurs internationaux de café.",
+"offerLabel1":"SOURCER",
+"offerLabel2":"PRÉPARER",
+"offerLabel3":"FOURNIR",
+"sourceTitle":"Approvisionnement café",
+"sourceText":"Sélectionner le café éthiopien par origine, grade et méthode de traitement pour la demande internationale.",
+"prepareTitle":"Préparation export",
+"prepareText":"Préparer le café selon les spécifications convenues — qualité, emballage et readiness d’expédition.",
+"supplyTitle":"Fourniture internationale",
+"supplyText":"Coordonner quantités, documents et calendriers de livraison pour les marchés de destination.",
+"originKicker":"Notre portefeuille d’approvisionnement",
+"originTitle":"Origines de café éthiopien que nous sourçons",
+"originIntro":"Efnan Coffee se concentre sur l’approvisionnement et l’exportation de café éthiopien de haute qualité pour les marchés internationaux.",
+"originTag1":"PHARE",
+"originTag2":"ORIGINE",
+"originTag3":"ORIGINE",
+"originTag4":"ORIGINE",
+"originTag5":"ORIGINE",
+"originTag6":"PORTEFEUILLE",
+"hararTitle":"Café Harar",
+"hararText":"Intérêt phare, reflétant l’héritage familial du fondateur et le lien avec l’est de l’Éthiopie.",
+"sidamaTitle":"Café Sidama",
+"sidamaText":"Caractéristiques régionales distinctives et profils de qualité pour acheteurs exigeants.",
+"yirgaTitle":"Café Yirgacheffe",
+"yirgaText":"Fourni selon le grade, la méthode de traitement et les exigences de qualité.",
+"gujiTitle":"Café Guji",
+"gujiText":"Une origine éthiopienne importante sourcée selon les spécifications de l’acheteur.",
+"jimmaTitle":"Jimma & Limu",
+"jimmaText":"Opportunités d’approvisionnement depuis les zones productrices de l’ouest et du sud-ouest.",
+"otherTitle":"Autres origines",
+"otherText":"Variétés et grades éthiopiens supplémentaires selon la demande du marché.",
+"considerKicker":"Considérations d’approvisionnement",
+"considerTitle":"Ce que nous alignons avec chaque acheteur",
+"considerText":"Nous nous engageons à comprendre les besoins de chaque acheteur et à organiser l’approvisionnement en conséquence.",
+"consider1":"Origine du café et identification géographique",
+"consider2":"Grade et spécifications de qualité",
+"consider3":"Méthodes washed et natural, le cas échéant",
+"consider4":"Qualité en tasse et exigences de l’acheteur",
+"consider5":"Certification bio, lorsque applicable et correctement documentée",
+"consider6":"Emballage, exigences d’expédition, quantités contractées et calendriers de livraison",
+"partnerKicker":"Pour les acheteurs internationaux",
+"partnerTitle":"Partagez vos besoins",
+"partnerText":"Indiquez l’origine, le grade, le process, le volume et la destination — nous discuterons des options d’approvisionnement.",
+"partnerPoint1":"Origine préférée et profil de qualité",
+"partnerPoint2":"Grade, process et besoins documentaires",
+"partnerPoint3":"Quantité, emballage et délai d’expédition",
+"partnerButton":"Contacter notre équipe export",
+"journeyKicker":"Comment fonctionne l’export",
+"journeyTitle":"Un parcours clair de l’origine à l’expédition",
+"journeyIntro":"Des étapes simples, des besoins acheteur à une fourniture prête à l’export.",
+"step1Title":"Définir les besoins",
+"step1Text":"Partagez l’intérêt d’origine, le grade, le process, le volume et le marché de destination.",
+"step2Title":"Confirmer les specs",
+"step2Text":"Aligner paramètres de qualité, échantillons, emballage et documents.",
+"step3Title":"Convenir des termes",
+"step3Text":"Examiner conditions commerciales, quantités, délais et conditions d’expédition.",
+"step4Title":"Coordonner la fourniture",
+"step4Text":"Préparer le café et coordonner la logistique pour la livraison internationale.",
+"galleryKicker":"Galerie export",
+"galleryTitle":"Approvisionnement et préparation export",
+"galleryIntro":"Un regard ciblé sur le café d’origine, les grains verts et la préparation export.",
+"gallery1":"Traitement Harar",
+"gallery2":"Origine Sidama",
+"gallery3":"Café vert",
+"gallery4":"Préparation export",
+"gallery5":"Origine Jimma",
+"gallery6":"Manutention qualité",
+"gallery7":"Zone Yirgacheffe",
+"gallery8":"Prêt à l’export",
+"faqKicker":"FAQ",
+"faqTitle":"Questions sur l’exportation de café",
+"faq1Q":"Quelles origines de café éthiopien sourçez-vous ?",
+"faq1A":"Notre portefeuille inclut Harar, Sidama, Yirgacheffe, Guji, Jimma & Limu, et d’autres origines éthiopiennes selon la demande.",
+"faq2Q":"L’approvisionnement peut-il suivre les spécifications de l’acheteur ?",
+"faq2A":"Oui. Nous discutons origine, grade, méthode de traitement, qualité en tasse, emballage, quantités et calendriers avec chaque acheteur.",
+"faq3Q":"Soutenez-vous les demandes de certification bio ?",
+"faq3A":"Lorsque applicable et correctement documentée, la certification bio peut être discutée dans le cadre de l’approvisionnement.",
+"faq4Q":"Comment démarrer une demande d’export ?",
+"faq4A":"Contactez notre équipe avec votre origine préférée, grade, process, volume et marché de destination.",
+"ctaKicker":"Partenariat mondial",
+"ctaTitle":"Vous recherchez un approvisionnement export en café éthiopien ?",
+"ctaText":"Contactez Efnan Business PLC pour discuter sourcing, préparation export et fourniture internationale pour votre marché.",
+"ctaButton":"Contacter Efnan Business PLC"
+}
+    };
+    var rtlLanguages=["ar"];
+    function applyLanguage(lang){
+     if(!translations[lang])lang="en";
+     var data=translations[lang];
+     root.querySelectorAll("[data-i18n]").forEach(function(el){
+      var key=el.getAttribute("data-i18n");
+      if(Object.prototype.hasOwnProperty.call(data,key))el.textContent=data[key];
+     });
+     var dir=rtlLanguages.indexOf(lang)!==-1?"rtl":"ltr";
+     root.setAttribute("dir",dir);
+     root.setAttribute("lang",lang);
+     document.documentElement.setAttribute("dir",dir);
+     document.documentElement.setAttribute("lang",lang);
+    }
+    window.addEventListener("efnanLanguageChanged",function(e){
+     if(e&&e.detail&&e.detail.lang)applyLanguage(e.detail.lang);
+    });
+    var initialLanguage="en";
+    try{initialLanguage=localStorage.getItem("efnanLanguage")||"en";}catch(e){}
+    applyLanguage(initialLanguage);
+    })();
+    </script>
+
+</section>
+<!-- END EFNAN COFFEE EXPORT PAGE -->
